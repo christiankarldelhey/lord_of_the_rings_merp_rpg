@@ -13,25 +13,24 @@
                 <ul class="ml-auto navbar-nav">
                     <li class="pt-1 float-left nav-item">
                         <a class="nav-link">
-                            <nuxt-link to="/">HOJA DE PJ</nuxt-link>
+                            <router-link to="/hojapj">HOJA DE PJ</router-link>
                         </a>
                     </li>
                     <li class="pt-1 float-left nav-item">
                         <a class="nav-link">
-                            <nuxt-link to="/inventario">INVENTARIO</nuxt-link>
+                            <router-link to="/inventario">INVENTARIO</router-link>
                         </a>
-                    </li>
-                    <li class="pt-1 float-left nav-item">
-                        <nuxt-link class="nav-link" to="/aventuras">AVENTURAS</nuxt-link>
                     </li>
                     <li class="pt-1 mr-5 float-left nav-item">
                         <a class="nav-link">
-                            <nuxt-link to="/mapa">TIERRA MEDIA</nuxt-link>
+                            <router-link to="/mapa">TIERRA MEDIA</router-link>
                         </a>
                     </li>
                     <li class="pt-2 nav-item">
                         <div class="react-datepicker-wrapper">
-                            <div class="react-datepicker__input-container"><input type="text" class="" value="01/01 12:00" /></div>
+                            <div class="react-datepicker__input-container">
+                                <input type="text" class="" value="01/01 12:00" />
+                            </div>
                         </div>
                     </li>
                     <div class="pt-2 dropdown">
@@ -54,6 +53,7 @@
 </template>
 
 <script>
+
 import DarkSkyApi from 'dark-sky-api';
 
 DarkSkyApi.apiKey = '4afd5e9eed0e0d97832831d5745fdc9f';
