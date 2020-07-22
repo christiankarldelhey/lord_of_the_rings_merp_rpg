@@ -26,7 +26,7 @@ export default {
 props: [ 
 'idSlot',
 'inventario',
-'changeItemPlace',
+'changeItemPlace'
  ],
 data:() => ({
     itemInfo: ''
@@ -40,20 +40,30 @@ methods: {
         if (this.inventario) {
         let r = this.inventario.filter((item) => item.slotid == this.idSlot)
         this.itemInfo = r[0]
-        if (r.length > 0) {return true} else {return false}
-        }
+        if (r.length > 0) {this.hasItem = true; return true} 
+        else {this.hasItem = false; return false}}
     },
     selectItem(){
-        //Copy to firebase
+    if (this.hasItem === true) {
+        //Escribo item seleccionado a firebase
         firebase.database().ref(`/Soma/itemSelected`).set(this.itemInfo);
         console.log('DATA WRITTEN')
+    } else {
+        console.log('vacio')
+        this.itemInfo = ''
+        firebase.database().ref(`/Soma/itemSelected`).set(this.itemInfo);
+        console.log('DATA WRITTEN')
+    } 
     },
     drop(e){
+        //Transfiero la data del item a el slot
         e.preventDefault();
         const data = e.dataTransfer.getData('transfer')
         this.changeItemPlace(data, e.target)
     }
-}
+},
+
+
 }
 </script>
 

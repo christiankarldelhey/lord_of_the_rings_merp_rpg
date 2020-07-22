@@ -17,7 +17,7 @@
           <slot-pj 
             v-for="(n, i) in 54"
             :key="(i + 24)"
-            :idSlot="String( i + 24)"
+            :idSlot="String(i + 24)"
             :inventario="inventario"
             :changeItemPlace="changeItemPlace"
             >
