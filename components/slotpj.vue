@@ -26,7 +26,8 @@ export default {
 props: [ 
 'idSlot',
 'inventario',
-'changeItemPlace'
+'changeItemPlace',
+'newItem'
  ],
 data:() => ({
     itemInfo: ''
@@ -43,16 +44,17 @@ methods: {
         if (r.length > 0) {this.hasItem = true; return true} 
         else {this.hasItem = false; return false}}
     },
+    
     selectItem(){
     if (this.hasItem === true) {
         //Escribo item seleccionado a firebase
         firebase.database().ref(`/Soma/itemSelected`).set(this.itemInfo);
-        console.log('DATA WRITTEN')
+        this.$store.commit('selectItem', this.itemInfo)
     } else {
         console.log('vacio')
         this.itemInfo = ''
         firebase.database().ref(`/Soma/itemSelected`).set(this.itemInfo);
-        console.log('DATA WRITTEN')
+        this.newItem(this.idSlot);
     } 
     },
     drop(e){

@@ -1,0 +1,306 @@
+<template>
+    <div class="modal-body">
+    <form class="">
+        <div class="form-group">
+            <label for="examplePassword" class="">Subi la imagen</label><input name="file" id="exampleFile" type="file" class="form-control-file" /><progress class="col-4" value="0" max="100"></progress>
+            <div class="col-12"><img width="150" src="" alt="" /></div>
+        </div>
+        <div class="form-group"><label for="name" class="">Nombre de Item</label><input name="name" id="name" placeholder="description" type="text" class="form-control" value="" /></div>
+        <div class="form-group">
+            <label for="categoria" class="">Categoría</label>
+            <select name="categoria" id="categoria" class="form-control">
+                <option>Alimento</option>
+                <option>Bebida</option>
+                <option>Hierba</option>
+                <option>Objeto magico</option>
+                <option>Supervivencia</option>
+                <option>Contenedor</option>
+                <option>Herramientas</option>
+                <option>Domestico</option>
+                <option>Ropa</option>
+                <option>Instrumento</option>
+                <option>Armadura</option>
+                <option>Arma</option>
+                <option>Dinero</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="tienda" class="">En que negocio se puede comprar</label>
+            <select name="tienda" id="tienda" class="form-control">
+                <option>ramos generales</option>
+                <option>mercado</option>
+                <option>herreria</option>
+                <option>herboristeria</option>
+                <option>carpinteria</option>
+                <option>establo</option>
+                <option>biblioteca</option>
+                <option>silvestre</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="disponibilidad" class="">Dificultad de encontrar el item</label>
+            <select name="disponibilidad" id="disponibilidad" class="form-control">
+                <option>Rutinaria</option>
+                <option>Muy facil</option>
+                <option>Facil</option>
+                <option>Media</option>
+                <option>Dificil</option>
+                <option>Muy dificil</option>
+                <option>Extremadamente dificil</option>
+                <option>Locura completa</option>
+                <option>Absurdo</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="region" class="">Region a la que pertenece el item</label>
+            <select name="region" id="region" class="form-control">
+                <option>todas</option>
+                <option>Gondor</option>
+                <option>Rohan</option>
+                <option>Eriador</option>
+                <option>Rhovanion</option>
+                <option>Lindon</option>
+                <option>Mordor</option>
+                <option>Harad</option>
+                <option>Forodwaith</option>
+                <option>Arnor</option>
+            </select>
+        </div>
+        <div class="form-row">
+            <div class="col-md-10">
+                <div class="form-group"><label for="precio" class="">Precio</label><input name="cantMonedas" id="cantMonedas" placeholder="precio" type="number" class="form-control" value="0" /></div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label for="moneda" class="">moneda</label>
+                    <select name="moneda" id="moneda" class="form-control">
+                        <option>mo</option>
+                        <option>mp</option>
+                        <option>mb</option>
+                        <option>mc</option>
+                        <option>me</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="form-group"><label for="description" class="">Descripción</label><input name="description" id="description" placeholder="descripción" type="text" class="form-control" value="" /></div>
+        <div class="form-group"><label for="kg" class="">Peso en kilogramos</label><input name="kg" id="kg" placeholder="peso en kg" type="number" class="form-control" value="" /></div>
+        <div class="form-group">
+            <label for="habilidad" class="">Habilidad a la que se relaciona</label>
+            <select name="habilidad" id="habilidad" class="form-control">
+                <option></option>
+                <option>Vitalidad</option>
+                <option>Sin Armadura (SA)</option>
+                <option>Cuero (CU)</option>
+                <option>Cuero Endurecido (CE)</option>
+                <option>Cuero Tachonado (CT)</option>
+                <option>Cota de Malla (CM)</option>
+                <option>Cota de Placas (PL)</option>
+                <option>Coraza (CO)</option>
+                <option>Golpear (IM)</option>
+                <option>Barrer/Placar (PR)</option>
+                <option>Desarmar</option>
+                <option>Parar Proyectiles</option>
+                <option>Espada a Una Mano</option>
+                <option>Hacha a Una Mano</option>
+                <option>Contundente a Una Mano</option>
+                <option>Espada a Dos Manos</option>
+                <option>Hacha a Dos Manos</option>
+                <option>Contundente a Dos Manos</option>
+                <option>Arma de Asta</option>
+                <option>Arrojadiza de Asta</option>
+                <option>Red</option>
+                <option>Látigo</option>
+                <option>Ballesta</option>
+                <option>Arco</option>
+                <option>Arma exotica</option>
+                <option>Proyectiles</option>
+                <option>Trepar</option>
+                <option>Nadar</option>
+                <option>Montar</option>
+                <option>Primeros Auxilios</option>
+                <option>Rastrear</option>
+                <option>Orientación</option>
+                <option>Forrajear</option>
+                <option>Cocinar/Preparar</option>
+                <option>Emboscar</option>
+                <option>Acechar/Sigilo</option>
+                <option>Esconderse</option>
+                <option>Abrir Cerraduras</option>
+                <option>Desactivar Trampas</option>
+                <option>Maña</option>
+                <option>Contorsionismo</option>
+                <option>Leer Runas</option>
+                <option>Usar Objetos Mágicos</option>
+                <option>Hechizos Básicos</option>
+                <option>Hechizos Dirigidos</option>
+                <option>Liderazgo</option>
+                <option>Oratoria/Persuasión</option>
+                <option>Seducción</option>
+                <option>Comerciar</option>
+                <option>Evaluar Objetos</option>
+                <option>Identificar Objetos Mágicos</option>
+                <option>Criaturas Especiales</option>
+                <option>Leyendas de Historial</option>
+                <option>Hierbas</option>
+                <option>Plantas y Venenos</option>
+                <option>Percepción</option>
+                <option>Desarrollo Físico</option>
+                <option>Defensa Adrenal</option>
+                <option>Ambidestreza</option>
+                <option>Combate sin Armas (DE)</option>
+                <option>Acrobacia</option>
+                <option>Escalar</option>
+                <option>Actividades con Animales</option>
+                <option>Conoc.de Huellas</option>
+                <option>Conoc.de Caza</option>
+                <option>Encontrar Refugios</option>
+                <option>Construir Trampas</option>
+                <option>Ocultar Rastro</option>
+                <option>Camuflage/Disfraces</option>
+                <option>Pescar</option>
+                <option>Hablar en Público</option>
+                <option>Actuar</option>
+                <option>Cantar</option>
+                <option>Contar Historias</option>
+                <option>Pictografía</option>
+                <option>Conoc.de Montañas</option>
+                <option>Conoc.de Bosques</option>
+                <option>Conoc.de Cuevas</option>
+                <option>Conoc.de Llanuras</option>
+                <option>Conoc.de Pantanos</option>
+                <option>Trabajar Cuero/Pieles</option>
+                <option>Hacer Fuego</option>
+                <option>Hacer Tatuajes</option>
+                <option>Disfrazarse</option>
+                <option>Intimidar</option>
+                <option>Leer Mapas</option>
+                <option>Bonificación Defensiva</option>
+                <option>Resistencia a Esencia</option>
+                <option>Resistencia a Canalización</option>
+                <option>Resistencia al Miedo</option>
+                <option>Resistencia a Venenos</option>
+                <option>Resistencia a Enfermedades</option>
+                <option>Resistencia al Calor</option>
+                <option>Resistencia al Frío</option>
+                <option>Resistencia a Electricidad</option>
+            </select>
+        </div>
+        <div class="form-group"><label for="bon" class="">Bonificacion</label><input name="bon" id="bon" placeholder="Bonificacion" type="number" class="form-control" value="" /></div>
+        <div class="form-group">
+            <label for="habilidad2" class="">Segunda habilidad relacionada (si la hay)</label>
+            <select name="habilidad2" id="habilidad2" class="form-control">
+                <option></option>
+                <option>Vitalidad</option>
+                <option>Sin Armadura (SA)</option>
+                <option>Cuero (CU)</option>
+                <option>Cuero Endurecido (CE)</option>
+                <option>Cuero Tachonado (CT)</option>
+                <option>Cota de Malla (CM)</option>
+                <option>Cota de Placas (PL)</option>
+                <option>Coraza (CO)</option>
+                <option>Golpear (IM)</option>
+                <option>Barrer/Placar (PR)</option>
+                <option>Desarmar</option>
+                <option>Parar Proyectiles</option>
+                <option>Espada a Una Mano</option>
+                <option>Hacha a Una Mano</option>
+                <option>Contundente a Una Mano</option>
+                <option>Espada a Dos Manos</option>
+                <option>Hacha a Dos Manos</option>
+                <option>Contundente a Dos Manos</option>
+                <option>Arma de Asta</option>
+                <option>Arrojadiza de Asta</option>
+                <option>Red</option>
+                <option>Látigo</option>
+                <option>Ballesta</option>
+                <option>Arco</option>
+                <option>Arma exotica</option>
+                <option>Proyectiles</option>
+                <option>Trepar</option>
+                <option>Nadar</option>
+                <option>Montar</option>
+                <option>Primeros Auxilios</option>
+                <option>Rastrear</option>
+                <option>Orientación</option>
+                <option>Forrajear</option>
+                <option>Cocinar/Preparar</option>
+                <option>Emboscar</option>
+                <option>Acechar/Sigilo</option>
+                <option>Esconderse</option>
+                <option>Abrir Cerraduras</option>
+                <option>Desactivar Trampas</option>
+                <option>Maña</option>
+                <option>Contorsionismo</option>
+                <option>Leer Runas</option>
+                <option>Usar Objetos Mágicos</option>
+                <option>Hechizos Básicos</option>
+                <option>Hechizos Dirigidos</option>
+                <option>Liderazgo</option>
+                <option>Oratoria/Persuasión</option>
+                <option>Seducción</option>
+                <option>Comerciar</option>
+                <option>Evaluar Objetos</option>
+                <option>Identificar Objetos Mágicos</option>
+                <option>Criaturas Especiales</option>
+                <option>Leyendas de Historial</option>
+                <option>Hierbas</option>
+                <option>Plantas y Venenos</option>
+                <option>Percepción</option>
+                <option>Desarrollo Físico</option>
+                <option>Defensa Adrenal</option>
+                <option>Ambidestreza</option>
+                <option>Combate sin Armas (DE)</option>
+                <option>Acrobacia</option>
+                <option>Escalar</option>
+                <option>Actividades con Animales</option>
+                <option>Conoc.de Huellas</option>
+                <option>Conoc.de Caza</option>
+                <option>Encontrar Refugios</option>
+                <option>Construir Trampas</option>
+                <option>Ocultar Rastro</option>
+                <option>Camuflage/Disfraces</option>
+                <option>Pescar</option>
+                <option>Hablar en Público</option>
+                <option>Actuar</option>
+                <option>Cantar</option>
+                <option>Contar Historias</option>
+                <option>Pictografía</option>
+                <option>Conoc.de Montañas</option>
+                <option>Conoc.de Bosques</option>
+                <option>Conoc.de Cuevas</option>
+                <option>Conoc.de Llanuras</option>
+                <option>Conoc.de Pantanos</option>
+                <option>Trabajar Cuero/Pieles</option>
+                <option>Hacer Fuego</option>
+                <option>Hacer Tatuajes</option>
+                <option>Disfrazarse</option>
+                <option>Intimidar</option>
+                <option>Leer Mapas</option>
+                <option>Bonificación Defensiva</option>
+                <option>Resistencia a Esencia</option>
+                <option>Resistencia a Canalización</option>
+                <option>Resistencia al Miedo</option>
+                <option>Resistencia a Venenos</option>
+                <option>Resistencia a Enfermedades</option>
+                <option>Resistencia al Calor</option>
+                <option>Resistencia al Frío</option>
+                <option>Resistencia a Electricidad</option>
+            </select>
+        </div>
+        <div class="form-group"><label for="bon2" class="">Bonificacion/penalizacion de la segunda habilidad relacionada</label><input name="bon2" id="bon2" placeholder="Bonificacion" type="number" class="form-control" value="" /></div>
+        <div class="form-group"><label for="duracion" class="">Duración del item</label><input name="duracion" id="duracion" placeholder="duración del item" type="number" class="form-control" value="" /></div>
+    </form>
+</div>
+
+</template>
+
+<script>
+    export default {
+        
+    }
+</script>
+
+<style lang="css" scoped>
+
+</style>

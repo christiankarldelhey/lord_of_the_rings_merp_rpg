@@ -6,7 +6,7 @@
                 <app-sidebar></app-sidebar>
             </div>
             <div class="col-10 px-0">
-                <app-hoja></app-hoja>
+                <Nuxt />
                 <app-footer></app-footer>
             </div>
         </div>
@@ -16,14 +16,14 @@
 import AppHeader from '~/components/header.vue';
 import AppSidebar from '~/components/sidebar.vue'; 
 import AppFooter from '~/components/footer.vue'; 
-import AppHoja from '~/pages/hojapj.vue'; 
+
 
 export default {
     components: {
         AppHeader,
         AppSidebar,
         AppFooter,
-        AppHoja,
+      
     }
 }
 </script>

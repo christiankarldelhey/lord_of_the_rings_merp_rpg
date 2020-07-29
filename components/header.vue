@@ -23,7 +23,7 @@
                     </li>
                     <li class="pt-1 mr-5 float-left nav-item">
                         <a class="nav-link">
-                            <router-link to="/mapa">TIERRA MEDIA</router-link>
+                            <router-link to="/mapa">AVENTURA</router-link>
                         </a>
                     </li>
                     <li class="pt-2 nav-item">

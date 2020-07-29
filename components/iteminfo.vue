@@ -1,5 +1,5 @@
 <template>
-    <div class="row">
+    <div class="row" v-if="item !== ''">
     <div class="col-2 pl-0 text-center">
         <img 
         :src="`${item.url}`"
@@ -144,10 +144,10 @@ import 'firebase/database';
         }
     },
     methods: {
-         changeMoney(moneda, operacion) {
+        changeMoney(moneda, operacion) {
         let newState = this.inventory
         let item = newState.filter((item) => item.categoria === 'Dinero')
-        let indexItem = this.inventario.indexOf(item[0])
+        let indexItem = this.inventory.indexOf(item[0])
         console.log(item)
         if (operacion === 'resta') {
         newState[indexItem][moneda] = (newState[indexItem][moneda] - 1)
@@ -156,12 +156,14 @@ import 'firebase/database';
         newState[indexItem][moneda] = (newState[indexItem][moneda] + 1)
         }
         item[moneda] = newState[indexItem][moneda]
-        // this.setState({itemSelected: item[0]})
-        // this.setState({inventario: newState})
-        // this.writeUserData(newState)
+        this.item = item[0]
+        this.inventory = newState
+        firebase.database().ref(`/Soma/inventario`).set(newState);
     }
     },
     created(){
+    // this.item = this.$store.state.inventario.selectedItem
+    // console.log(this.item)
     let ref = firebase.database().ref(`/Soma/itemSelected`);
     ref.on('value', snapshot => {
       const item = snapshot.val();
