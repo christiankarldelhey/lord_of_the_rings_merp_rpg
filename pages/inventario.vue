@@ -3,7 +3,7 @@
     <div class="row">
         <div class="col-4">
           <p class="mb-0">Equipo puesto {{getWeight('equipo')}} kg ( Pen. por carga: -{{this.penxcarga}} )</p>
-          <slot-pj 
+          <slot-inv 
           v-for="(n, i) in 24"
           :key="i"
           :idSlot="String(i)"
@@ -11,11 +11,11 @@
           :changeItemPlace="changeItemPlace"
           :newItem = "newItem"
           >
-          </slot-pj>
+          </slot-inv>
         </div>
         <div class="col-8">
           <p class="mb-0">Guardado en mochila o caballo {{getWeight('guardado')}}kg</p>
-          <slot-pj 
+          <slot-inv 
             v-for="(n, i) in 54"
             :key="(i + 24)"
             :idSlot="String(i + 24)"
@@ -23,12 +23,20 @@
             :changeItemPlace="changeItemPlace"
             :newItem = "newItem"
             >
-          </slot-pj>
+          </slot-inv>
         </div>  
     </div>
-    <b-modal id="my-modal">
-      <upload-form>
-        
+    <b-modal 
+    id="my-modal"
+    hide-footer 
+    @hide="modeToNone">
+      <upload-form
+      :currentEmptySlotId="currentEmptySlotId"
+      :inventario="this.inventario"
+      :mode="this.mode"
+      :selectedItem="this.selectedItem"
+      :handleModal="handleModal"
+      >
       </upload-form>
     </b-modal>
 </div>
@@ -36,7 +44,7 @@
 </template>
 
 <script>
-import SlotPj from '~/components/slotpj.vue';
+import SlotInv from '~/components/slot.vue';
 import UploadForm from '~/components/uploadform.vue';
 import penporcarga from '~/store/penalizacion-carga.json';
 import * as firebase from 'firebase/app';
@@ -47,17 +55,23 @@ export default {
   layout:'dashboard',
   data() {
     return {
+      informacion: '',
+      user: '',
+      mode: '',
+      selectedItem: '',
       inventario: '',
       peso: 80,
       penxcarga: 0,
+      currentEmptySlotId: ''
     }
   },
   components: {
-        SlotPj,
+        SlotInv,
         UploadForm
     },
     methods: {
       changeItemPlace(itemId, slot){
+        let user = this.user
         // debugger
         if (slot.name !== 'imagen') {
         let itemFound = this.inventario.filter((item) => item.id == itemId)
@@ -68,19 +82,50 @@ export default {
         newState[indexItem].slotid = parseInt(slot.id);
         this.inventario = newState
         //Copy to firebase
-        firebase.database().ref(`/Soma/inventario`).set(this.inventario);
+        firebase.database().ref(`/${user}/inventario`).set(this.inventario);
         console.log('DATA WRITTEN')
         }
-        
+      },
+      modeToNone(){
+        let user = this.user
+        //Cuando el modal se cierra vuelvo el modo de edicion a none
+        firebase.database().ref(`/${user}/itemEditMode`).set('none');
+      },
+      handleModal(mode){
+        if (mode === 'show') {
+          this.$bvModal.show('my-modal')
+        } else {
+          this.$bvModal.hide('my-modal')
+        }
       },
       newItem(idSlot) {
-        console.log(idSlot)
-        this.$store.commit('editMode', 'Crear')
-        this.$bvModal.show('my-modal')
+        let user = this.user
+        firebase.database().ref(`/${user}/itemEditMode`).set('create');
+        this.currentEmptySlotId = idSlot
+        this.handleModal('show')
+      },
+      editItem(item){
+        this.handleModal('show')
+      },
+      deleteItem(item){
+        let user = this.user
+        if (window.confirm('¿Seguro querés eliminar este item?')) {
+        //Capture actual inventory
+        let newState = this.inventario
+        //Capture index of item to erase
+        let indexItem = this.inventario.indexOf(this.inventario.filter(i => i.id === item.id)[0]) 
+        //Delete element in the index
+        newState.splice(indexItem, 1); 
+        this.inventario = newState
+        firebase.database().ref(`/${user}/inventario`).set(newState);
+        firebase.database().ref(`/${user}/itemSelected`).set('');
+        }
+        firebase.database().ref(`/${user}/itemEditMode`).set('none');
       },
       getWeight(type){
       let total = 0
       let filtered 
+      let user = this.user
       if (this.inventario){
         if (type === 'equipo'){
         filtered = this.inventario.filter((item) => item.slotid < 24)}
@@ -90,13 +135,14 @@ export default {
         if (item.kg === undefined) {item.kg = 0}
         total = total + item.kg});
       if (type === 'equipo') {
-        firebase.database().ref(`/Soma/pesoEquipo`).set(total);
+        firebase.database().ref(`/${user}/pesoEquipo`).set(total);
         this.getPenalization(total)
         }
       return total
       }
       },
       getPenalization(total){
+        let user = this.user
         //Encuentro el rango de valores segun el peso del personaje
         let rango = penporcarga.filter((item) => this.peso >= item.min && this.peso <= item.max)
         rango = rango[0]
@@ -106,24 +152,38 @@ export default {
         let keyMin = parseInt(keysArray[0])
         let keyMax = parseInt(keysArray[1])
         if (total >= keyMin && total <= keyMax) {
-          console.log(rango[keys])
-          firebase.database().ref(`/Soma/penPorCarga`).set(rango[keys]);
-          console.log('DATA WRITTEN')
+          // console.log(rango[keys])
+          firebase.database().ref(`/${user}/penPorCarga`).set(rango[keys]);
+          // console.log('DATA WRITTEN')
         }
       });
       }
     },
+    watch: {
+    //Se fija si se borra o edita
+    mode: function(newValue, oldValue) {
+      if (newValue === 'edit'){this.editItem(this.selectedItem)}
+      if (newValue === 'delete'){this.deleteItem(this.selectedItem)}
+      else {return}
+    }
+  },
   created() {
-    let ref = firebase.database().ref(`/Soma/inventario`);
-    ref.on('value', snapshot => {
-      const inventario = snapshot.val();
-      this.inventario = inventario;
-    })
-    let ref2 = firebase.database().ref(`/Soma/penPorCarga`);
-    ref2.on('value', snapshot => {
-      const pencarga = snapshot.val();
-      this.penxcarga = pencarga;
-    })
+    this.user = this.$store.getters.getPj
+    let ref = firebase.database().ref(`/${this.$store.getters.getPj}`);
+        ref.on('value', snapshot => {
+        const pj = snapshot.val();
+        this.mode = pj.itemEditMode;
+        this.inventario = pj.inventario;
+        this.penxcarga = pj.penPorCarga;
+        this.selectedItem = pj.itemSelected;
+        this.informacion = pj.habilidades;
+        })
+        //Encuentro el peso del PJ 
+        // let peso = this.informacion.filter((item) => item.name === 'Peso')
+        // console.log(peso.descripcion)
+        // if (this.mode === 'edit') {
+        //   this.editItem(this.selectedItem)
+        // }
     // this.inventario = this.$store.state.pj.inventario
     // console.log(this.inventario)
   }

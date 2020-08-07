@@ -1,7 +1,11 @@
 <template>
     <header class="header-wrapper">
         <nav class="header px-5 navbar navbar-expand-md">
-            <a class="navbar-brand navbar-brand"><img src="/static/media/ring.3e70b5af.svg" height="30" alt="" /></a>
+            <router-link to="/inventario-general">
+            <a class="navbar-brand navbar-brand wrapper-img-inventario">
+                <img src="@/static/img/inventario-gral.png" height="30" alt="" />
+            </a>
+            </router-link>
             <div>
                 <a class="navbar-brand ojo navbar-brand"><img src="/static/media/ojo2.1b90e2b8.svg" height="30" alt="" /></a>
                 <a class="navbar-brand navbar-brand">

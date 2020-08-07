@@ -473,3 +473,13 @@ p.monedas {
 .inline {
     display: inline-block;
 }
+
+.wrapper-img-inventario:hover {
+    cursor: pointer;
+}
+/* .modal-content {
+    background-image: url('img/stone3-bkg.png');
+    background-repeat: none;
+    background-size: cover;
+    background-color: rgba(255, 255, 255, 0.2);
+} */

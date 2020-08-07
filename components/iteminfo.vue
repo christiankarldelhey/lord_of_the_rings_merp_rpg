@@ -15,10 +15,20 @@
                     <span v-if="item.categoria === 'Bebida' || item.categoria === 'Alimento'"> 
                         &nbsp;{{item.noconsumidas}}/{{item.raciones}} raciones
                     </span>
-                    <button type="button" class="btn btn-link" style="color: white;">
-                        <i class="fa fa-pencil"></i>
+                    <button 
+                    type="button" 
+                    class="btn btn-link" 
+                    style="color: white;"
+                    @click="editItem('edit')"
+                    >
+                    <i class="fa fa-pencil"></i>
                         </button>
-                    <button type="button" class="btn btn-link" style="color: white;">
+                        <button 
+                        type="button" 
+                        class="btn btn-link" 
+                        style="color: white;"
+                        @click="editItem('delete')"
+                        >
                         <i class="fa fa-times"></i>
                     </button>
                 </h5>
@@ -139,12 +149,18 @@ import 'firebase/database';
     export default {
     data() {
         return {
+            user: '',
             item: '',
             inventory: ''
         }
     },
     methods: {
+        editItem(mode) {
+        let user = this.user
+        firebase.database().ref(`/${user}/itemEditMode`).set(mode);
+        },
         changeMoney(moneda, operacion) {
+        let user = this.user
         let newState = this.inventory
         let item = newState.filter((item) => item.categoria === 'Dinero')
         let indexItem = this.inventory.indexOf(item[0])
@@ -158,22 +174,18 @@ import 'firebase/database';
         item[moneda] = newState[indexItem][moneda]
         this.item = item[0]
         this.inventory = newState
-        firebase.database().ref(`/Soma/inventario`).set(newState);
-    }
+        firebase.database().ref(`/${user}/inventario`).set(newState);
+    },
     },
     created(){
-    // this.item = this.$store.state.inventario.selectedItem
-    // console.log(this.item)
-    let ref = firebase.database().ref(`/Soma/itemSelected`);
+    this.user = this.$store.getters.getPj
+    let ref = firebase.database().ref(`/${this.$store.getters.getPj}`);
     ref.on('value', snapshot => {
-      const item = snapshot.val();
-      this.item = item;
+      const pj = snapshot.val();
+      this.item = pj.itemSelected;
+      this.inventory = pj.inventario;
     })
-    let ref2 = firebase.database().ref(`/Soma/inventario`);
-    ref2.on('value', snapshot => {
-      const inventory = snapshot.val();
-      this.inventory = inventory;
-    })
+
     },
         
     }

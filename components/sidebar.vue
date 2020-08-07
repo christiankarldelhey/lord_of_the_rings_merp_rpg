@@ -1,6 +1,6 @@
 <template>
     <div class="pj-sidebar px-3">
-        <div><img class="avatar" src="~/static/img/Biriuk.jpg" alt="" /></div>
+        <div><img class="avatar" src="~/static/img/tom.png" alt="" /></div>
         <div class="pj-info">
             <p class="PJ-stats"><i class="fa fa-heart" style="color: red;"> </i>40/40<i class="pl-2 fa fa-shield"></i>12 BD<i class="pl-2 fa fa-leaf" style="color: green;"></i>0</p>
             <p class="monedas mt-3 mb-2">

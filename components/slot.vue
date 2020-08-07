@@ -44,16 +44,15 @@ methods: {
         if (r.length > 0) {this.hasItem = true; return true} 
         else {this.hasItem = false; return false}}
     },
-    
     selectItem(){
+    let user = this.$store.getters.getPj
     if (this.hasItem === true) {
         //Escribo item seleccionado a firebase
-        firebase.database().ref(`/Soma/itemSelected`).set(this.itemInfo);
+        firebase.database().ref(`/${user}/itemSelected`).set(this.itemInfo);
         this.$store.commit('selectItem', this.itemInfo)
     } else {
-        console.log('vacio')
         this.itemInfo = ''
-        firebase.database().ref(`/Soma/itemSelected`).set(this.itemInfo);
+        firebase.database().ref(`/${user}/itemSelected`).set(this.itemInfo);
         this.newItem(this.idSlot);
     } 
     },

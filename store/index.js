@@ -1,7 +1,8 @@
 export const state = () => ({
     pj: '',
     inventario: {
-    mode: 'none',
+    edit: false,
+    mode: 'none'
     }
 })
 
@@ -12,4 +13,8 @@ export const mutations = {
     editMode (state, data) {
         state.inventario.mode = data
     }
+}
+
+export const getters = {
+    getPj: (state) => state.pj
 }
