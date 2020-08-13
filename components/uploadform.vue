@@ -461,7 +461,8 @@
         'inventario',
         'mode',
         'selectedItem',
-        'handleModal'
+        'handleModal',
+        'user'
     ],
     methods: {
         handleInput(event){
@@ -507,21 +508,21 @@
         this.itemSelected = newItem
         this.item = newItem
         this.inventario = newState
-        firebase.database().ref(`/${this.$store.state.pj}/inventario`).set(newState);
-        firebase.database().ref(`/${this.$store.state.pj}/itemSelected`).set(newItem);
+        firebase.database().ref(`/${this.user}/inventario`).set(newState);
+        firebase.database().ref(`/${this.user}/itemSelected`).set(newItem);
         this.handleModal('hide')
         //Create new item
         } if (this.mode === 'create') {
         newState.push(newItem); 
         this.inventario = newState
-        firebase.database().ref(`/${this.$store.state.pj}/inventario`).set(newState);
-        firebase.database().ref(`/${this.$store.state.pj}/itemSelected`).set(newItem);
+        firebase.database().ref(`/${this.user}/inventario`).set(newState);
+        firebase.database().ref(`/${this.user}/itemSelected`).set(newItem);
         this.handleModal('hide')
         console.log('DATA WRITTEN')
         }
         // this.toggle()
         
-        firebase.database().ref(`/${this.$store.state.pj}/itemEditMode`).set('none');
+        firebase.database().ref(`/${this.user}/itemEditMode`).set('none');
     }
     },
     mounted () {

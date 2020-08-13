@@ -1,5 +1,8 @@
 <template>
-    <div class="row" v-if="item !== ''">
+    <div 
+    class="row" 
+    v-if="item !== '' || item !== undefined"
+    >
     <div class="col-2 pl-0 text-center">
         <img 
         :src="`${item.url}`"

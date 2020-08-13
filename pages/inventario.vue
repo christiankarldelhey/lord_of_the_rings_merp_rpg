@@ -5,6 +5,7 @@
           <p class="mb-0">Equipo puesto {{getWeight('equipo')}} kg ( Pen. por carga: -{{this.penxcarga}} )</p>
           <slot-inv 
           v-for="(n, i) in 24"
+          :user="user"
           :key="i"
           :idSlot="String(i)"
           :inventario="inventario"
@@ -17,6 +18,7 @@
           <p class="mb-0">Guardado en mochila o caballo {{getWeight('guardado')}}kg</p>
           <slot-inv 
             v-for="(n, i) in 54"
+            :user="user"
             :key="(i + 24)"
             :idSlot="String(i + 24)"
             :inventario="inventario"
@@ -31,6 +33,7 @@
     hide-footer 
     @hide="modeToNone">
       <upload-form
+      :user="user"
       :currentEmptySlotId="currentEmptySlotId"
       :inventario="this.inventario"
       :mode="this.mode"
@@ -162,6 +165,7 @@ export default {
     watch: {
     //Se fija si se borra o edita
     mode: function(newValue, oldValue) {
+      console.log(newValue, oldValue)
       if (newValue === 'edit'){this.editItem(this.selectedItem)}
       if (newValue === 'delete'){this.deleteItem(this.selectedItem)}
       else {return}

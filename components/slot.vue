@@ -5,6 +5,7 @@
     @drop="drop($event)"
     @dragover.prevent
     @click="selectItem"
+    @contextmenu="openPopover($event)"
     class="droppable card">
         <item
         v-if="isSlotEmpty()"
@@ -13,6 +14,44 @@
         :itemInfo='itemInfo'
         >
         </item>
+    <b-popover 
+    :target="idSlot" 
+    :show = "popoverShow"
+    triggers="" 
+    placement="top"
+    @blur="closePopover"
+    >
+    <template 
+    v-slot:title>Pasar item a compañero
+    </template>
+        <form action="">
+            <div class="form-group">
+                <select  
+                v-model="toPj"
+                @change="getInventarioPJ"
+                name="pj" 
+                id="pj" 
+                class="form-control">
+                    <option>Baader</option>
+                    <option>Biriuk</option>
+                    <option>Icaro</option>
+                    <option>Lolindir</option>
+                </select>
+            </div>
+            <footer class="modal-footer">
+                <button 
+                type="button" 
+                class="btn btn-secondary"
+                @click="closePopover"
+                >Cancelar</button>
+                <button 
+                type="button" 
+                class="btn btn-primary"
+                @click="pasarItem(itemInfo)"
+                >Pasar item</button>
+            </footer>
+        </form>
+  </b-popover>
     </div>
 </template>
 
@@ -24,13 +63,18 @@ import 'firebase/database';
 
 export default {
 props: [ 
+'user',
 'idSlot',
 'inventario',
 'changeItemPlace',
 'newItem'
  ],
 data:() => ({
-    itemInfo: ''
+    itemInfo: '',
+    popoverShow: false,
+    toPj: '',
+    inventarioPj: null,
+    idNewObject: null
 }),
 components: {
         Item
@@ -45,16 +89,60 @@ methods: {
         else {this.hasItem = false; return false}}
     },
     selectItem(){
-    let user = this.$store.getters.getPj
+    let user = this.user
     if (this.hasItem === true) {
         //Escribo item seleccionado a firebase
         firebase.database().ref(`/${user}/itemSelected`).set(this.itemInfo);
-        this.$store.commit('selectItem', this.itemInfo)
+        // this.$store.commit('selectItem', this.itemInfo)
     } else {
         this.itemInfo = ''
         firebase.database().ref(`/${user}/itemSelected`).set(this.itemInfo);
         this.newItem(this.idSlot);
     } 
+    },
+    openPopover(e){
+    console.log('click derecho')
+    this.popoverShow = !this.popoverShow;
+    e.preventDefault();
+    },
+    closePopover(e){
+    this.popoverShow = false;
+    e.preventDefault();
+    },
+    async getInventarioPJ(){
+        let ref = await firebase.database().ref(`/${this.toPj}`);
+        ref.on('value', snapshot => {
+        const invPj = snapshot.val();
+        this.inventarioPj = invPj.inventario;
+        this.idNewObject = invPj.id;
+        })       
+    },
+    pasarItem(item){
+        //Borro el item si es de un PJ a otro
+        if (this.user !== "Dj"){
+        let user = this.user;
+        //Capture index of item to erase
+        let indexItem = this.inventario.indexOf(this.inventario.filter(i => i.id === item.id)[0]) 
+        //Delete element in the index
+        this.inventario.splice(indexItem, 1); 
+        firebase.database().ref(`/${user}/inventario`).set(this.inventario);
+        firebase.database().ref(`/${user}/itemSelected`).set('');
+        }
+        //Cambio de lugar el item
+        let originalSlotid = item.slotid;
+        let newState = this.inventarioPj;
+        //Le asigno un id unico al nuevo elemento y subo el numero del id de cada PJ
+        item.id = (this.idNewObject + 1);
+        firebase.database().ref(`/${this.toPj}/id`).set(item.id);
+        newState.push(item)
+        //Le digo al item que tome la posicion 0 en el inventario del compañero
+        newState[newState.length - 1].slotid = 0;
+        console.log(newState)
+        firebase.database().ref(`/${this.toPj}/inventario`).set(newState);
+        console.log('DATA WRITTEN')
+        item.slotid = originalSlotid;
+        this.popoverShow = false;
+        
     },
     drop(e){
         //Transfiero la data del item a el slot

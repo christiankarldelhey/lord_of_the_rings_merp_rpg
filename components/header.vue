@@ -1,7 +1,10 @@
 <template>
     <header class="header-wrapper">
         <nav class="header px-5 navbar navbar-expand-md">
-            <router-link to="/inventario-general">
+            <router-link
+            v-if="user === 'Dj'"
+            to="/inventario-general"
+             >
             <a class="navbar-brand navbar-brand wrapper-img-inventario">
                 <img src="@/static/img/inventario-gral.png" height="30" alt="" />
             </a>
@@ -15,12 +18,16 @@
             <button type="button" class="navbar-toggler"><span class="navbar-toggler-icon"></span></button>
             <div class="collapse navbar-collapse">
                 <ul class="ml-auto navbar-nav">
-                    <li class="pt-1 float-left nav-item">
+                    <li 
+                    v-if="user !== 'Dj'"
+                    class="pt-1 float-left nav-item">
                         <a class="nav-link">
                             <router-link to="/hojapj">HOJA DE PJ</router-link>
                         </a>
                     </li>
-                    <li class="pt-1 float-left nav-item">
+                    <li 
+                    v-if="user !== 'Dj'"
+                    class="pt-1 float-left nav-item">
                         <a class="nav-link">
                             <router-link to="/inventario">INVENTARIO</router-link>
                         </a>
@@ -67,6 +74,14 @@ DarkSkyApi.language = 'es'; // default 'en'
 
 export default {
     name: 'AppHeader',
+    data() {
+        return {
+            user: ''
+        }
+    },
+    created(){
+    this.user = this.$store.getters.getPj
+    },
     mounted(){
         DarkSkyApi.loadCurrent()
         .then(result => console.log(result));

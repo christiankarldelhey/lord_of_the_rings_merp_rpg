@@ -4,6 +4,7 @@
         <div class="col-12">
           <slot-inv 
           v-for="(n, i) in 500"
+          :user="'Dj'"
           :key="i"
           :idSlot="String(i)"
           :inventario="inventario"
@@ -18,6 +19,7 @@
     hide-footer 
     @hide="modeToNone">
       <upload-form
+      :user="'Dj'"
       :currentEmptySlotId="currentEmptySlotId"
       :inventario="this.inventario"
       :mode="this.mode"
@@ -54,6 +56,7 @@ export default {
         UploadForm
     },
     methods: {
+      //Cambio de lugar un item
       changeItemPlace(itemId, slot){
         // debugger
         if (slot.name !== 'imagen') {
@@ -69,10 +72,11 @@ export default {
         console.log('DATA WRITTEN')
         }
       },
+      //Cuando el modal se cierra vuelvo el modo de edicion a none
       modeToNone(){
-        //Cuando el modal se cierra vuelvo el modo de edicion a none
         firebase.database().ref(`/Dj/itemEditMode`).set('none');
       },
+      //Le dice al modal que se abra o cierra
       handleModal(mode){
         if (mode === 'show') {
           this.$bvModal.show('my-modal')
@@ -80,6 +84,7 @@ export default {
           this.$bvModal.hide('my-modal')
         }
       },
+      //Cuando se hace click en un slot vacio
       newItem(idSlot) {
         firebase.database().ref(`/Dj/itemEditMode`).set('create');
         this.currentEmptySlotId = idSlot
@@ -104,7 +109,7 @@ export default {
       },
     },
     watch: {
-    //Se fija si se borra o edita
+    //Se fija si se borra o edita y activa la edicion o borrar item
     mode: function(newValue, oldValue) {
       if (newValue === 'edit'){this.editItem(this.selectedItem)}
       if (newValue === 'delete'){this.deleteItem(this.selectedItem)}
@@ -112,12 +117,13 @@ export default {
     }
   },
   created() {
-    let ref = firebase.database().ref(`/Dj/inventario`);
+    //Recibe el inventario de Dj
+    let ref = firebase.database().ref(`/Dj`);
         ref.on('value', snapshot => {
-        const inventario = snapshot.val();
-        // this.mode = itemEditMode;
-        this.inventario = inventario;
-        // this.selectedItem = pj.itemSelected;
+        const pj = snapshot.val();
+        this.mode = pj.itemEditMode;
+        this.inventario = pj.inventario;
+        this.selectedItem = pj.itemSelected;
         })
 
   }
