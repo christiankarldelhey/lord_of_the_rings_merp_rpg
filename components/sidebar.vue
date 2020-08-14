@@ -1,7 +1,11 @@
 <template>
     <div class="pj-sidebar px-3">
         <div>
-            <img class="avatar" src="~/static/img/tom.png" alt="" />
+            <img v-if="user === 'Dj'" class="avatar" src="~/static/img/tom.png" alt="" />
+            <img v-if="user === 'Lolindir'" class="avatar" src="~/static/img/Lolindir-1.jpg" alt="" />
+            <img v-if="user === 'Biriuk'" class="avatar" src="~/static/img/Biriuk.jpg" alt="" />
+            <img v-if="user === 'Soma'" class="avatar" src="~/static/img/soma.png" alt="" />
+            <img v-if="user === 'Icaro'" class="avatar" src="~/static/img/Icaro.jpg" alt="" />
         </div>
         <div 
         v-if="this.$store.getters.getPj !== 'Dj'"
@@ -51,6 +55,14 @@
  
 
 export default {
+    data() {
+        return {
+            user: ''
+        }
+    },
+    created () {
+        this.user = this.$store.getters.getPj;
+    },
 
 }
 </script>

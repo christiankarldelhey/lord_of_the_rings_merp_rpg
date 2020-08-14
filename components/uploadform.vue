@@ -419,6 +419,44 @@
         :value="this.item.duracion"
         />
     </div>
+
+    <div 
+    v-if="item.categoria === 'Bebida' || item.categoria === 'Alimento' "
+    class="form-row">
+    <div class="col-md-6">
+        <div class="form-group"><label for="raciones" class="">Raciones no consumidas</label><input name="noconsumidas" id="noconsumidas" placeholder="noconsumidas" type="number" class="form-control" value="" /></div>
+    </div>
+    <div class="col-md-6">
+        <div class="form-group"><label for="raciones" class="">Raciones totales</label><input name="raciones" id="raciones" placeholder="raciones" type="number" class="form-control" value="" /></div>
+    </div>
+    </div>
+
+    <div v-if="item.categoria === 'Arma'">
+    <div class="form-group"><label for="limite pifia" class="">Limite de pifia</label><input name="limite pifia" id="limite pifia" placeholder="limite de pifia" type="number" class="form-control" value="" /></div>
+    <div class="form-group">
+        <label for="critico primario" class="">Critico primario</label>
+        <select name="critico primario" id="critico primario" class="form-control">
+            <option></option>
+            <option>PR</option>
+            <option>AP</option>
+            <option>TA</option>
+            <option>PE</option>
+            <option>DE</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="critico secundario" class="">Critico secundario</label>
+        <select name="critico secundario" id="critico secundario" class="form-control">
+            <option></option>
+            <option>PR</option>
+            <option>AP</option>
+            <option>TA</option>
+            <option>PE</option>
+            <option>DE</option>
+        </select>
+    </div>
+</div>
+
     <footer id="my-modal___BV_modal_footer_" class="modal-footer">
         <button 
         type="button" 
