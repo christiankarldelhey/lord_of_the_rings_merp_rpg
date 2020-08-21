@@ -477,9 +477,77 @@ p.monedas {
 .wrapper-img-inventario:hover {
     cursor: pointer;
 }
-/* .modal-content {
-    background-image: url('img/stone3-bkg.png');
-    background-repeat: none;
-    background-size: cover;
-    background-color: rgba(255, 255, 255, 0.2);
-} */
+
+/* CUSTOM DATEPICKER */
+
+#DateTimePicker-input {
+    padding-right:0!important;
+    padding-left:0!important;
+}
+
+.date-time-picker {
+    width: 170px!important;
+}
+
+.time-picker-column-minutes{
+    display:none!important;
+}
+
+.datetimepicker .datepicker[data-v-17c053f2] {
+    width:340px!important;
+    min-width:340px!important;
+}
+
+.field.sm .field-input[data-v-5b500588] {
+    height: 45px!important; 
+    font-size: 18px!important;
+    background-color: #0000!important;
+    color: hsla(0,0%,100%,.7)!important;
+    border-color: transparent!important;
+}
+.custom-button.round[data-v-2ed8e606] {
+    display:none!important;
+}
+
+/* MODAL */
+
+.modal-content {
+    background-color: #424242;
+    color: #D0D0D0;
+}
+
+.modal-content input, .modal-content select, .modal-content textarea {
+    background-color: rgba(255,255,255, 0.2);
+    border: 1px solid rgba(0,0,0, 0.5);
+    color: #D0D0D0;
+}
+
+
+/* POPOVERS */
+
+.popover{
+    background-color: #424242!important;
+    color: #D0D0D0!important;
+}
+
+.bs-popover-right > .arrow::after, .bs-popover-bottom > .arrow::after {
+    border-right-color: #424242!important;
+}
+
+.popover-body {
+    color: #D0D0D0!important;
+}
+
+/* DROPDOWN */
+
+.dropdown-menu {
+    background-color: #424242!important;
+}
+
+.dropdown-menu .dropdown-item {
+    color: #D0D0D0!important;
+}
+
+.dropdown-item:hover, .dropdown-item:focus {
+    background-color:#16181b;
+}

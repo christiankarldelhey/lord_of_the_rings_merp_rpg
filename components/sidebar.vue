@@ -6,7 +6,12 @@
             <img v-if="user === 'Biriuk'" class="avatar" src="~/static/img/Biriuk.jpg" alt="" />
             <img v-if="user === 'Soma'" class="avatar" src="~/static/img/soma.png" alt="" />
             <img v-if="user === 'Icaro'" class="avatar" src="~/static/img/Icaro.jpg" alt="" />
+            <img v-if="user === 'Baader'" class="avatar" src="~/static/img/Baader.jpg" alt="" />
         </div>
+        <inventario-filtro
+        v-if="this.$store.getters.getPj === 'Dj'"
+        >
+        </inventario-filtro>
         <div 
         v-if="this.$store.getters.getPj !== 'Dj'"
         class="pj-info">
@@ -52,7 +57,7 @@
 
 </template>
 <script>
- 
+import InventarioFiltro from '~/components/inventarioFiltro.vue';
 
 export default {
     data() {

@@ -1,17 +1,21 @@
 <template>
-    <div class="inventory">
+    <div 
+    class="inventory">
     <div class="row">
         <div class="col-12">
+          <template 
+          >
           <slot-inv 
-          v-for="(n, i) in 500"
+          v-for="(n, i) in (this.filtered.length + 1)"
           :user="'Dj'"
           :key="i"
           :idSlot="String(i)"
-          :inventario="inventario"
+          :inventario="filtered"
           :changeItemPlace="changeItemPlace"
           :newItem = "newItem"
           >
           </slot-inv>
+          </template>
         </div>
     </div>
     <b-modal 
@@ -48,7 +52,8 @@ export default {
       selectedItem: '',
       inventario: '',
       peso: 0,
-      currentEmptySlotId: ''
+      currentEmptySlotId: '',
+      filtered: ''
     }
   },
   components: {
@@ -124,8 +129,11 @@ export default {
         this.mode = pj.itemEditMode;
         this.inventario = pj.inventario;
         this.selectedItem = pj.itemSelected;
+        this.filtered = pj.inventarioFiltered;
         })
-
+    //Limpio el filtro siempre antes de empezar
+    firebase.database().ref(`/Dj/inventarioFiltered`).set(this.inventario);
+    
   }
   
   

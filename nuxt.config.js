@@ -35,7 +35,11 @@ export default {
   ** https://nuxtjs.org/guide/plugins
   */
   plugins: [
-    '~/plugins/firebase.js'
+    '~/plugins/firebase.js',
+      {
+        src: '~/plugins/vue-video-background',
+        ssr: false
+      }
   ],
   /*
   ** Auto import components

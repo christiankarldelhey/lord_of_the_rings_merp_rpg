@@ -90,8 +90,8 @@
                         <div class='col-2 px-0 mt-3'>
                             <p style=font-size:20px; class='mb-0'> 
                                 <span class="fa fa-stack">
-                                    <i class="fa fa-caret-down" @click="changeMoney('mo', 'resta')" aria-hidden="true"></i>
-                                    <i class="fa fa-caret-up" @click="changeMoney('mo', 'suma')" aria-hidden="true"></i>
+                                    <i style="cursor:pointer" class="fa fa-caret-down" @click="changeMoney('mo', 'resta')" aria-hidden="true"></i>
+                                    <i style="cursor:pointer" class="fa fa-caret-up" @click="changeMoney('mo', 'suma')" aria-hidden="true"></i>
                                 </span>{{item.mo}}  
                                 <img class='pr-1 ml-3' width='70' src="~/static/img/mo-2.png" alt="" /> 
                             </p> 
@@ -100,8 +100,8 @@
                         <div class='col-2 px-0 mt-3'>
                             <p style=font-size:20px; class='mb-0'> 
                                 <span class="fa fa-stack">
-                                    <i class="fa fa-caret-down" @click="changeMoney('mp', 'resta')" aria-hidden="true"></i>
-                                    <i class="fa fa-caret-up"  @click="changeMoney('mp', 'suma')" aria-hidden="true"></i>
+                                    <i style="cursor:pointer" class="fa fa-caret-down" @click="changeMoney('mp', 'resta')" aria-hidden="true"></i>
+                                    <i style="cursor:pointer" class="fa fa-caret-up"  @click="changeMoney('mp', 'suma')" aria-hidden="true"></i>
                                 </span>{{item.mp}} 
                                 <img class='pr-1 ml-3' width='70' src="~/static/img/mp-2.png" alt="" /> 
                             </p> 
@@ -110,8 +110,8 @@
                         <div class='col-2 px-0 mt-3'>
                         <p style=font-size:20px; class='mb-0'> 
                                 <span class="fa fa-stack">
-                                    <i class="fa fa-caret-down" @click="changeMoney('mb', 'resta')" aria-hidden="true"></i>
-                                    <i class="fa fa-caret-up" @click="changeMoney('mb', 'suma')" aria-hidden="true"></i>
+                                    <i style="cursor:pointer" class="fa fa-caret-down" @click="changeMoney('mb', 'resta')" aria-hidden="true"></i>
+                                    <i style="cursor:pointer" class="fa fa-caret-up" @click="changeMoney('mb', 'suma')" aria-hidden="true"></i>
                                 </span>{{item.mb}}  
                             <img class='pr-1 ml-3' width='70' src="~/static/img/mb-2.png" alt="" /> 
                         </p>
@@ -120,8 +120,8 @@
                          <div class='col-2 px-0 mt-3'>
                             <p style=font-size:20px; class='mb-0'> 
                                 <span class="fa fa-stack">
-                                    <i class="fa fa-caret-down" @click="changeMoney('mc', 'resta')" aria-hidden="true"></i>
-                                    <i class="fa fa-caret-up" @click="changeMoney('mc', 'suma')" aria-hidden="true"></i>
+                                    <i style="cursor:pointer" class="fa fa-caret-down" @click="changeMoney('mc', 'resta')" aria-hidden="true"></i>
+                                    <i style="cursor:pointer" class="fa fa-caret-up" @click="changeMoney('mc', 'suma')" aria-hidden="true"></i>
                                 </span>{{item.mc}} 
                                 <img class='pr-1 ml-3' width='70' src="~/static/img/mc-2.png" alt="" /> 
                             </p> 
@@ -130,8 +130,8 @@
                         <div class='col-2 px-0 mt-3'>
                             <p style=font-size:20px; class='mb-0'> 
                                 <span class="fa fa-stack">
-                                    <i class="fa fa-caret-down" @click="changeMoney('me', 'resta')" aria-hidden="true"></i>
-                                    <i class="fa fa-caret-up" @click="changeMoney('me', 'suma')" aria-hidden="true"></i>
+                                    <i style="cursor:pointer" class="fa fa-caret-down" @click="changeMoney('me', 'resta')" aria-hidden="true"></i>
+                                    <i style="cursor:pointer" class="fa fa-caret-up" @click="changeMoney('me', 'suma')" aria-hidden="true"></i>
                                 </span>{{item.me}} 
                                 <img class='pr-1 ml-3' width='70' src="~/static/img/me-2.png" alt="" /> 
                             </p>
@@ -163,11 +163,12 @@ import 'firebase/database';
         firebase.database().ref(`/${user}/itemEditMode`).set(mode);
         },
         changeMoney(moneda, operacion) {
+        console.log('changemoney')
         let user = this.user
         let newState = this.inventory
         let item = newState.filter((item) => item.categoria === 'Dinero')
         let indexItem = this.inventory.indexOf(item[0])
-        console.log(item)
+        console.log(indexItem)
         if (operacion === 'resta') {
         newState[indexItem][moneda] = (newState[indexItem][moneda] - 1)
         }

@@ -6,7 +6,7 @@
                 <div class="row mx-0 row-categorias row-principales">
                     <div class="col-12 mt-2 mb-2 habilidades-ppales" 
                     name="Habilidades principales">
-                    <i class="ra ra-sun ra-2x"></i><span class="txt-hab">Especialidades de {{this.user}}</span></div>
+                    <i class="ra ra-lightning-bolt ra-2x"></i><span class="txt-hab">Especialidades de {{this.user}}</span></div>
                 </div>
                 <div class="pl-3 col-11 mt-0 mb-0 pt-0 pr-0">
                     <div class="row rows-tabla" v-for="(especialidad, i) in especialidades" :key="i">
@@ -34,7 +34,7 @@
                         <i 
                         @click="handleCategory($event)"
                         id="Informacion" 
-                        class="ra ra-doubled active ra-2x"></i>
+                        class="ra ra-player active ra-2x"></i>
                     </div>
                     <div class="col-1 mt-2 celda-categoria mb-2" name="Movimiento y Maniobra"><i @click="handleCategory($event)" id="Movimiento y Maniobra" class="ra ra-feather-wing ra-2x"></i></div>
                     <div class="col-1 mt-2 celda-categoria mb-2" name="Habilidades en Armas"><i @click="handleCategory($event)" id="Habilidades en Armas" class="ra ra-sword ra-2x"></i></div>
@@ -45,7 +45,7 @@
                     <div class="col-1 mt-2 celda-categoria mb-2" name="Habilidades de Conocimiento"><i @click="handleCategory($event)" id="Habilidades de Conocimiento" class="ra ra-book ra-2x"></i></div>
                     <div class="col-1 mt-2 celda-categoria mb-2" name="Habilidades de Artes Marciales"><i @click="handleCategory($event)" id="Habilidades de Artes Marciales" class="ra ra-lightning-bolt ra-2x"></i></div>
                     <div class="col-1 mt-2 celda-categoria mb-2" name="Otras Habilidades"><i @click="handleCategory($event)" id="Otras Habilidades" class="ra ra-overmind ra-2x"></i></div>
-                    <div class="col-1 mt-2 celda-categoria mb-2" name="Habilidades secundarias"><i @click="handleCategory($event)" id="Habilidades secundarias" class="ra ra-sickle ra-2x"></i></div>
+                    <div class="col-1 mt-2 celda-categoria mb-2" name="Habilidades secundarias"><i @click="handleCategory($event)" id="Habilidades secundarias" class="ra ra-anvil ra-2x"></i></div>
                     <div class="col-1 mt-2 celda-categoria mb-2" name="Defensa y resistencia"><i @click="handleCategory($event)" id="Defensa y resistencia" class="ra ra-health ra-2x"></i></div>
                 </div>
                 <template
@@ -53,12 +53,35 @@
                 >
                 <div 
                 class="row rows-tabla">
-                    <div class="col-3 celda-rows-tabla py-2"><p>Puntos de vida</p></div>
+                    <div class="col-3 celda-rows-tabla py-2">
+                        <p>Puntos de vida</p>
+                    </div>
                     <div class="col-9 celda-rows-tabla py-2">
-                        <p>43 <span>/43</span> 
-                            <i class="fa fa-pencil float-right" aria-hidden="true"></i>
+                        <p>{{this.currentPv}} <span>/{{this.totalPv}}</span>
+                            <i 
+                            v-b-modal.modal-editpj
+                            class="fa fa-pencil float-right" 
+                            aria-hidden="true"></i>
                         </p>
                     </div>
+
+                </div> 
+                <div 
+                v-for="(info, i) in informacion"
+                :key="i"
+                class="row rows-tabla">
+                    <div class="col-3 celda-rows-tabla py-2">
+                        <p>{{info.name}}</p>
+                    </div>
+                    <div class="col-9 celda-rows-tabla py-2">
+                        <p>{{info.descripcion}}  
+                            <i 
+                            v-b-modal.modal-editpj
+                            class="fa fa-pencil float-right" 
+                            aria-hidden="true"></i>
+                        </p>
+                    </div>
+
                 </div>   
                 </template>
                 <template
@@ -102,30 +125,51 @@
                         </p>
                     </div>
                     <div class='col-1 celda-rows-tabla py-2'>
-                        <p></p>
+                        <p>{{hab.normal}}</p>
                     </div>
                     <div class='col-2 celda-rows-tabla py-2'>
-                        <span></span>
+                        <span>{{hab.caracTotal}}</span>
                         <span class='caracs float-right'></span>                          
                     </div>
                     <div class='col-1 celda-rows-tabla py-2'>
-                        <p></p>
+                        <p>{{hab.prof}}</p>
                     </div>
                     <div class='col-1 celda-rows-tabla py-2'>
-                        <p></p>
+                        <p>{{hab.obj}}</p>
                     </div>
                     <div class='col-1 celda-rows-tabla py-2'>
-                        <p></p>
+                        <p>{{hab.esp}}</p>
                     </div>
                     <div class='col-2 celda-rows-tabla py-2 total'>
-                        <strong></strong>
-                        <strong class=' float-right'></strong>
+                        <strong>{{hab.total + hab.obj}}</strong>
+                        <strong class=' float-right'>{{hab.final}}</strong>
+                        <i 
+                            v-b-modal.modal-editpj
+                            class="fa fa-pencil float-right" 
+                            aria-hidden="true"></i>
                     </div>
                 </div>
                 </template>
             </div>
         </div>
     </div>
+    <b-modal 
+    id="modal-editpj"
+    hide-footer 
+    size="lg"
+    >
+    <edit-pj
+    :currentPv="this.currentPv"
+    :totalPv="this.totalPv"
+    :handleModal="this.handleModal"
+    :user="this.user"
+    :categoria="this.currentHability"
+    :informacion="this.informacion"
+    :habilidades="this.habilidades"
+    >
+        
+    </edit-pj>
+    </b-modal>
 </div>
 </template>
 
@@ -133,15 +177,20 @@
 import * as firebase from 'firebase/app';
 import 'firebase/storage';  
 import 'firebase/database';
+import EditPj from '~/components/editPj.vue';
 import logos from '~/store/logos.json';
 
 export default {
   layout:'dashboard',
-  
-
+  components: {
+        EditPj
+    },
   data() {
       return {
+          currentPv: '',
+          totalPv: '',
           currentHability: "Informacion",
+          informacion: "",
           user: "",
           habilidades: "",
           especialidades: "",
@@ -160,15 +209,26 @@ export default {
     },
     filterByCat(category){
        return this.habilidades.filter((item) => item.cat === category)
-    }
+    },
+    handleModal(mode){
+        
+        if (mode === 'show') {
+          this.$bvModal.show('modal-editpj')
+        } else {
+          this.$bvModal.hide('modal-editpj')
+        }
+      },
   },
   async created () {
       this.user = this.$store.getters.getPj
       let ref = await firebase.database().ref(`/${this.$store.getters.getPj}`);
         ref.on('value', snapshot => {
         const pj = snapshot.val();
+        this.currentPv = pj.currentPv;
+        this.totalPv = pj.totalPv;
         this.habilidades = pj.habilidades;
         this.especialidades = this.habilidades.filter((item) => item.total > 35 && item.cat !== 'Informacion' && item.cat !== 'Caracteristica')
+        this.informacion = this.habilidades.filter((item) => item.cat === 'Informacion')
         })
         this.logos = logos;
         }

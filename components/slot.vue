@@ -32,10 +32,11 @@
                 name="pj" 
                 id="pj" 
                 class="form-control">
-                    <option>Baader</option>
-                    <option>Biriuk</option>
-                    <option>Icaro</option>
-                    <option>Lolindir</option>
+                    <option v-if="user !== 'Baader'">Baader</option>
+                    <option v-if="user !== 'Biriuk'">Biriuk</option>
+                    <option v-if="user !== 'Icaro'">Icaro</option>
+                    <option v-if="user !== 'Lolindir'">Lolindir</option>
+                    <option v-if="user !== 'Soma'">Soma</option>
                 </select>
             </div>
             <footer class="modal-footer">
