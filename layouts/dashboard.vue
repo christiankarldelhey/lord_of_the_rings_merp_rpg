@@ -1,13 +1,16 @@
 <template>
     <div class='App'>
         <app-header></app-header>
-        <div class="row">
+        <div id="oscuridad" class="row">
             <div class="col-2 pj-sidebar-wrapper pr-0">
                 <app-sidebar></app-sidebar>
             </div>
             <div class="col-10 px-0">
                 <Nuxt />
-                <app-footer></app-footer>
+                <app-footer
+                v-if="this.$route.path === '/inventario' || this.$route.path === '/inventario-general'"
+                >
+                </app-footer>
             </div>
         </div>
     </div>

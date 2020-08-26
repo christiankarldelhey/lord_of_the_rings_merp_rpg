@@ -32,6 +32,13 @@
                             <router-link to="/inventario">INVENTARIO</router-link>
                         </a>
                     </li>
+                    <li 
+                    v-if="user !== 'Dj'"
+                    class="pt-1 float-left nav-item">
+                        <a class="nav-link">
+                            <router-link to="/aventuras">MAPAS</router-link>
+                        </a>
+                    </li>
                     <li class="pt-1 mr-5 float-left nav-item">
                         <a class="nav-link">
                             <router-link to="/mapa">AVENTURA</router-link>

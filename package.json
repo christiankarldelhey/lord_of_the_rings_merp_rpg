@@ -16,11 +16,14 @@
     "dark-sky-api": "^0.6.32",
     "firebase": "^7.16.1",
     "font-awesome": "^4.7.0",
+    "konva": "^7.0.6",
     "mapbox-gl": "^1.11.1",
     "nuxt": "^2.13.0",
     "rpg-awesome": "^0.2.0",
     "vue-ctk-date-time-picker": "^2.5.0",
-    "vue-responsive-video-background-player": "^1.1.2"
+    "vue-konva": "^2.1.4",
+    "vue-responsive-video-background-player": "^1.1.2",
+    "vue-zoomer": "^0.3.6"
   },
   "devDependencies": {}
 }

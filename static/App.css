@@ -104,6 +104,9 @@ a:hover {
     background-size: cover;
 }
 
+.header-wrapper .dropdown-toggle::after {
+        display: none!important;
+}
 
 .pj-sidebar-wrapper {
     background-image: url('img/stone3-bkg.png');
@@ -534,6 +537,11 @@ p.monedas {
     border-right-color: #424242!important;
 }
 
+.popover-header {
+    background-color: #424242!important;
+    color: #D0D0D0!important;
+}
+
 .popover-body {
     color: #D0D0D0!important;
 }
@@ -551,3 +559,35 @@ p.monedas {
 .dropdown-item:hover, .dropdown-item:focus {
     background-color:#16181b;
 }
+
+
+#__nuxt.active {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1040;
+    opacity:0.5;
+    background-color: black;
+  }
+
+
+ .navbar-expand-md .navbar-nav .nav-link {
+    padding-right: 4px;
+    padding-left: 4px;
+}
+
+.location-text {
+    font-style: italic;
+    font-size: 15px;
+    padding-top:4px;
+}
+
+.reino-text {
+    padding-top:3px;
+}
+
+/* .konvajs-content {
+    background-image: url("/img/ciudad.jpg")!important;
+  } */

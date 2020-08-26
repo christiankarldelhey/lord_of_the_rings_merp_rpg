@@ -39,7 +39,9 @@ export default {
       {
         src: '~/plugins/vue-video-background',
         ssr: false
-      }
+      },
+      '~/plugins/vue-zoomer.js',
+      '~/plugins/VueKonva.js',
   ],
   /*
   ** Auto import components

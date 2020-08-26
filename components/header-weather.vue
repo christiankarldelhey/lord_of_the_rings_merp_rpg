@@ -40,17 +40,37 @@
         <p class='my-0 pb-0 mb-0'>
         {{this.resumen}} <br>
         Viento: {{this.viento}} km/h <br>
-        Humedad: {{this.humedad}}% </p>
+        Humedad: {{this.humedad}}% <br> 
+        {{this.luna}}
+        </p>
     </b-popover>
-    <b-nav-item-dropdown :text="this.actualLocation"  right class="pb-0 mb-0">
+    <template v-if="this.locations && this.reino">
+    <b-nav-item-dropdown 
+    :text="this.reino"  
+    right 
+    class="pb-0 mb-0 reino-text">
         <b-dropdown-item 
-        v-for="(reino, i) in Object.keys(this.reino[0])" 
+        v-for="(reino, i) in Object.keys(this.locations[0])"
         :key="i" 
         href="#"
         :name="reino"
-        @click="handleSelect($event)"
-        >{{reino}}</b-dropdown-item>
+        @click="handleSelect($event, 'reino')"
+        >{{reino}}
+        </b-dropdown-item>
     </b-nav-item-dropdown>
+    <b-nav-item-dropdown 
+    :text="this.actualLocation"  
+    right 
+    class="pb-0 mb-0 location-text">
+        <b-dropdown-item 
+        v-for="(location, i) in Object.keys(this.locations[0][this.reino][0])" 
+        :key="i" 
+        href="#"
+        :name="location"
+        @click="handleSelect($event, 'location')"
+        >{{location}}</b-dropdown-item>
+    </b-nav-item-dropdown>
+    </template>
     </ul>
 
 </template>
@@ -59,6 +79,7 @@
 import * as firebase from 'firebase/app';
 import 'firebase/storage';  
 import 'firebase/database';
+import Locations from '~/store/locations.json';
 import DarkSkyApi from 'dark-sky-api';
 import VueCtkDateTimePicker from 'vue-ctk-date-time-picker';
 import 'vue-ctk-date-time-picker/dist/vue-ctk-date-time-picker.css';
@@ -76,70 +97,25 @@ export default {
     ],
 
     data() {
-    return {
-    startDate: null,
-    actualLocation: 'NanAnduin',
-    fecha: '',
-    info: '',
-    hora: '',
-    resumen: '',
-    viento: '',
-    humedad: '',
-    currentHour: '',
-    reino: [ 
-    {//Germany West
-    RhovanionSur: [52.978697, 13.753938],
-    RhovanionNorte: [52.978697, 13.753938],
-    //Moustiers, France
-    Andrast: [43.845679, 6.220653],
-    Anfalas: [53.552499, 14.572619],
-    Lamedon: [53.552499, 14.572619],
-    Belfalas: [53.552499, 14.572619],
-    Lebennin: [53.552499, 14.572619],
-    Ithilien: [53.552499, 14.572619],
-    //Padua, Italy
-    Rohan: [50.128868, 16.552341],
-    //Portree, Scotland
-    Lindon: [57.413873, -6.195948],
-    // LincolnShire, England
-    Comarca: [53.395406, 0.120066],
-    //Dartmoor Gales
-    Forlindon: [51.582224, -4.007419],
-    //Fulufjället National Park, Suecia
-    Forochel: [64.836507, 15.083525],
-    //Maddalena Island Cerdeña
-    Harondor:[41.221903, 9.402872],
-    //Parque nacional de Armorica Francia
-    Minhiriath:[48.443355, -4.204900],
-    //Drawa national park Polonia
-    NanAnduin: [47.051803, 8.307514],
-    Arnor: [53.552499, 14.572619],
-    Mordor: [46.378483, 96.233372],
-    Harad: [53.552499, 14.572619],
-    Arthedain: [53.552499, 14.572619],
-    Bree: [53.552499, 14.572619],
-    Cardolan: [53.552499, 14.572619],
-    Rhudaur: [53.552499, 14.572619],
-    Angmar: [53.552499, 14.572619],
-    Gundabad: [53.552499, 14.572619],
-    Eregion: [53.552499, 14.572619],
-    TierrasBrunas: [53.552499, 14.572619],
-    DruwaithIaur: [53.552499, 14.572619],
-    Khand: [53.552499, 14.572619],
-    Dorwinion: [53.552499, 14.572619],
-    BrezoMarchito: [53.552499, 14.572619],
-    MontañasHierro: [53.552499, 14.572619],
-    MontañasGrises: [53.552499, 14.572619],
-    Anorien: [53.552499, 14.572619],
-    Fangorn: [53.552499, 14.572619],
-    Lothlorien: [53.552499, 14.572619]
-    }]
-    };
-    },
+        return {
+            startDate: null,
+            actualLocation: '',
+            fecha: '',
+            info: '',
+            hora: '',
+            resumen: '',
+            viento: '',
+            humedad: '',
+            currentHour: '',
+            luna: '',
+            locations: Locations,
+            reino: '',
+            reinos: ["Gondor", "Lindon", "Eriador", "Mordor", "Rovanion", "Rohan", "Forodwaith", "Dorwinion", "Fangorn", "Lorien", "Harad"]
+            };
+        }   ,
     methods: {
         loadWeather(date) {
-            console.log("loadweather")
-            console.log(date)
+            
             //CAMBIO FECHA 1
             let fechaexacta = new Date(date).toISOString().substr(0, 19);
             let location = this.actualLocation
@@ -147,68 +123,83 @@ export default {
             let fechaHoras = new Date(date)
             let hour = fechaHoras.getHours() 
             this.currentHour = hour
+            // let position = {
+            // latitude: this.reino[0][location][0], 
+            // longitude: this.reino[0][location][1]
+            // };
+            
             let position = {
-            latitude: this.reino[0][location][0], 
-            longitude: this.reino[0][location][1]
+            latitude: this.locations[0][this.reino][0][location][0], 
+            longitude: this.locations[0][this.reino][0][location][1]
             };
-        //    if (fechaexacta && position){
-        //         DarkSkyApi.loadTime(fechaexacta, position)
-        //         .then(result =>
-        //         this.fecha = result
-        //         ); 
-        //    }
+            
+            
+           if (fechaexacta && position){
+                DarkSkyApi.loadTime(fechaexacta, position)
+                .then(result =>
+                this.fecha = result
+                ); 
+           }
            //FIREBASE
             let timestamp = date;
-            console.log(timestamp)
             if (typeof timestamp !== 'number') {
             timestamp = Date.parse(date) 
-            console.log(timestamp)
             //Cambio la fecha a la de GMT
             timestamp = timestamp - 10800000
-            // timestamp = new Date(Date.parse(date));
-            // console.log(timestamp)
-            // timestamp = timestamp.getTime();
-            console.log(timestamp)
             firebase.database().ref('/Clima/startDate').set(timestamp)
             firebase.database().ref('/Clima/hour').set(hour)
-            console.log('Subi la info de firebase del created')
             }
-            
         },
         //Cuando se cambia la locacion
-        handleSelect(e) {
-            this.actualLocation = e.target.name
-            firebase.database().ref('/Clima/actualLocation').set(e.target.name)
-            this.loadWeather(this.startDate)
+        handleSelect(e, param) {
+            if (param === 'location') {
+                this.actualLocation = e.target.name
+                firebase.database().ref('/Clima/actualLocation').set(e.target.name)
+                this.loadWeather(this.startDate)
+            }
+            if (param === 'reino') {
+                this.reino = e.target.name
+                let element = this.locations[0][e.target.name][0];
+                console.log(Object.keys(element)[0])
+                this.actualLocation = Object.keys(element)[0]
+                firebase.database().ref('/Clima/reino').set(e.target.name)
+                firebase.database().ref('/Clima/actualLocation').set(Object.keys(element)[0])
+                this.loadWeather(this.startDate)
+            }
         }
     },
     watch: {
         startDate(newValue, oldValue) {
-            console.log("watcher")
-            console.log(newValue, oldValue)
+            
             this.loadWeather(newValue)
         },
         fecha(newValue, oldValue) {
-            console.log("fecha")
-            // console.log(this.fecha.hourly.data[this.currentHour])
-            // this.hora= newValue.hourly.data[this.currentHour]
-            // this.resumen= newValue.hourly.data[this.currentHour].summary
-            // this.viento= (newValue.hourly.data[this.currentHour].windSpeed).toFixed()
-            // this.humedad= (newValue.hourly.data[this.currentHour].humidity * 100).toFixed()
+           
+            this.hora= newValue.hourly.data[this.currentHour]
+            this.resumen= newValue.hourly.data[this.currentHour].summary
+            this.viento= (newValue.hourly.data[this.currentHour].windSpeed).toFixed()
+            this.humedad= (newValue.hourly.data[this.currentHour].humidity * 100).toFixed()
+            let luna = newValue.daily.data[0].moonPhase
+            if (luna === 0){this.luna = "luna nueva"}
+            if (luna > 0 && luna < 0.5){this.luna = "cuarto creciente"}
+            if (luna === 0.5){this.luna = "luna llena"}
+            if (luna > 0.5 && luna < 1){this.luna = "cuarto menguante"} 
         }
     },
     components: {
         VueCtkDateTimePicker,
     },
     created(){
-    console.log("created")
+    console.log(this.locations)
     let ref = firebase.database().ref('/Clima');
     ref.on('value', snapshot => {
     const state = snapshot.val();
     this.startDate = new Date(state.startDate).toISOString().substr(0, 19);
     this.actualLocation = state.actualLocation;
+    this.reino = state.reino;
     })
-    console.log('Me traje la info del firebase del created');
+    
+    
     },
     
 }
