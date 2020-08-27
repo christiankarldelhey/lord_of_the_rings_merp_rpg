@@ -591,3 +591,16 @@ p.monedas {
 /* .konvajs-content {
     background-image: url("/img/ciudad.jpg")!important;
   } */
+
+  .konvajs-content {
+    background-image: url("../static/img/posada.jpg")!important;
+    background-size: contain!important;
+    background-repeat: no-repeat!important;
+    background-position: center;
+    width: 100%!important; 
+    height: 100%!important; 
+  }
+  canvas {
+    cursor: pointer;
+    /* height: 600px!important; */
+  }

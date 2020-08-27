@@ -1,20 +1,8 @@
 <template>
     <div
-    v-if="image !== null" 
+    v-if="isLoading === false"
     class="aventuras">
         <div class="background-stone" style="height:100vh">
-          <!-- <v-zoomer 
-          style="width: 98%; height: 100vh; border: solid 0px silver;"> -->
-            <!-- <div 
-            style="object-fit: contain; width: 100%; height: 100%;"
-            class='img-bck'>
-              <div class="circle"></div>
-            </div> -->
-            <!-- <img
-              src="@/static/img/ciudad.jpg"
-              style="object-fit: contain; width: 100%; height: 100%;"
-            >
-          </v-zoomer> -->
           <v-zoomer 
           :limitTranslation="false"
           style="width: 100%; height: 100%; border: solid 0px silver;">
@@ -25,8 +13,9 @@
           >
             <v-layer ref="layer">
               <v-image 
-              v-for="(pj, i) in pjs"
+              v-for="(pj, i) in Object.keys(pjs)"
               :key="i"
+              @click="clickPj"
               @dragstart="handleDragStart"
               @dragend="handleDragEnd"
               :config="{
@@ -40,15 +29,6 @@
           </v-zoomer>
           
         </div>
-    <!-- <div class="footer-wrapper">
-        <footer class="footer-map">  
-          <p 
-          v-for="(pj, i) in pjs"
-          :key="i">
-          {{ pj }}
-          </p>
-        </footer>
-    </div> -->
     </div>
 </template>
 
@@ -66,6 +46,9 @@ export default {
   layout:'dashboard',
   data() {
       return {
+      isLoading: true,
+      user: '',
+      currentPlayer: '',
       stageSize: {
       width: width,
       height: height,
@@ -76,15 +59,20 @@ export default {
       },
       pjs: {
       Biriuk: null,
-      Lolindir: null,
+      Soma: null,
       Baader: null,
+      Lolindir: null,
       Icaro: null,
       },
       isDragging: false,
-      pjs: ['Biriuk', 'Soma', 'Baader', 'Lolindir', 'Icaro'],
     };
   },
   methods: {
+    clickPj(e){
+    console.log(e.target.attrs.image.id);
+    this.currentPlayer = e.target.attrs.image.id;
+    firebase.database().ref(`/NanAnduin/currentPlayer`).set(e.target.attrs.image.id);
+    },
     handleDragStart(e) {
       this.isDragging = true;
       console.log(e.target.attrs.image.id);
@@ -94,42 +82,35 @@ export default {
       console.log(e.target.x(), e.target.y());
     }
   },
-   created () {
+    created () {
+    this.user = this.$store.getters.getPj;
+    let imageLoaded = 0;
     let jugadores = ['Biriuk', 'Soma', 'Baader', 'Lolindir', 'Icaro'];
     jugadores.forEach(function (player, index) {
     const pj =  new window.Image();
     pj.src = '_nuxt/static/img/' + player + '-min.png';
     pj.id = player;
-    pj.width = 75;
-    pj.height = 75;
-    console.log(pj)
-    // console.log(this.Biriuk)
-    // if (pj.height = 100) {
-    this.pjs[player] = pj;
-    console.log(this.pjs[player])
-    // }
-    }, this);
-    
-  },
+    pj.width = 100;
+    pj.height = 100;
+    pj.onload = () => {
+        imageLoaded++;
+        if (imageLoaded === jugadores.length) {
+          console.log("Done !");
+          this.isLoading = false;
+    }
+    this.pjs[player] =  pj;
+    // this.$set(this.pjs, [player], pj);
+    }}, this);
+    },
   mounted(){
-  },
+
+  }
 
   
 }
 </script>
 
 <style>
-.konvajs-content {
-  background-image: url("../static/img/posada.jpg")!important;
-  background-size: contain!important;
-  background-repeat: no-repeat!important;
-  background-position: center;
-  width: 100%!important; 
-  height: 100%!important; 
-}
-canvas {
-  cursor: pointer;
-  
-}
+
 
 </style>

@@ -1,6 +1,8 @@
 <template>
     <div class="pj-sidebar px-3">
-        <div>
+        <div 
+        
+        >
             <img v-if="user === 'Dj'" class="avatar" src="~/static/img/tom.png" alt="" />
             <img v-if="user === 'Lolindir'" class="avatar" src="~/static/img/Lolindir-1.jpg" alt="" />
             <img v-if="user === 'Biriuk'" class="avatar" src="~/static/img/Biriuk.jpg" alt="" />
@@ -8,6 +10,14 @@
             <img v-if="user === 'Icaro'" class="avatar" src="~/static/img/Icaro.jpg" alt="" />
             <img v-if="user === 'Baader'" class="avatar" src="~/static/img/Baader.jpg" alt="" />
         </div>
+        <!-- <div>
+            <img v-if="currentPlayer === 'Dj'" class="avatar" src="~/static/img/tom.png" alt="" />
+            <img v-if="currentPlayer === 'Lolindir'" class="avatar" src="~/static/img/Lolindir-1.jpg" alt="" />
+            <img v-if="currentPlayer === 'Biriuk'" class="avatar" src="~/static/img/Biriuk.jpg" alt="" />
+            <img v-if="currentPlayer === 'Soma'" class="avatar" src="~/static/img/soma.jpg" alt="" />
+            <img v-if="currentPlayer === 'Icaro'" class="avatar" src="~/static/img/Icaro.jpg" alt="" />
+            <img v-if="currentPlayer === 'Baader'" class="avatar" src="~/static/img/Baader.jpg" alt="" />
+        </div> -->
         <inventario-filtro
         v-if="this.$store.getters.getPj === 'Dj'"
         >
@@ -75,7 +85,8 @@ export default {
     data() {
         return {
             user: '',
-            info: ''
+            info: '',
+            currentPlayer: ''
         }
     },
     created () {
@@ -85,6 +96,11 @@ export default {
         const pj = snapshot.val();
         this.info = pj.habilidades;
         console.log(pj.habilidades)
+        })
+        let ref2 = firebase.database().ref(`/NanAnduin/currentPlayer`);
+        ref2.on('value', snapshot => {
+        const currentPlayer = snapshot.val();
+        this.currentPlayer = currentPlayer;
         })
     },
 
