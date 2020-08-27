@@ -83,30 +83,25 @@ export default {
     }
   },
     created () {
-    this.user = this.$store.getters.getPj;
-    let imageLoaded = 0;
-    let jugadores = ['Biriuk', 'Soma', 'Baader', 'Lolindir', 'Icaro'];
-    jugadores.forEach(function (player, index) {
-    const pj =  new window.Image();
-    pj.src = '_nuxt/static/img/' + player + '-min.png';
-    pj.id = player;
-    pj.width = 100;
-    pj.height = 100;
-    pj.onload = () => {
-        imageLoaded++;
-        if (imageLoaded === jugadores.length) {
-          console.log("Done !");
-          this.isLoading = false;
+    // this.user = this.$store.getters.getPj;
+    // let imageLoaded = 0;
+    // let jugadores = ['Biriuk', 'Soma', 'Baader', 'Lolindir', 'Icaro'];
+    // jugadores.forEach(function (player, index) {
+    // const pj =  new window.Image();
+    // pj.src = '_nuxt/static/img/' + player + '-min.png';
+    // pj.id = player;
+    // pj.width = 100;
+    // pj.height = 100;
+    // pj.onload = () => {
+    //     imageLoaded++;
+    //     if (imageLoaded === jugadores.length) {
+    //       console.log("Done !");
+    //       this.isLoading = false;
+    // }
+    // this.pjs[player] =  pj;
+    // // this.$set(this.pjs, [player], pj);
+    // }}, this);
     }
-    this.pjs[player] =  pj;
-    // this.$set(this.pjs, [player], pj);
-    }}, this);
-    },
-  mounted(){
-
-  }
-
-  
 }
 </script>
 
