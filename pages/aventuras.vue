@@ -1,6 +1,5 @@
 <template>
     <div
-   
     class="aventuras">
         <div class="background-stone" style="height:100vh">
           <v-zoomer 
@@ -12,7 +11,7 @@
           style="object-fit: contain; width: 100%; height: 100%;"
           >
             <v-layer ref="layer">
-              <v-image 
+              <!-- <v-image 
               v-for="(pj, i) in Object.keys(pjs)"
               :key="i"
               @click="clickPj"
@@ -23,7 +22,7 @@
               x: 500 + (i * 100),
               y: 400,
               draggable: true,
-              }"/>
+              }"/> -->
             </v-layer>
           </v-stage>
           </v-zoomer>
@@ -75,7 +74,8 @@ export default {
     },
     handleDragStart(e) {
       this.isDragging = true;
-      console.log(e.target.attrs.image.id);
+      this.currentPlayer = e.target.attrs.image.id;
+      firebase.database().ref(`/NanAnduin/currentPlayer`).set(e.target.attrs.image.id);
     },
     handleDragEnd(e) {
       this.isDragging = false;
