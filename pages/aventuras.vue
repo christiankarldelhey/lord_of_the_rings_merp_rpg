@@ -11,7 +11,7 @@
           style="object-fit: contain; width: 100%; height: 100%;"
           >
             <v-layer ref="layer">
-              <!-- <v-image 
+              <v-image 
               v-for="(pj, i) in Object.keys(pjs)"
               :key="i"
               @click="clickPj"
@@ -22,7 +22,7 @@
               x: 500 + (i * 100),
               y: 400,
               draggable: true,
-              }"/> -->
+              }"/>
             </v-layer>
           </v-stage>
           </v-zoomer>
@@ -83,24 +83,24 @@ export default {
     }
   },
     created () {
-    // this.user = this.$store.getters.getPj;
-    // let imageLoaded = 0;
-    // let jugadores = ['Biriuk', 'Soma', 'Baader', 'Lolindir', 'Icaro'];
-    // jugadores.forEach(function (player, index) {
-    // const pj =  new window.Image();
-    // pj.src = '_nuxt/static/img/' + player + '-min.png';
-    // pj.id = player;
-    // pj.width = 100;
-    // pj.height = 100;
-    // pj.onload = () => {
-    //     imageLoaded++;
-    //     if (imageLoaded === jugadores.length) {
-    //       console.log("Done !");
-    //       this.isLoading = false;
-    // }
-    // this.pjs[player] =  pj;
-    // // this.$set(this.pjs, [player], pj);
-    // }}, this);
+    this.user = this.$store.getters.getPj;
+    let imageLoaded = 0;
+    let jugadores = ['Biriuk', 'Soma', 'Baader', 'Lolindir', 'Icaro'];
+    jugadores.forEach(function (player, index) {
+    const pj =  new window.Image();
+    pj.src = '_nuxt/static/img/' + player + '-min.png';
+    pj.id = player;
+    pj.width = 100;
+    pj.height = 100;
+    pj.onload = () => {
+        imageLoaded++;
+        if (imageLoaded === jugadores.length) {
+          console.log("Done !");
+          this.isLoading = false;
+    }
+    this.pjs[player] =  pj;
+    // this.$set(this.pjs, [player], pj);
+    }}, this);
     }
 }
 </script>
