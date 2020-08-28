@@ -93,6 +93,7 @@ export default {
     pj.id = player;
     pj.width = 100;
     pj.height = 100;
+    setTimeout(
     pj.onload = () => {
         imageLoaded++;
         if (imageLoaded === jugadores.length) {
@@ -100,8 +101,11 @@ export default {
           this.isLoading = false;
     }
     this.pjs[player] =  pj;
+    console.log(this.pjs[player])
     // this.$set(this.pjs, [player], pj);
-    }}, this);
+    }, 6000);
+    }, this);
+    console.log(this.pjs[player])
     }
 }
 </script>
