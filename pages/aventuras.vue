@@ -1,8 +1,12 @@
 <template>
-    <div
-    v-if="isLoading === false"
-    class="aventuras">
-        <div class="background-stone" style="height:100vh">
+    <div class="aventuras">
+    <div v-if="isLoading === true">
+      <p>Cargando...</p>
+    </div>
+    <div 
+        v-if="isLoading === false"
+        class="background-stone" 
+        style="height:100vh">
           <v-zoomer 
           :limitTranslation="false"
           style="width: 100%; height: 100%; border: solid 0px silver;">
@@ -27,7 +31,6 @@
             </v-layer>
           </v-stage>
           </v-zoomer>
-          
         </div>
     </div>
 </template>
@@ -102,10 +105,9 @@ export default {
     }
     this.pjs[player] =  pj;
     console.log(this.pjs[player])
-    // this.$set(this.pjs, [player], pj);
-    }, 6000);
+    }, 8000);
     }, this);
-    console.log(this.pjs[player])
+    
     }
 }
 </script>
