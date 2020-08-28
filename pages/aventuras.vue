@@ -1,5 +1,6 @@
 <template>
     <div
+    v-if="isLoading === false"
     class="aventuras">
         <div class="background-stone" style="height:100vh">
           <v-zoomer 
