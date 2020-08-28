@@ -86,7 +86,7 @@ export default {
       console.log(e.target.x(), e.target.y());
     }
   },
-    created () {
+    mounted () {
     this.user = this.$store.getters.getPj;
     let imageLoaded = 0;
     let jugadores = ['Biriuk', 'Soma', 'Baader', 'Lolindir', 'Icaro'];
