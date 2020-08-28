@@ -93,7 +93,7 @@ export default {
     let jugadores = ['Biriuk', 'Soma', 'Baader', 'Lolindir', 'Icaro'];
     jugadores.forEach(function (player, index) {
     const pj =  new window.Image();
-    pj.src = '_nuxt/static/img/' + player + 'av.png';
+    pj.src = '_nuxt/static/img/' + player + '-min.png';
     pj.id = player;
     pj.width = 100;
     pj.height = 100;
