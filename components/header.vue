@@ -36,12 +36,12 @@
                     v-if="user !== 'Dj'"
                     class="pt-1 float-left nav-item">
                         <a class="nav-link">
-                            <router-link to="/aventuras">MAPAS</router-link>
+                            <router-link to="/aventuras">AVENTURA</router-link>
                         </a>
                     </li>
                     <li class="pt-1 mr-5 float-left nav-item">
                         <a class="nav-link">
-                            <router-link to="/mapa">AVENTURA</router-link>
+                            <router-link to="/mapa">MAPA</router-link>
                         </a>
                     </li>
                     <weather
