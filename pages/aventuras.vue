@@ -91,19 +91,20 @@ export default {
     this.user = this.$store.getters.getPj;
     let imageLoaded = 0;
     let jugadores = ['Biriuk', 'Soma', 'Baader', 'Lolindir', 'Icaro'];
+    let srcs = ['https://i.ibb.co/Pw6P67r/Biriuk-min.png', 'https://i.ibb.co/4SqxnjK/Soma-min.png', 'https://i.ibb.co/7xhjGG6/Baader-min.png', 'https://i.ibb.co/Gx9Xdsv/Lolindir-min.png', 'https://i.ibb.co/86SHzPR/Icaro-min.png']
     jugadores.forEach(function (player, index) {
-    const pj =  new window.Image();
-    pj.src = '_nuxt/static/img/' + player + '-min.png';
-    pj.id = player;
-    pj.width = 100;
-    pj.height = 100;
-    pj.onload = () => {
+    const image =  new window.Image();
+    image.src = srcs[index];
+    image.id = player;
+    image.width = 100;
+    image.height = 100;
+    image.onload = () => {
         imageLoaded++;
         if (imageLoaded === jugadores.length) {
           console.log("Done !");
           this.isLoading = false;
     }
-    this.pjs[player] =  pj;
+    this.pjs[player] =  image;
     console.log(this.pjs[player])
     }
     }, this);
