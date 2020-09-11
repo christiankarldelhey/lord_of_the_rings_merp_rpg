@@ -6,10 +6,17 @@
             to="/inventario-general"
              >
             <a class="navbar-brand navbar-brand wrapper-img-inventario">
-                <img src="@/static/img/inventario-gral.png" height="30" alt="" />
+                <img src="@/static/img/tom2.png" height="50" alt="" />
             </a>
             </router-link>
             <div>
+            <vue-plyr>
+                <div 
+                data-plyr-provider="youtube" 
+                data-plyr-embed-id="4ktUN7DBfXI"
+                >
+                </div>
+            </vue-plyr>
             <survival-tab 
             :user="this.user"
             v-if="user !== 'Dj'">
@@ -33,7 +40,13 @@
                         </a>
                     </li>
                     <li 
-                    v-if="user !== 'Dj'"
+                    v-if="user === 'Dj'"
+                    class="pt-1 float-left nav-item">
+                        <a class="nav-link">
+                            <router-link to="/inventario-general">INVENTARIO GENERAL</router-link>
+                        </a>
+                    </li>
+                    <li 
                     class="pt-1 float-left nav-item">
                         <a class="nav-link">
                             <router-link to="/aventuras">AVENTURA</router-link>
@@ -58,6 +71,7 @@
 <script>
 import Weather from '~/components/header-weather.vue';
 import SurvivalTab from '~/components/header-survival-tab.vue';
+import VuePlyr from "vue-plyr";
 
 export default {
     name: 'AppHeader',

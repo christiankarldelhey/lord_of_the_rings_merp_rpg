@@ -18,7 +18,7 @@
             class="btn btn-login mt-3">
                 <nuxt-link
                 v-if="this.user === 'Dj'" 
-                to="/inventario-general">ENTRAR
+                to="/aventuras">ENTRAR
                 </nuxt-link>
                 <nuxt-link
                 v-else 

@@ -28,7 +28,9 @@ export default {
   /*
   ** Global CSS
   */
-  css: [ '@/static/App.css', '@/node_modules/rpg-awesome/css/rpg-awesome.min.css', '@/node_modules/font-awesome/css/font-awesome.min.css',
+  css: [ '@/static/App.css', '@/node_modules/rpg-awesome/css/rpg-awesome.min.css', 
+  '@/node_modules/font-awesome/css/font-awesome.min.css', "vue-multiselect/dist/vue-multiselect.min.css", 
+  'plyr/dist/plyr.css'
   ],
   /*
   ** Plugins to load before mounting the App
@@ -42,6 +44,8 @@ export default {
       },
       '~/plugins/vue-zoomer.js',
       '~/plugins/VueKonva.js',
+      '~/plugins/vue-plyr',
+      '~/plugins/vue-agile.js',
   ],
   /*
   ** Auto import components
@@ -59,6 +63,7 @@ export default {
   modules: [
     // Doc: https://bootstrap-vue.js.org
     'bootstrap-vue/nuxt',
+    'nuxt-vue-multiselect'
   ],
   /*
   ** Build configuration

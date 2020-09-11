@@ -1,5 +1,6 @@
 <template>
 <form action="">
+    <h5 class="pt-2 mt-3">Filtro de items</h5>
     <div class="form-group">
         <label for="categoria" class="">Categoría</label>
         <select  

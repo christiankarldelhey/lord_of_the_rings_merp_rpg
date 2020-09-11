@@ -1,10 +1,15 @@
 <template>
-    <div class="aventuras">
-    <div v-if="isLoading === true">
+    <div 
+    v-if="aventura !== null"
+    class="aventuras">
+    <div 
+        v-if="isLoading === true"
+        class="background-stone" 
+        style="height:100vh">
       <p>Cargando...</p>
     </div>
     <div 
-        v-if="isLoading === false"
+        v-if="isLoading === false && aventura !== null"
         class="background-stone" 
         style="height:100vh">
           <v-zoomer 
@@ -13,7 +18,8 @@
           <v-stage 
           ref="stage" 
           :config="stageSize"
-          style="object-fit: contain; width: 100%; height: 100%;"
+          class="layer"
+          :style="{ backgroundImage: `url(${aventura.mapas[aventura.currentMap].url})` }"
           >
             <v-layer ref="layer">
               <v-image 
@@ -49,6 +55,8 @@ export default {
   layout:'dashboard',
   data() {
       return {
+      mapas: null,
+      currentMap: 'posada',
       percentagePos: null,
       windowWidth: width,
       windowHeight: height,
@@ -79,7 +87,6 @@ export default {
     },
     //Reconoce el click en los PJ y lo pasa a firebase
     clickPj(e){
-    console.log(e.target.attrs.image.id);
     this.currentPlayer = e.target.attrs.image.id;
     firebase.database().ref(`/NanAnduin/currentPlayer`).set(e.target.attrs.image.id);
     },
@@ -95,25 +102,20 @@ export default {
       let position = [e.target.x(), e.target.y()]
       firebase.database().ref(`/NanAnduin/currentPosition/${this.currentPlayer}`).set(position);
       this.getPercentage(position)
-      console.log(this.aventura.currentPercentagePos.Baader[0], this.windowWidth)
     },
     //Calculo el tamaño en porcentaje y lo mando a firebase
     getPercentage(position){
-      console.log(innerWidth)
       let porcentajeWidth = (position[0]*100) / innerWidth;
       let porcentajeHeight = (position[1]*100) / innerHeight;
-      console.log(porcentajeWidth, '%',porcentajeHeight, '%' )
       this.percentagePos = [porcentajeWidth, porcentajeHeight]
       firebase.database().ref(`/NanAnduin/currentPercentagePos/${this.currentPlayer}`).set([porcentajeWidth, porcentajeHeight]);
     }
   },
   watch: {
     windowHeight(newHeight, oldHeight) {
-     console.log("it changed height to", newHeight);
      this.stageSize.height = newHeight;
     },
     windowWidth(newWidth, oldWidth) {
-     console.log("it changed width to", newWidth);
      this.stageSize.width = newWidth;
     }
   },
@@ -144,12 +146,10 @@ export default {
         const aventura = snapshot.val();
         this.aventura = aventura;
         })
-    },
+  },
   //DETECTO EL CAMBIO DE TAMAÑO
   mounted () {
     window.addEventListener('resize', this.onResize);
-    // this.windowHeight = window.innerHeight
-    // this.windowWidth = window.innerWidth
   },
   beforeDestroy() { 
     window.removeEventListener('resize', this.onResize); 
@@ -157,8 +157,24 @@ export default {
   },
 }
 </script>
-
 <style>
-
+  .layer {
+    /* background-image: url("https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fposada.jpg?alt=media&token=55b4fc43-b0a0-40f4-b1ec-2e750c4536ed")!important; */
+    background-size: contain!important;
+    background-repeat: no-repeat!important;
+    background-position: center;
+    width: 100%!important; 
+    height: 100%!important; 
+    /* ATARDECER */
+    filter: brightness(80%)!important;
+    /* NOCHE */
+    /* filter: brightness(55%)!important; */
+    }
+  canvas {
+    /* ATARDECER */
+    background: rgba(245, 55, 55, 0.07)!important;
+    /* NOCHE */
+    /* background: rgba(0, 0, 120, 0.317)!important; */
+  }
 
 </style>
