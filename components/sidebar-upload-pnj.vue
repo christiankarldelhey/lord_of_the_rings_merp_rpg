@@ -195,7 +195,9 @@
         </div>
     </div>
     <div class="form-group">
-        <label for="examplePassword" class="">Subi la miniatura (en png)</label>
+        <label for="examplePassword" class="">Subi la miniatura. 
+          <a style="color: white;" target="_blank" href="https://crop-circle.imageonline.co/es/">Acá</a> podés recortarla de la que acabas de subir.
+        </label>
         <input 
         name="file" 
         id="exampleFile" 
@@ -265,6 +267,23 @@ v-if="step === 2"
     <div class="col-3 celda-rows-tabla py-2"><p>Descripción</p></div>
     <div class="col-9 celda-rows-tabla py-2">
         <p>{{this.item.description}}</p>
+    </div>
+  </div>
+  <div class="row rows-tabla">
+    <div class="col-3 celda-rows-tabla py-2"><p>Mapa</p></div>
+    <div class="col-9 celda-rows-tabla py-2">
+        <select 
+            name="mapa" 
+            id="mapa" 
+            class="form-control"
+            @change="handleInput($event)"
+            :value= "this.item.mapa"
+            >
+                <option
+                v-for="(map, i) in Object.keys(mapas)"
+                :key="i"
+                >{{map}}</option>
+            </select>
     </div>
   </div>
   <div class="row rows-tabla">
@@ -422,17 +441,18 @@ v-if="step === 2"
           delete this.item.habilidades.oficio;
           this.item.idiomas = this.item.carac.idiomas;
           delete this.item.carac.idiomas;
+          //Le adjudicamos el mapa al PNJ
+          this.item.mapa = this.currentMap;
+          
         },
         filterByValue(info, value, type){
           let result = info.filter(r => r.name === value)
-          console.log(result)
           if (result.length > 0)
           {return result[0][type]  } else
           {return '-'}
         },
         getPromedio(info, value){
           let result = info.filter(r => r.name === value);
-          console.log('esto es lo que tiene el personaje como carac', this.item.carac)
           if (result.length !== 0){
             let val1 = this.item.carac[result[0].carac1];
             let val2 = this.item.carac[result[0].carac2];
@@ -488,6 +508,15 @@ v-if="step === 2"
             });
         },
         uploadPnj(){
+          // debugger
+          //Subimos el nombre del pnj a la info del mapa
+          console.log('llegue')
+          let arrayPnjs = this.mapas[this.item.mapa].pnjs;
+          if (arrayPnjs === undefined) {arrayPnjs = []};
+          arrayPnjs.push(this.item.nombre);
+          arrayPnjs = [...new Set(arrayPnjs)];
+          console.log(arrayPnjs)
+          firebase.database().ref(`/NanAnduin/mapas/${this.item.mapa}/pnjs`).set(arrayPnjs);
           firebase.database().ref(`/NanAnduin/Pnjs/${this.item.nombre}`).set(this.item);
           this.handleModal('sidebar-pnj', 'hide');
         },
@@ -498,7 +527,9 @@ v-if="step === 2"
     props: [
       'selectedPnj',
       'handleModal',
-      'deletePnj'
+      'deletePnj',
+      'currentMap',
+      'mapas'
     ],
     created(){
       console.log(this.selectedPnj)

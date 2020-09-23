@@ -10,7 +10,9 @@
             </a>
             </router-link>
             <div>
-            <vue-plyr>
+            <vue-plyr
+            v-if="user === 'Dj'"
+            >
                 <div 
                 data-plyr-provider="youtube" 
                 data-plyr-embed-id="4ktUN7DBfXI"

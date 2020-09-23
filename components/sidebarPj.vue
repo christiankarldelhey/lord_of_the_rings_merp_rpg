@@ -15,9 +15,9 @@
                 <img class="pr-1" width="23" src="~/static/img/mb-2.png" alt="" />28 <img class="pr-1" width="23" src="~/static/img/mc-2.png" alt="" />32
                 <img class="pr-1" width="23" src="~/static/img/me-2.png" alt="" />47
             </p> -->
-            <p style="font-size: 18px; padding-top:10px;">{{this.user}}, <i>{{this.getData('Profesion')}}</i></p>
+            <p style="font-size: 15px; padding-top:10px;">{{this.user}}, <i>{{this.getData('Profesion')}}</i></p>
             <p>{{this.getData('Raza')}}</p>
-            <p class="mb-2">{{this.getData('Experiencia')}}</p>
+            <p class="mb-2">Experiencia {{this.getData('Experiencia')}}</p>
             <div 
             v-for="(it, i) in (this.habilidades.filter((item) => item.cat === 'Caracteristica'))" 
             class="row"

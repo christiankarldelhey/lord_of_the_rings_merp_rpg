@@ -1,6 +1,7 @@
 <template>
     <div 
-    class="pj-sidebar px-3">
+    :class="user === 'Dj' ? 'dj-sidebar' : 'pj-sidebar'"
+    >
         <div>
             <img v-if="user === 'Lolindir'" class="avatar" src="~/static/img/Lolindir-1.jpg" alt="" />
             <img v-if="user === 'Biriuk'" class="avatar" src="~/static/img/Biriuk.jpg" alt="" />

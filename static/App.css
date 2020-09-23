@@ -1,3 +1,7 @@
+body {
+    font-size: 0.9rem;
+}
+
 .App {
     height: 100vh;
     color: #D0D0D0;
@@ -125,6 +129,57 @@ a:hover {
     width: 100%;
     height: 100%;
     background-color: rgba(255, 255, 255, 0.05);
+    padding-right:16px;
+    padding-left:16px;
+}
+
+.dj-sidebar {
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 255, 255, 0.05);
+    padding-right:0px;
+    padding-left:0px;
+}
+
+.sidebar-dj-body{
+    margin-top:10px;
+    margin-left:40px;
+    margin-right:40px;
+    /* border: 1px solid rgba(248,248,248, 0.1); */
+    /* height: 300px; */
+}
+
+.maps-cards .list-group-item {
+    filter: brightness(50%)!important;
+    border: 0px;
+}
+
+.maps-cards .list-group-item.active {
+    filter: brightness(100%)!important;
+}
+
+.maps-cards .list-group-item.active:hover .fa-pencil {
+    cursor: pointer;
+    opacity: 0.8;
+}
+
+
+/* .list-group-item:hover .fa-pencil {
+    cursor: pointer;
+    opacity: 0.8;
+} */
+.maps-cards .list-group-item .fa-pencil {
+    opacity: 0;
+}
+
+.aventura-description{
+    height: calc(100vh - 180px);
+    overflow: scroll;
+}
+
+.aventura-text{
+    font-style: italic;
+    font-size: 0.84rem;
 }
 
 .header {
@@ -142,8 +197,8 @@ a:hover {
 }
 
 .droppable {
-    width:90px;
-    height: 90px;
+    width:81px;
+    height: 81px;
     float: left;
     /* margin: 2px; */
     border: 1px solid #1A1A1A;
@@ -165,7 +220,7 @@ a:hover {
 }
 
 .item-description p {
-    font-size: 16px;
+    font-size: 14px;
     line-height: 1.3;
     font-style: italic;
 }
@@ -382,7 +437,7 @@ p.monedas {
 }
 
 .ra-logo {
-    font-size: 22px;
+    font-size: 20px;
     opacity: 0.8;
 }
 
@@ -390,16 +445,16 @@ p.monedas {
 
 .PJ-stats {
     margin-top:5px;
-    font-size: 15px;
+    font-size: 14px;
 }
 
 .PJ-stats i  {
-    font-size: 20px;
+    font-size: 18px;
     margin-right: 5px;
 }
 
 .PJ-stats .ra {
-    font-size: 20px;
+    font-size: 18px;
 }
 
 .habilidades-ppales {
@@ -411,7 +466,7 @@ p.monedas {
 }
 
 .txt-hab {
-    font-size: 18px;
+    font-size: 16px;
     position:absolute;
     top: 3px;
     left: 55px;
@@ -511,7 +566,7 @@ p.monedas {
 
 .field.sm .field-input[data-v-5b500588] {
     height: 45px!important; 
-    font-size: 18px!important;
+    font-size: 16px!important;
     background-color: #0000!important;
     color: hsla(0,0%,100%,.7)!important;
     border-color: transparent!important;
@@ -618,7 +673,7 @@ p.monedas {
 
 .location-text {
     font-style: italic;
-    font-size: 15px;
+    font-size: 14px;
     padding-top:4px;
 }
 
@@ -644,7 +699,7 @@ p.monedas {
   }
 
   .sidebar-dj {
-      padding-top:60px;
+      padding-top:20px;
   }
 
   .sidebar-dj .card-header {
@@ -761,7 +816,7 @@ p.monedas {
 	border: none;
 	color: #ccc;
 	cursor: pointer;
-	font-size: 24px;
+	font-size: 22px;
 	transition-duration: .3s;
 }
 

@@ -6,7 +6,7 @@
     <div class="col-2 pl-0 text-center">
         <img 
         :src="`${item.url}`"
-        height="220" 
+        height="195" 
         alt="" />
     </div>
     <div class="col-10">

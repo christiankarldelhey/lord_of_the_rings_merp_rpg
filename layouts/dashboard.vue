@@ -2,10 +2,16 @@
     <div class='App'>
         <app-header></app-header>
         <div id="oscuridad" class="row">
-            <div class="col-2 pj-sidebar-wrapper pr-0">
-                <app-sidebar></app-sidebar>
+            <div 
+            class="pj-sidebar-wrapper pr-0"
+            :class="user === 'Dj' ? 'col-3' : 'col-2'"
+            >
+            <app-sidebar></app-sidebar>
             </div>
-            <div class="col-10 px-0">
+            <div 
+            class=" px-0"
+            :class="user === 'Dj' ? 'col-9' : 'col-10'"
+            >
                 <Nuxt />
                 <app-footer
                 v-if="this.$route.path === '/inventario' || this.$route.path === '/inventario-general'"
@@ -27,6 +33,14 @@ export default {
         AppSidebar,
         AppFooter,
       
-    }
+    },
+    data() {
+        return {
+            user: ''
+        }
+    },
+    created () {
+        this.user = this.$store.getters.getPj;;
+    },
 }
 </script>

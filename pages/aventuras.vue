@@ -11,7 +11,7 @@
     <div 
         v-if="isLoading === false && aventura !== null"
         class="background-stone" 
-        style="height:100vh">
+        style="height:calc(100vh - 56px);">
           <v-zoomer 
           :limitTranslation="false"
           style="width: 100%; height: 100%; border: solid 0px silver;">
@@ -25,19 +25,21 @@
               <v-image 
               v-for="(pj, i) in Object.keys(pjs)"
               :key="i"
-              @click="clickPj"
+              @click="clickPj($event, i)"
               @dragstart="handleDragStart"
               @dragend="handleDragEnd"
               :config="{
               image: pjs[pj],
-              x: (aventura.currentPercentagePos[pj][0]*windowWidth)/100,
-              y: (aventura.currentPercentagePos[pj][1]*windowHeight)/100,
+              x: 100,
+              y: 100,
               draggable: true,
+
               }"/>
             </v-layer>
           </v-stage>
           </v-zoomer>
         </div>
+        
     </div>
 </template>
 
@@ -56,7 +58,7 @@ export default {
   data() {
       return {
       mapas: null,
-      currentMap: 'posada',
+      currentMap: '',
       percentagePos: null,
       windowWidth: width,
       windowHeight: height,
@@ -68,18 +70,15 @@ export default {
       width: width,
       height: height,
       },
-      pngs: {},
-      pjs: {
-      Biriuk: null,
-      Soma: null,
-      Baader: null,
-      Lolindir: null,
-      Icaro: null,
-      },
+      pnjs: {},
+      pjs: {},
       isDragging: false,
     };
   },
   methods: {
+    reload(){
+      this.$forceUpdate();
+    },
     //Recibe el width y height cuando cambias el tamaño y lleva al data
     onResize() {
       this.windowHeight = window.innerHeight
@@ -89,11 +88,20 @@ export default {
     clickPj(e){
     this.currentPlayer = e.target.attrs.image.id;
     firebase.database().ref(`/NanAnduin/currentPlayer`).set(e.target.attrs.image.id);
+    console.log(e.target.attrs.image.id)
+    this.reload();
+    let stage = this.$refs.stage.getStage();
+    // this.$forceUpdate(); 
+    stage.removeChildren();
+    // stage.draw();
+    // stage.forceUpdate();
+     
     },
     //Cuando comienza el drag reconoce el PJ y lo lleva a firebase
     handleDragStart(e) {
       this.isDragging = true;
       this.currentPlayer = e.target.attrs.image.id;
+      console.log(e.target.attrs.image.id)
       firebase.database().ref(`/NanAnduin/currentPlayer`).set(e.target.attrs.image.id);
     },
     //Al final del drag sube la posicion fisica al firebase
@@ -117,39 +125,65 @@ export default {
     },
     windowWidth(newWidth, oldWidth) {
      this.stageSize.width = newWidth;
+    },
+    currentMap(newWidth, oldWidth) {
+     this.$forceUpdate;
     }
   },
-    created () {
+    created(){
+    console.log('created!!!!')
     this.user = this.$store.getters.getPj;
+    //CARGO DE LA API
+    let ref = firebase.database().ref(`/NanAnduin/`);
+    ref.on('value', snapshot => {
+    const aventura = snapshot.val();
+    this.aventura = aventura;
+    this.currentMap = aventura.currentMap;
+    //CARGO LOS PNJS
+    let pnjs = this.aventura.Pnjs;
+    let pnjNames = []; 
+    let pnjUrls = [];
+    if (this.aventura.mapas[this.aventura.currentMap].pnjs != undefined){
+    pnjNames = this.aventura.mapas[this.aventura.currentMap].pnjs;
+    pnjUrls = pnjNames.map(function(key, index) {
+      return pnjs[key].min;
+    });
+    }
     //CARGO LAS IMAGENES
     let imageLoaded = 0;
-    let jugadores = ['Biriuk', 'Soma', 'Baader', 'Lolindir', 'Icaro'];
-    let srcs = ['https://i.ibb.co/Pw6P67r/Biriuk-min.png', 'https://i.ibb.co/4SqxnjK/Soma-min.png', 'https://i.ibb.co/7xhjGG6/Baader-min.png', 'https://i.ibb.co/Gx9Xdsv/Lolindir-min.png', 'https://i.ibb.co/86SHzPR/Icaro-min.png']
+    let jugadores = ['Biriuk', 'Soma', 'Baader', 'Lolindir', 'Icaro' ,...pnjNames];
+    let srcs = [
+    'https://i.ibb.co/tstCfFx/circle-cropped-12.png', 
+    'https://i.ibb.co/nkwdKD3/circle-cropped-9.png', 
+    'https://i.ibb.co/T2T8YzT/circle-cropped-14.png', 
+    'https://i.ibb.co/K2fnTpH/circle-cropped-10.png', 
+    'https://i.ibb.co/xGhqHgY/circle-cropped-11.png',
+    ...pnjUrls
+    ];
+    // console.log(pnjNames, pnjUrls)
     jugadores.forEach(function (player, index) {
     const image =  new window.Image();
     image.src = srcs[index];
     image.id = player;
-    image.width = 100;
-    image.height = 100;
+    image.ref = player;
+    image.width = 50;
+    image.height = 50;
     image.onload = () => {
         imageLoaded++;
         if (imageLoaded === jugadores.length) {
-          console.log("Done !");
+          // console.log("Done !");
           this.isLoading = false;
     }
     this.pjs[player] =  image;
     }
     }, this);
-    //CARGO LAS POSICIONES EN PORCENTAJE
-    let ref = firebase.database().ref(`/NanAnduin/`);
-        ref.on('value', snapshot => {
-        const aventura = snapshot.val();
-        this.aventura = aventura;
-        })
+    });
   },
   //DETECTO EL CAMBIO DE TAMAÑO
   mounted () {
+    console.log('mounted')
     window.addEventListener('resize', this.onResize);
+    // console.log('montado: ', this.pjs);
   },
   beforeDestroy() { 
     window.removeEventListener('resize', this.onResize); 
@@ -166,13 +200,13 @@ export default {
     width: 100%!important; 
     height: 100%!important; 
     /* ATARDECER */
-    filter: brightness(80%)!important;
+    /* filter: brightness(80%)!important; */
     /* NOCHE */
     /* filter: brightness(55%)!important; */
     }
   canvas {
     /* ATARDECER */
-    background: rgba(245, 55, 55, 0.07)!important;
+    /* background: rgba(245, 55, 55, 0.07)!important; */
     /* NOCHE */
     /* background: rgba(0, 0, 120, 0.317)!important; */
   }

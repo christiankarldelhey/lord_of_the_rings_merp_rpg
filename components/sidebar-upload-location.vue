@@ -46,7 +46,7 @@
                 <option>Negocio</option>
             </select>
         </div>
-        <div>
+        <!-- <div>
         <label class="typo__label">Personajes no jugadores del mapa</label>
         <multiselect 
         v-model="pnjs" 
@@ -54,10 +54,22 @@
         :multiple="true" 
         :searchable="true"
         :preserve-search="true" 
-        placeholder="Elegi los pnjs" >
+        placeholder="Elegi los pnjs de este mapa" >
         </multiselect>
-        <!-- <pre class="language-json"><code>{{ value  }}</code></pre> -->
+        <div class="form-group">
+          <label for="description" class="">Descripción del lugar</label>
+          <textarea 
+          name="description" 
+          @change="handleInput($event)"
+          id="description" 
+          placeholder="descripción" 
+          type="text" 
+          class="form-control" 
+          :value="this.item.description"
+          rows="8">
+          </textarea>
         </div>
+        </div> -->
 
 <footer id="my-modal___BV_modal_footer_" class="modal-footer">
         <button 
@@ -69,7 +81,7 @@
         type="button" 
         class="btn btn-primary"
         @click="uploadMap"
-        >Subir item</button>
+        >Subir mapa</button>
     </footer>
 </form >
 
@@ -87,18 +99,16 @@
     data() {
         return {
             uploadValue: 0,
-            item: { 
-                
-            },
+            item: {},
             pnjs: [],
-            totalPnjs: [
-                'Will', 'Sam', 'Sorbag', 'Marie'
-            ], 
-
+            totalPnjs: [], 
         }
     },
     props: [
-        'mapas'
+        'mapas',
+        'mapInfo',
+        'handleModal',
+        'modeMap'
     ],
     methods: {
         handleInput(event){
@@ -125,7 +135,9 @@
             });
         },
         uploadMap(){
+            console.log(this.item)
             firebase.database().ref(`/NanAnduin/mapas/${this.item.name}`).set(this.item);
+            this.handleModal('sidebar-location', 'hide');
         }
     },
     created () {
@@ -135,7 +147,13 @@
         const aventura = snapshot.val();
         this.totalPnjs = Object.keys(aventura.Pnjs)
         });
+        if(this.modeMap === 'edit'){
+            console.log(this.modeMap)
+            this.item = this.mapInfo;
+            console.log(this.mapas);
+        } 
     },
+    
     watch: {
         pnjs(newValue, oldValue) {
         this.$set(this.item, 'pnjs', newValue)   
