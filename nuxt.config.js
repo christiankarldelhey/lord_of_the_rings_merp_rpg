@@ -25,6 +25,9 @@ export default {
       { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }
     ]
   },
+  router: {
+    middleware: "init"
+  },
   /*
   ** Global CSS
   */
@@ -77,7 +80,8 @@ export default {
        ]
       }
   ],
-    'nuxt-vue-multiselect'
+    'nuxt-vue-multiselect',
+    'cookie-universal-nuxt'
   ],
   /*
   ** Build configuration

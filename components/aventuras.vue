@@ -30,10 +30,9 @@
               @dragend="handleDragEnd"
               :config="{
               image: pjs[pj],
-              x: 100,
-              y: 100,
+              x: (aventura.currentPercentagePos[pj][0]*windowWidth)/100,
+              y: (aventura.currentPercentagePos[pj][1]*windowHeight)/100,
               draggable: true,
-
               }"/>
             </v-layer>
           </v-stage>
@@ -54,7 +53,6 @@ const width = window.innerWidth;
 const height = window.innerHeight;
 
 export default {
-  layout:'dashboard',
   data() {
       return {
       mapas: null,
@@ -76,9 +74,6 @@ export default {
     };
   },
   methods: {
-    reload(){
-      this.$forceUpdate();
-    },
     //Recibe el width y height cuando cambias el tamaño y lleva al data
     onResize() {
       this.windowHeight = window.innerHeight
@@ -89,13 +84,6 @@ export default {
     this.currentPlayer = e.target.attrs.image.id;
     firebase.database().ref(`/NanAnduin/currentPlayer`).set(e.target.attrs.image.id);
     console.log(e.target.attrs.image.id)
-    this.reload();
-    let stage = this.$refs.stage.getStage();
-    // this.$forceUpdate(); 
-    stage.removeChildren();
-    // stage.draw();
-    // stage.forceUpdate();
-     
     },
     //Cuando comienza el drag reconoce el PJ y lo lleva a firebase
     handleDragStart(e) {
@@ -205,6 +193,7 @@ export default {
     /* filter: brightness(55%)!important; */
     }
   canvas {
+    /* pointer-events: all!important; */
     /* ATARDECER */
     /* background: rgba(245, 55, 55, 0.07)!important; */
     /* NOCHE */

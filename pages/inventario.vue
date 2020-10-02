@@ -15,7 +15,7 @@
           </slot-inv>
         </div>
         <div class="col-8">
-          <p class="mb-0">Guardado en mochila o caballo {{getWeight('guardado')}}kg</p>
+          <p class="mb-0">Equipo en mochila o caballo {{getWeight('guardado')}}kg</p>
           <slot-inv 
             v-for="(n, i) in 54"
             :user="user"

@@ -17,6 +17,7 @@
     "@nuxtjs/firebase": "^6.1.0",
     "bootstrap": "^4.5.0",
     "bootstrap-vue": "^2.15.0",
+    "cookie-universal-nuxt": "^2.1.4",
     "dark-sky-api": "^0.6.32",
     "firebase": "^7.16.1",
     "font-awesome": "^4.7.0",

@@ -14,10 +14,6 @@
         this.$route.path === '/inventario-general' && this.$store.getters.getPj === 'Dj'"
         >
         </sidebar-dj-aventura>
-        <inventario-filtro
-        v-if="this.$route.path === '/inventario-general'"
-        >
-        </inventario-filtro>
         <sidebar-pj 
         v-if="this.$store.getters.getPj !== 'Dj'">
 
@@ -27,7 +23,6 @@
 </template>
 <script>
 import sidebarPj from '~/components/sidebarPj.vue';
-import InventarioFiltro from '~/components/inventarioFiltro.vue';
 import sidebarDjAventura from '~/components/sidebarDjAventura.vue';
 import * as firebase from 'firebase/app';
 import 'firebase/storage';  

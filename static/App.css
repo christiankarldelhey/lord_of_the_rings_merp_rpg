@@ -28,9 +28,9 @@ a:hover {
 }
 
 .inventory, .droppable {
-    background-color: rgba(255, 255, 255, 0.2);
-    background-repeat: none;
-    background-size: cover;
+    background-color: rgba(255, 255, 255, 0.2)!important;
+    background-repeat: none!important;
+    background-size: cover!important;
 }
 
 .login-wrapper {
@@ -143,14 +143,14 @@ a:hover {
 
 .sidebar-dj-body{
     margin-top:10px;
-    margin-left:40px;
-    margin-right:40px;
+    margin-left:25px;
+    margin-right:25px;
     /* border: 1px solid rgba(248,248,248, 0.1); */
     /* height: 300px; */
 }
 
-.maps-cards .list-group-item {
-    filter: brightness(50%)!important;
+.maps-list .list-group-item {
+    filter: brightness(50%) grayscale(0.7)!important;
     border: 0px;
 }
 
@@ -164,11 +164,20 @@ a:hover {
 }
 
 
+
 /* .list-group-item:hover .fa-pencil {
     cursor: pointer;
     opacity: 0.8;
 } */
 .maps-cards .list-group-item .fa-pencil {
+    opacity: 0;
+}
+
+.pnj-cards .list-group-item:hover .fa-pencil {
+    cursor: pointer;
+    opacity: 0.8;
+} 
+.pnj-cards .list-group-item .fa-pencil {
     opacity: 0;
 }
 
@@ -709,7 +718,7 @@ p.monedas {
     border: 0px!important;
 }
 
-.sidebar-dj .card {
+.sidebar-dj .card.pnj-card {
     background-image: url('img/stone3-bkg.png');
     background-size: cover;
 }
@@ -729,6 +738,7 @@ p.monedas {
   }
 
   .sidebar-dj .img-pnj{
+    background-color:black;
     height:47px; 
     background-size: cover; 
     background-repeat: no-repeat; 
@@ -889,4 +899,8 @@ p.monedas {
 }
 
 
-
+.form-group input, .form-group select, .form-group textarea {
+    background-color: rgba(255,255,255, 0.2)!important;
+    border: 1px solid rgba(0,0,0, 0.5)!important;
+    color: #D0D0D0!important;
+}

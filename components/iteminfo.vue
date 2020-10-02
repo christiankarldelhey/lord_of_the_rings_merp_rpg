@@ -87,7 +87,9 @@
             </template>
 
             <template v-if="item.categoria === 'Dinero'">
-                        <div class='col-2 px-0 mt-3'>
+                        <div 
+                        :key="this.inventory"
+                        class='col-2 px-0 mt-3'>
                             <p style=font-size:20px; class='mb-0'> 
                                 <span class="fa fa-stack">
                                     <i style="cursor:pointer" class="fa fa-caret-down" @click="changeMoney('mo', 'resta')" aria-hidden="true"></i>

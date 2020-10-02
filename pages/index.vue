@@ -47,13 +47,10 @@ export default {
   },
   methods: {
       enterGame(){
-    //   let ref = firebase.database().ref(`/Soma`);
-    //   ref.on('value', snapshot => {
-    //   const pjInfo = snapshot.val();
-    //   this.$store.commit('loadPj', pjInfo)
-    // //   firebase.database().ref(`/Soma/itemSelected`).set('hola');
-    // })
     this.$store.commit('loadPj', this.user)
+    this.$cookies.set("pj", this.user, {
+        path: "/"
+    });
     }
     }
 }

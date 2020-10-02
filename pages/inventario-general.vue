@@ -1,6 +1,10 @@
 <template>
     <div 
-    class="inventory">
+    class="inventory pt-2">
+     <inventario-filtro
+        v-if="this.$route.path === '/inventario-general'"
+        >
+    </inventario-filtro>
     <div class="row">
         <div class="col-12">
           <template 
@@ -40,6 +44,7 @@
 import SlotInv from '~/components/slot.vue';
 import UploadForm from '~/components/uploadform.vue';
 import penporcarga from '~/store/penalizacion-carga.json';
+import InventarioFiltro from '~/components/inventarioFiltro.vue';
 import * as firebase from 'firebase/app';
 import 'firebase/storage';  
 import 'firebase/database';

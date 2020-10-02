@@ -1,14 +1,17 @@
 <template>
-<form action="">
-    <h5 class="pt-2 mt-3">Filtro de items</h5>
+    <form 
+    action="" 
+    class="row"
+    style="padding-left:20px; padding-right:20px;">
+    <div class="col-4">
     <div class="form-group">
         <label for="categoria" class="">Categoría</label>
         <select  
         v-model="categoria"
         name="categoria" 
         id="categoria" 
+        size="sm"
         class="form-control"
-        @change="filterItem($event)"
         >
             <option>Todas las categorias</option>
             <option>Alimento</option>
@@ -25,14 +28,16 @@
             <option>Arma</option>
         </select>
     </div>
+    </div>
+    <div class="col-4">
     <div class="form-group">
         <label for="region" class="">Región</label>
-        <select  
+        <select 
+        size="sm" 
         v-model="region"
         name="region" 
         id="region" 
         class="form-control"
-        @change="filterItem($event)"
         >
             <option>todas</option>
             <option>Gondor</option>
@@ -46,8 +51,17 @@
             <option>Arnor</option>
         </select>
     </div>
+    </div>
+    <div class="col-4">
 
+    </div>
 </form>
+
+
+
+
+
+
 
 </template>
 <script>
@@ -59,25 +73,28 @@ export default {
     data() {
         return {
             user: '',
+            region: 'todas',
             categoria: '',
             filtered: '',
             inventario: ''
         }
     },
-    methods: {
-        filterItem(e) {
-            let itemsFound
-            if (e.target.name === "categoria") {
-            if (e.target.value === 'Todas las categorias'){
+    watch: {
+        categoria(newValue, oldValue) {
+            let itemsFound;
+            if (newValue === 'Todas las categorias'){
             itemsFound = this.inventario;
             } else {
             // encuentra los items que responden a la query y les asigna slotids en orden
-            itemsFound = this.filtered.filter((r) => r[e.target.name] == e.target.value)
-            }}
-            if (e.target.name === "region") {
-            itemsFound = (this.filtered.filter((r) => r.hasOwnProperty('region'))).
-            filter((r) => r[e.target.name].search(e.target.value) !== -1)
-            }
+            itemsFound = this.filtered.filter((r) => r.categoria == newValue)
+            itemsFound.forEach((el, i) => el.slotid = i);
+            firebase.database().ref(`/Dj/inventarioFiltered`).set(itemsFound);
+            } 
+        },
+        region(newValue, oldValue) {
+            this.categoria = 'Todas las categorias';
+            let itemsFound = (this.filtered.filter((r) => r.hasOwnProperty('region'))).
+            filter((r) => r.region.search(newValue) !== -1)
             itemsFound.forEach((el, i) => el.slotid = i);
             firebase.database().ref(`/Dj/inventarioFiltered`).set(itemsFound);
         }
@@ -90,6 +107,7 @@ export default {
         const inventario = snapshot.val();
         this.inventario = inventario;
         this.filtered = inventario;
+        this.categoria = 'Armadura';
         firebase.database().ref(`/Dj/inventarioFiltered`).set(inventario);
         })
         //Limpio el filtro siempre antes de empezar
