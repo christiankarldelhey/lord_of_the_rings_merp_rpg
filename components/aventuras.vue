@@ -33,6 +33,12 @@
               x: (aventura.currentPercentagePos[pj][0]*windowWidth)/100,
               y: (aventura.currentPercentagePos[pj][1]*windowHeight)/100,
               draggable: true,
+              filters: filters,
+              blur: 100,
+              shadowOffsetX: 5,
+              shadowOffsetY: 5,
+              shadowBlur : 20,
+              opacity: getEffect(pj),
               }"/>
             </v-layer>
           </v-stage>
@@ -71,9 +77,17 @@ export default {
       pnjs: {},
       pjs: {},
       isDragging: false,
+      filters: [Konva.Filters.Blur],
     };
   },
   methods: {
+    getEffect(id){
+      console.log('pj', id)
+      if(id === 'Elessar') {
+        return 0.3;
+      }
+      return 1;
+    },
     //Recibe el width y height cuando cambias el tamaño y lleva al data
     onResize() {
       this.windowHeight = window.innerHeight
@@ -84,6 +98,23 @@ export default {
     this.currentPlayer = e.target.attrs.image.id;
     firebase.database().ref(`/NanAnduin/currentPlayer`).set(e.target.attrs.image.id);
     console.log(e.target.attrs.image.id)
+    // let estado = {
+    //   'Puntos por asalto':{
+    //     'pv': 0,
+    //     'duracion': 0,
+    //   },
+    //   'salud': 'saludable',
+    //   'Aturdido':{
+    //     'status': false,
+    //     'duracion': 0,
+    //   },
+    //   'Actividad':{
+    //     'value': 0,
+    //     'duracion': 0,
+    //   },
+    //   }
+      //firebase.database().ref(`/${e.target.attrs.image.id}/estado`).set(estado);
+      // firebase.database().ref(`/NanAnduin/Pnjs/${e.target.attrs.image.id}/estado`).set(estado);
     },
     //Cuando comienza el drag reconoce el PJ y lo lleva a firebase
     handleDragStart(e) {
@@ -154,15 +185,23 @@ export default {
     image.src = srcs[index];
     image.id = player;
     image.ref = player;
-    image.width = 50;
-    image.height = 50;
+    image.width = 40;
+    image.height = 40;
     image.onload = () => {
         imageLoaded++;
         if (imageLoaded === jugadores.length) {
           // console.log("Done !");
           this.isLoading = false;
     }
-    this.pjs[player] =  image;
+    this.pjs[player] = image;
+    this.$nextTick(() => {
+        if(this.$refs.stage){
+        // const node = this.$refs.stage;
+        // node.cache();
+        // node.getLayer().batchDraw();
+        }
+        
+      })
     }
     }, this);
     });
@@ -180,6 +219,10 @@ export default {
 }
 </script>
 <style>
+  canvas img {
+    background: radial-gradient(rgb(255, 255, 255, 0.6), transparent)!important;
+  }
+
   .layer {
     /* background-image: url("https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fposada.jpg?alt=media&token=55b4fc43-b0a0-40f4-b1ec-2e750c4536ed")!important; */
     background-size: contain!important;

@@ -2,6 +2,7 @@
     <div 
     class="inventory pt-2">
      <inventario-filtro
+        :key="this.mode"
         v-if="this.$route.path === '/inventario-general'"
         >
     </inventario-filtro>
@@ -105,6 +106,7 @@ export default {
       },
       deleteItem(item){
         if (window.confirm('¿Seguro querés eliminar este item?')) {
+        firebase.database().ref(`/Dj/itemEditMode`).set('delete');
         //Capture actual inventory
         let newState = this.inventario
         //Capture index of item to erase

@@ -1,0 +1,473 @@
+<template>
+  <div class="sidebar-dj-body">
+    <b-card no-body class="mb-0 pnj-card">
+      <b-card-header header-tag="header" class="p-1" role="tab">
+        <b-button block v-b-toggle.accordion-2 >PNJS y Criaturas</b-button>
+      </b-card-header>
+      <b-collapse 
+      visible
+      id="accordion-2" 
+      accordion="my-accordion" 
+      role="tabpanel">
+          <b-list-group 
+          class="pnj-cards"
+          flush>
+            <div
+            v-for="(pnj, i) in pnjs"
+            :key="i"
+            @click="selectElement(pnj, 'currentPnj')"
+            >
+            <b-list-group-item
+            class='img-pnj'
+            v-b-toggle.accordion-2
+            v-b-toggle.accordion-3
+            v-if="pnjsMapa != undefined && pnjsMapa.some(r => r === pnj.nombre)"
+            >
+            <img 
+            :src="`${pnj.min}`" alt=""
+            style="height:45px; width:45px;"
+            >
+            <span class='pl-2'>
+              {{pnj.nombre}}
+              <span 
+              v-if="!pnj.criatura"
+              class="detail-pnj">
+              ({{pnj.raza}})</span>
+              <span 
+              v-if="pnj.criatura"
+              class="detail-pnj">
+              (Criatura, {{pnj.type}})
+              
+            </span>
+            <i 
+            v-if="!pnj.criatura"
+            aria-hidden="true" 
+            class="fa fa-pencil float-right" 
+            role="button" 
+            tabindex="0"
+            style="padding-top: 12px; padding-right: 20px;"
+            @click="editPnj(pnj.nombre)"
+            ></i>
+            <i 
+            v-if="pnj.criatura"
+            aria-hidden="true" 
+            class="fa fa-pencil float-right" 
+            role="button" 
+            tabindex="0"
+            style="padding-top: 12px; padding-right: 20px;"
+            @click="editCreature(pnj.nombre)"
+            ></i>
+            </span>
+            
+            </b-list-group-item>
+            </div>
+          </b-list-group>
+          <b-list-group flush>
+            <b-list-group-item
+            @click="editPnj('newPnj')"
+            style="background-image: url('_nuxt/static/img/stone3-bkg.png'); background-size: cover;  cursor: pointer;"
+            > <b style="font-size:17px;">+ </b> Agregar PNJ</b-list-group-item>
+          </b-list-group>
+          <b-list-group flush>
+            <b-list-group-item
+            @click="editCreature('newCreature')"
+            style="background-image: url('_nuxt/static/img/stone3-bkg.png'); background-size: cover;  cursor: pointer;"
+            ><b style="font-size:17px;">+ </b>  Agregar Criatura</b-list-group-item>
+          </b-list-group>
+          <!-- MODAL CRIATURA -->
+          <b-modal 
+          id="sidebar-criatura" 
+          title="Crear criatura"
+          hide-footer 
+          >
+            <upload-criatura
+            :selectElement = this.selectElement
+            :currentMap = this.currentMap
+            :mapas = this.mapas
+            :modeCriatura = modeCriatura
+            :currentPnj = currentPnj
+            :handleCreatureModal = handleCreatureModal
+            >
+            </upload-criatura>
+          </b-modal>
+          <!-- MODAL PNJ -->
+          <b-modal 
+          size="lg"
+          id="sidebar-pnj" 
+          title="Crear Personaje no jugador"
+          hide-footer 
+          >
+            <upload-pnj
+            :selectElement = this.selectElement
+            :selectedPnj="selectedPnj"
+            :handleModal="this.handleModal"
+            :deletePnj="this.deletePnj"
+            :currentMap = this.mapas[currentMap].name
+            :mapas= this.mapas
+            >
+            </upload-pnj>
+          </b-modal>
+      </b-collapse>
+    </b-card>
+    <b-card no-body class="mb-0 pnj-card">
+      <b-collapse 
+      v-if="this.currentPnj != ''"
+      id="accordion-3" accordion="my-accordion" role="tabpanel">
+        <b-card-body
+        style="height: calc(100vh - 180px); overflow: scroll;"
+        >
+        <div class="row">
+        <div class="col-5 pr-0">
+          <img 
+          :src="this.currentPnj.min" 
+          width="100%" 
+          style="cursor:pointer"
+          alt="">
+        </div>
+        
+        <div class="col-7 pl-4" style="font-size: 14px;">
+        <span>{{this.currentPnj.nombre}} ({{this.currentPnj.oficio}} {{this.currentPnj.raza}})</span> <br>
+        <span>{{this.currentPnj.profesion}} nivel {{this.currentPnj.nivel}}</span> <br>
+        
+          <div class="form-group mt-2">
+                <select size=sm name="estado" id="estado" class="form-control">
+                    <option>Visible</option>
+                    <option>Invisible</option>
+                    <option>Ausente</option>
+                    <option>Aturdido</option>
+                    <option>Muerto</option>
+                </select>
+            </div>
+        </div>
+        </div>
+        <!-- <div class="row">
+          <div class="col-12 py-2 pl-4">
+            <span>{{this.currentPnj.nombre}} </span><i>({{this.currentPnj.oficio}} {{this.currentPnj.raza}})</i>
+          </div>
+        </div> -->
+        <div class="row row-categorias" style="border: 0px;">
+          <div name="estadoPnj" class="text-center col-3 mt-2 celda-categoria mb-2">
+            <i 
+            style="font-size: 20px;"
+            id="estadoPnj" 
+            @click="selectCategory($event, 'hojaPnjCat')"
+            :class="hojaPnjCat === 'estadoPnj' ? 'active' : ''"
+            class="fa fa-user "></i>
+          </div>
+          <div name="descripcion" class="text-center col-3 mt-2 celda-categoria mb-2">
+            <i 
+            style="font-size: 20px;"
+            id="descripcion" 
+            @click="selectCategory($event, 'hojaPnjCat')"
+            :class="hojaPnjCat === 'descripcion' ? 'active' : ''"
+            class="ra ra-scroll-unfurled "></i>
+          </div>
+          <template
+          v-if="!this.pnjs[this.currentPnj.nombre].criatura"
+          >
+          <div name="habilidades" class="text-center col-3 mt-2 celda-categoria mb-2">
+            <i 
+            style="font-size: 20px;"
+            id="habilidades" 
+            @click="selectCategory($event, 'hojaPnjCat')"
+            :class="hojaPnjCat === 'habilidades' ? 'active' : ''"
+            class="ra ra-sword "></i>
+          </div>
+          <div name="inventario" class="text-center col-3 mt-2 celda-categoria mb-2">
+            <i 
+            style="font-size: 20px;"
+            id="inventario" 
+            @click="selectCategory($event, 'hojaPnjCat')"
+            :class="hojaPnjCat === 'inventario' ? 'active' : ''"
+            class="fa fa-briefcase"></i>
+          </div>
+          </template>
+            </div>
+        <div
+        v-if="hojaPnjCat === 'estadoPnj'"
+        class=" pt-2"
+        >
+        <div class="row rows-tabla">
+          <div class="col-9 celda-rows-tabla py-2">
+            <p><i class="ra-logo ra ra-droplet pr-1"></i>Puntos de vida
+            <span class="pull-right fa fa-stack">
+                <i aria-hidden="true" @click="editPV('down')" class="fa fa-caret-down" style="cursor: pointer;"></i> 
+                <i aria-hidden="true" @click="editPV('up')" class="fa fa-caret-up" style="cursor: pointer;"></i>
+            </span>
+            </p>
+          </div>
+          <div class="col-3 celda-rows-tabla py-0">
+             <p 
+             v-if="!this.pnjs[this.currentPnj.nombre].criatura"
+             style="padding-top:10px">{{this.pnjs[this.currentPnj.nombre].habilidades.currentPv}}/{{this.pnjs[this.currentPnj.nombre].habilidades.totalPv}}</p>
+            <p 
+             v-if="this.pnjs[this.currentPnj.nombre].criatura"
+             style="padding-top:10px">{{this.pnjs[this.currentPnj.nombre].currentPv}}/{{this.pnjs[this.currentPnj.nombre].totalPv}}</p>
+          </div>
+        </div>
+        <div class="row rows-tabla">
+          <div class="col-9 celda-rows-tabla py-2">
+            <p><i class="ra-logo ra ra-shield pr-1"></i>Bonificacion defensiva</p>
+          </div>
+          <div class="col-3 celda-rows-tabla py-0">
+             <p 
+             v-if="!this.pnjs[this.currentPnj.nombre].criatura"
+             style="padding-top:10px">{{this.pnjs[this.currentPnj.nombre].habilidades['Bonificación Defensiva']}}</p>
+             <p 
+             v-if="this.pnjs[this.currentPnj.nombre].criatura"
+             style="padding-top:10px">{{this.pnjs[this.currentPnj.nombre].bd}}</p>
+          </div>
+        </div>
+        <div 
+        v-if="this.pnjs[this.currentPnj.nombre].criatura"
+        class="row rows-tabla">
+          <div class="col-9 celda-rows-tabla py-2">
+            <p><i class="ra-logo ra ra-sword pr-1"></i>Bonificacion O. ({{this.pnjs[this.currentPnj.nombre].attackType}})</p>
+          </div>
+          <div class="col-3 celda-rows-tabla py-0">
+             <p 
+             style="padding-top:10px">{{this.pnjs[this.currentPnj.nombre].bo}}</p>
+          </div>
+        </div>
+        <template 
+        v-if="!this.pnjs[this.currentPnj.nombre].criatura"
+        >
+        <div 
+        class="row rows-tabla">
+          <div class="col-9 celda-rows-tabla py-2">
+            <p><i class="ra-logo ra ra-forging pr-1"></i>{{this.pnjs[this.currentPnj.nombre].oficio }}</p>
+          </div>
+          <div class="col-3 celda-rows-tabla py-0">
+             <p style="padding-top:10px">{{this.pnjs[this.currentPnj.nombre].habilidades[this.pnjs[this.currentPnj.nombre].oficio] }}</p>
+          </div>
+        </div>
+        <div class="row rows-tabla">
+          <div class="col-9 celda-rows-tabla py-2">
+            <p><i class="ra-logo ra ra-aware pr-1"></i>Percepción</p>
+          </div>
+          <div class="col-3 celda-rows-tabla py-0">
+             <p style="padding-top:10px">{{this.pnjs[this.currentPnj.nombre].habilidades.Percepción}}</p>
+          </div>
+        </div>
+        <div 
+        v-if="this.inventario"
+        class="row rows-tabla">
+          <div class="col-9 celda-rows-tabla py-2">
+            <p><i class="ra-logo ra ra-vest pr-1"></i>{{getPnjArmor('hab')}}</p>
+          </div>
+          <div class="col-3 celda-rows-tabla py-0">
+             <p style="padding-top:10px">{{getPnjArmor('value')}} <span style="font-size:10px"> MM</span></p>
+          </div>
+        </div>
+        
+        <div 
+        class="row rows-tabla">
+          <div class="col-9 celda-rows-tabla py-2">
+            <p><i class="ra-logo ra ra-feather-wing pr-1"></i>Metros por asalto</p>
+          </div>
+          <div class="col-3 celda-rows-tabla py-0">
+             <p style="padding-top:10px">{{ this.currentPnj.armadura[Object.keys(this.currentPnj.armadura)]+ 15 }} mts</p>
+          </div>
+        </div>
+        <div class="row rows-tabla">
+          <div class="col-9 celda-rows-tabla py-2">
+            <p><i class="ra-logo ra ra-hand pr-1"></i> {{this.enManoPnj().der.name}} <br> 
+            <i>{{this.handHabilities('der', 'hab')}}</i>
+            </p>
+          </div>
+          <div class="col-3 celda-rows-tabla py-0">
+             <p  style="padding-top:15px">{{this.handHabilities('der', 'value')}}</p>
+          </div>
+        </div>
+        <div class="row rows-tabla">
+          <div class="col-9 celda-rows-tabla py-2">
+            <p><i class="ra-logo ra ra-hand pr-1"></i>  {{this.enManoPnj().izq.name}} <br> 
+            <i>{{this.handHabilities('izq', 'hab')}}</i>
+            </p>
+          </div>
+          <div class="col-3 celda-rows-tabla py-0">
+             <p style="padding-top:15px">{{this.handHabilities('izq', 'value')}}</p>
+          </div>
+
+        </div>
+        </template>
+        </div>
+        <div
+        v-if="hojaPnjCat === 'descripcion'"
+        class=" pt-2"
+        >
+        <p v-if="this.pnjs[this.currentPnj.nombre]">
+        {{this.pnjs[this.currentPnj.nombre].description}} </p>
+        </div>
+        <div
+        v-if="hojaPnjCat === 'habilidades'"
+        >
+        <div class="row rows-tabla">
+          <div class="col-9 celda-rows-tabla py-2">
+            <p>
+              Habilidad
+            </p>
+          </div>
+          <div class="col-3 celda-rows-tabla py-2 total">
+            <strong>Total</strong>
+            <strong class="float-right"></strong>
+          </div>
+        </div>
+        <div
+          v-for="(hab, key, i) in currentPnj.habilidades"
+          :key="i"
+          class="row rows-tabla"
+        >
+          <div class="col-9 celda-rows-tabla py-2">
+            <p>&nbsp;&nbsp;{{ key }}</p>
+          </div>
+
+          <div class="col-3 celda-rows-tabla py-0">
+             <p>{{ hab }}</p>
+          </div>
+        </div>
+        </div>
+        <div
+        v-if="hojaPnjCat === 'inventario'"
+        >
+        <sidebar-inventario
+        type = 'pnj'
+        :pnj = "currentPnj"
+        :key = "currentPnj"
+        :point = "currentPoint"
+        >
+        </sidebar-inventario>
+        </div>
+        </b-card-body>
+      </b-collapse>
+    </b-card>
+  </div> 
+</template>
+
+<script>
+import * as firebase from 'firebase/app';
+import 'firebase/storage';  
+import 'firebase/database';
+import UploadPnj from '~/components/sidebar-upload-pnj.vue';
+import UploadCriatura from '~/components/sidebar-upload-creature.vue';
+import SidebarInventario from '~/components/sidebar-inventario.vue';
+
+  export default {
+    data() {
+      return {
+        modeCriatura: 'newCreature',
+        inventario: false,
+      }
+    },
+    components: {
+      UploadPnj,
+      SidebarInventario,
+      UploadCriatura
+    },
+    props: [
+      "handleModal",
+      "currentMap",
+      "currentPnj",
+      "currentPoint",
+      "mapas",
+      "selectElement",
+      "selectCategory",
+      "pnjs",
+      "pnjsMapa",
+      "editPnj",
+      "selectedPnj",
+      "deletePnj",
+      "hojaPnjCat"
+    ],
+    methods: {
+      editPxAsa(param){
+        console.log(this.pnjs[this.currentPnj.nombre].estado['Puntos por asalto'])
+      },
+      editPV(param){
+        let currentPv = this.pnjs[this.currentPnj.nombre].habilidades.currentPv;
+        let totalPv = this.pnjs[this.currentPnj.nombre].habilidades.totalPv;
+        if(param === 'up'){
+          if((currentPv + 1) <= totalPv) {
+            firebase.database().ref(`/NanAnduin/Pnjs/${this.currentPnj.nombre}/habilidades/currentPv`).set(currentPv + 1); 
+          }
+        } 
+        else {
+          if((currentPv - 1) >= 0) {
+            firebase.database().ref(`/NanAnduin/Pnjs/${this.currentPnj.nombre}/habilidades/currentPv`).set(currentPv - 1); 
+          } else {
+            console.log('estas tomuer', (currentPv))
+            firebase.database().ref(`/NanAnduin/Pnjs/${this.currentPnj.nombre}/habilidades/currentPv`).set(currentPv); 
+          }
+        }
+      },
+      handleCreatureModal(param){
+        console.log('holis modal')
+        if(param === 'show'){
+          this.$bvModal.show('sidebar-criatura');
+        } else {
+          this.$bvModal.hide('sidebar-criatura');
+        }
+      },
+      editCreature(param){
+        // if(param === 'newCreature'){
+          
+        // }
+        this.modeCriatura = param;
+        this.$bvModal.show('sidebar-criatura');
+      },
+      handHabilities(mano, type){
+         let habilidades;
+         let hab = this.pnjs[this.currentPnj.nombre].enMano[mano].habilidad;
+         if(hab && this.pnjs[this.currentPnj.nombre].habilidades[hab]){
+           if (type === 'value') { return this.pnjs[this.currentPnj.nombre].habilidades[hab] } 
+           else { return hab } 
+         } else {
+           if (type === 'value') { return '-' } 
+           else { return 'Sin habilidad' }
+         }
+       },
+       getPnjArmor(type){
+         console.log('pnjarmor')
+         let armors = ['Cuero (cu)', 'Cota de malla (cm)', 'Cuero Endurecido (ce)', 'Coraza (co)', 'Cuero Tachonado (ct)', 'Placas', 'Cota de Placas (pl)']
+         let armor = this.inventario.filter((item) => item.categoria == 'Armadura' && item.habilidad && armors.some(j => j === item.habilidad))[0];
+         console.log('ARMADURA', armor)
+         if(armor){
+           let key = armor.habilidad
+           let value = this.pnjs[this.currentPnj.nombre].habilidades[armor.habilidad]
+           firebase.database().ref(`/NanAnduin/Pnjs/${this.currentPnj.nombre}/armadura`).set({[key]: value});
+           if(type === 'value'){ return value }
+           if(type === 'hab'){ return key }
+         }
+         if(!armor){
+           let key = 'Sin Armadura (sa)'
+           let value = this.pnjs[this.currentPnj.nombre].habilidades['Sin Armadura (sa)']
+           firebase.database().ref(`/NanAnduin/Pnjs/${this.currentPnj.nombre}/armadura`).set({[key]: value});
+           if(type === 'hab') { return key }
+           if(type === 'value'){ return value }
+         }
+         
+       },
+       enManoPnj(){
+         if(this.pnjs[this.currentPnj.nombre].enMano){
+           return this.pnjs[this.currentPnj.nombre].enMano;
+         }else{
+           return 'vacio'
+         }
+         
+       }
+    },
+    beforeMount () {
+       let ref = firebase.database().ref(`/NanAnduin`);
+        ref.on('value', snapshot => {
+        const aventura = snapshot.val();
+        if(this.currentPnj != '' && !this.currentPnj.criatura) {
+          this.inventario = aventura.Pnjs[this.currentPnj.nombre].inventario;
+        }   
+    });
+    },
+  }
+</script>
+
+<style>
+
+</style>

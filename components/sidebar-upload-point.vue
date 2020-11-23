@@ -102,10 +102,9 @@
         }
     },
     props: [
-        'mapas',
-        'mapInfo',
+        'point',
         'handleModal',
-        'modeMap'
+        'modePoint'
     ],
     methods: {
         handleInput(event){
@@ -114,7 +113,7 @@
             this.$set(this.item, [event.target.name], value)
             console.log(this.item)
         },
-        //Subo img del mapa
+        //Subo img del punto
         handleUpload(event){
             console.log(event.target.files[0])
             const file = event.target.files[0];
@@ -145,10 +144,10 @@
         this.totalPnjs = Object.keys(aventura.Pnjs);
         this.currentMap = aventura.currentMap;
         });
-        if(this.modeMap === 'edit'){
-            console.log(this.modeMap)
-            this.item = this.mapInfo;
-            console.log(this.mapas);
+        if(this.modePoint === 'edit'){
+            console.log(this.modePoint)
+            this.item = this.point;
+            //console.log(this.mapas);
         } 
     },
 

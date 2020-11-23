@@ -31,8 +31,6 @@
         id="pnjs"  
         class="ra  ra-helmet ra-2x"
         ></i>
-        
-        
       </div>
       <div 
       name="pjs" 
@@ -107,360 +105,96 @@
             >
             </upload-location>
           </b-modal>
-    </b-card>
+    </b-card> 
 
   </div>
 
   <!-- PUNTO DEL MAPA -->
 
   <div v-if="currentElement === 'punto'">
-  <div class="sidebar-dj-body">
-    <b-card no-body class="mb-0 pnj-card">
-      <b-card-header header-tag="header" class="p-1" role="tab">
-        <b-button block v-b-toggle.accordion-7 >PUNTOS DEL MAPA</b-button>
-      </b-card-header>
-      <b-collapse 
-      visible
-      id="accordion-7" 
-      accordion="my-accordion" 
-      role="tabpanel">
-          <b-list-group 
-          class="pnj-cards"
-          flush>
-            <div
-            v-for="(punto, i) in this.puntos"
-            :key="i"
-            @click="selectElement(punto, 'currentPoint')"
-            >
-            <b-list-group-item
-            class='img-pnj'
-            v-b-toggle.accordion-7
-            v-b-toggle.accordion-8
-            >
-            <img 
-            :src="`${punto.url}`" alt=""
-            style="height:45px; width:45px;"
-            >
-            <span class='pl-2'>
-              {{punto.nombre}} ({{punto.type}})
-              <span>
-              <i 
-            aria-hidden="true" 
-            class="fa fa-pencil float-right" 
-            role="button" 
-            tabindex="0"
-            style="padding-top: 12px; padding-right: 20px;"
-            ></i>
-            </span>
-            </span>
-            
-            </b-list-group-item>
-            </div>
-          </b-list-group>
-          <b-list-group flush>
-            <b-list-group-item
-            style="background-image: url('_nuxt/static/img/stone3-bkg.png'); background-size: cover;  cursor: pointer;"
-            @click="editPoint('new')"
-            >+  Agregar Punto</b-list-group-item>
-            <b-modal 
-          size="lg"
-          id="sidebar-point" 
-          title="Crear Punto en el mapa"
-          hide-footer 
-          >
-            <upload-point
-            :handleModal="this.handleModal"
-            :currentMap = this.mapas[currentMap].name
-            :mapas= this.mapas
-            >
-            </upload-point>
-          </b-modal>
-          </b-list-group>
-      </b-collapse>
-    </b-card>
 
-    <b-card no-body class="mb-0 pnj-card">
-      <b-collapse id="accordion-8" accordion="my-accordion" role="tabpanel">
-        <b-card-body
-        style="height: calc(100vh - 180px); overflow: scroll;"
-        >
-        <div class="row">
-        <div class="col-5 pr-0">
-          <img :src="this.currentPoint.url" width="100%" alt="">
-          <div class="row row-categorias" style="border: 0px;">
-                <!-- <div name="descripcion" class="text-center col-4 mt-2 celda-categoria mb-2">
-                  <i 
-                  style="font-size: 20px;"
-                  id="descripcion" 
-                  @click="selectPnjCategory($event)"
-                  :class="pointCat === 'descripcion' ? 'active' : ''"
-                  class="ra ra-scroll-unfurled "></i>
-                </div> -->
-                <!-- <div name="habilidades" class="text-center col-4 mt-2 celda-categoria mb-2">
-                  <i 
-                  style="font-size: 20px;"
-                  id="habilidades" 
-                  @click="selectPnjCategory($event)"
-                  :class="pointCat === 'habilidades' ? 'active' : ''"
-                  class="ra ra-sword "></i>
-                </div> -->
-                <div name="inventario" class="text-center col-4 mt-2 celda-categoria mb-2">
-                  <i 
-                  style="font-size: 20px;"
-                  id="inventario" 
-                  @click="selectCategory($event, 'pointCat')"
-                  :class="pointCat === 'inventario' ? 'active' : ''"
-                  class="fa fa-briefcase"></i>
-                </div>
-            </div> 
-        </div>
-        
-        <div class="col-7 px-0" style="font-size: 14px;">
-          <ul>
-            <li> {{this.currentPoint.nombre}} ({{this.currentPoint.type}})</li>
-            <li> Otra categoria </li>
-            <!-- <li>{{this.currentPnj.habilidades.totalPv}} <span>/{{this.currentPnj.habilidades.totalPv}}</span></li> -->
-          </ul>
-        </div>
-        </div>
-        <!-- <div
-        v-if="hojaPnjCat === 'descripcion'"
-        >
-        <p>{{this.currentPnj.description}} </p>
-        </div> -->
-        <!-- <div
-        v-if="hojaPnjCat === 'habilidades'"
-        >
-        <div class="row rows-tabla">
-          <div class="col-9 celda-rows-tabla py-2">
-            <p>
-              Habilidad
-            </p>
-          </div>
-          <div class="col-3 celda-rows-tabla py-2 total">
-            <strong>Total</strong>
-            <strong class="float-right"></strong>
-          </div>
-        </div>
-        <div
-          v-for="(hab, key, i) in currentPnj.habilidades"
-          :key="i"
-          class="row rows-tabla"
-        >
-          <div class="col-9 celda-rows-tabla py-2">
-            <p>&nbsp;&nbsp;{{ key }}</p>
-          </div>
+  <sidebar-dj-puntos
+  :selectElement = this.selectElement
+  :editPoint = this.editPoint
+  :puntos = this.puntos
+  :currentPoint = this.currentPoint
+  :handleModal = this.handleModal
+  :mapas = this.mapas
+  :currentMap = this.currentMap
+  :modePoint = this.modePoint
+  :pointCat = this.pointCat
+  >
 
-          <div class="col-3 celda-rows-tabla py-0">
-             <p>{{ hab }}</p>
-          </div>
-        </div>
-        </div> -->
-        <div
-        v-if="pointCat === 'inventario'"
-        >
-        <sidebar-inventario
-        type = 'point'
-        :pnj = "currentPnj"
-        :key = "currentPoint"
-        :point = "currentPoint"
-        >
-        </sidebar-inventario>
-        </div>
-        </b-card-body>
-      </b-collapse>
-      <button @click="subirInv">subir este inventario</button>
-    </b-card>
-  </div> 
+  </sidebar-dj-puntos>
 
  </div>
 
 
   <!-- PNJS -->
-
   <div 
   v-if="currentElement === 'pnjs'">
-  <div class="sidebar-dj-body">
-    <b-card no-body class="mb-0 pnj-card">
-      <b-card-header header-tag="header" class="p-1" role="tab">
-        <b-button block v-b-toggle.accordion-2 >PNJS</b-button>
-      </b-card-header>
-      <b-collapse 
-      visible
-      id="accordion-2" 
-      accordion="my-accordion" 
-      role="tabpanel">
-          <b-list-group 
-          class="pnj-cards"
-          flush>
-            <div
-            v-for="(pnj, i) in pnjs"
-            :key="i"
-            @click="selectElement(pnj, 'currentPnj')"
-            >
-            <b-list-group-item
-            class='img-pnj'
-            v-b-toggle.accordion-2
-            v-b-toggle.accordion-3
-            v-if="pnjsMapa != undefined && pnjsMapa.some(r => r === pnj.nombre)"
-            >
-            <img 
-            :src="`${pnj.min}`" alt=""
-            style="height:45px; width:45px;"
-            >
-            <span class='pl-2'>
-              {{pnj.nombre}}  
-              <span class="detail-pnj">
-              ({{pnj.raza}})</span>
-              <span>
-              <i 
-            aria-hidden="true" 
-            class="fa fa-pencil float-right" 
-            role="button" 
-            tabindex="0"
-            style="padding-top: 12px; padding-right: 20px;"
-            @click="editPnj(pnj.nombre)"
-            ></i>
-            </span>
-            </span>
-            
-            </b-list-group-item>
-            </div>
-          </b-list-group>
-          <b-list-group flush>
-            <b-list-group-item
-            @click="editPnj('newPnj')"
-            style="background-image: url('_nuxt/static/img/stone3-bkg.png'); background-size: cover;  cursor: pointer;"
-            >+  Agregar PNJ</b-list-group-item>
-          </b-list-group>
-          <b-modal 
-          size="lg"
-          id="sidebar-pnj" 
-          title="Crear Personaje no jugador"
-          hide-footer 
-          >
-            <upload-pnj
-            :selectedPnj="selectedPnj"
-            :handleModal="this.handleModal"
-            :deletePnj="this.deletePnj"
-            :currentMap = this.mapas[currentMap].name
-            :mapas= this.mapas
-            >
-            </upload-pnj>
-          </b-modal>
-      </b-collapse>
-    </b-card>
-    <b-card no-body class="mb-0 pnj-card">
-      <b-collapse id="accordion-3" accordion="my-accordion" role="tabpanel">
-        <b-card-body
-        style="height: calc(100vh - 180px); overflow: scroll;"
-        >
-        <div class="row">
-        <div class="col-5 pr-0">
-          <img :src="this.currentPnj.min" width="100%" alt="">
-        </div>
-        
-        <div class="col-7 px-0" style="font-size: 14px;">
-          <ul>
-            <li> {{this.currentPnj.nombre}} ({{this.currentPnj.oficio}} {{this.currentPnj.raza}})</li>
-            <li>{{this.currentPnj.profesion}} nivel {{this.currentPnj.nivel}} </li>
-            <!-- <li>{{this.currentPnj.habilidades.totalPv}} <span>/{{this.currentPnj.habilidades.totalPv}}</span></li> -->
-          </ul>
-        </div>
-        </div>
-        <div class="row row-categorias" style="border: 0px;">
-          <div name="estadoPnj" class="text-center col-3 mt-2 celda-categoria mb-2">
-            <i 
-            style="font-size: 20px;"
-            id="estadoPnj" 
-            @click="selectCategory($event, 'hojaPnjCat')"
-            :class="hojaPnjCat === 'estadoPnj' ? 'active' : ''"
-            class="fa fa-user "></i>
-          </div>
-          <div name="descripcion" class="text-center col-3 mt-2 celda-categoria mb-2">
-            <i 
-            style="font-size: 20px;"
-            id="descripcion" 
-            @click="selectCategory($event, 'hojaPnjCat')"
-            :class="hojaPnjCat === 'descripcion' ? 'active' : ''"
-            class="ra ra-scroll-unfurled "></i>
-          </div>
-          <div name="habilidades" class="text-center col-3 mt-2 celda-categoria mb-2">
-            <i 
-            style="font-size: 20px;"
-            id="habilidades" 
-            @click="selectCategory($event, 'hojaPnjCat')"
-            :class="hojaPnjCat === 'habilidades' ? 'active' : ''"
-            class="ra ra-sword "></i>
-          </div>
-          <div name="inventario" class="text-center col-3 mt-2 celda-categoria mb-2">
-            <i 
-            style="font-size: 20px;"
-            id="inventario" 
-            @click="selectCategory($event, 'hojaPnjCat')"
-            :class="hojaPnjCat === 'inventario' ? 'active' : ''"
-            class="fa fa-briefcase"></i>
-          </div>
-            </div>
-        <div
-        v-if="hojaPnjCat === 'descripcion'"
-        class="item-description pt-2"
-        >
-        <p>{{this.currentPnj.description}} </p>
-        </div>
-        <div
-        v-if="hojaPnjCat === 'habilidades'"
-        >
-        <div class="row rows-tabla">
-          <div class="col-9 celda-rows-tabla py-2">
-            <p>
-              Habilidad
-            </p>
-          </div>
-          <div class="col-3 celda-rows-tabla py-2 total">
-            <strong>Total</strong>
-            <strong class="float-right"></strong>
-          </div>
-        </div>
-        <div
-          v-for="(hab, key, i) in currentPnj.habilidades"
-          :key="i"
-          class="row rows-tabla"
-        >
-          <div class="col-9 celda-rows-tabla py-2">
-            <p>&nbsp;&nbsp;{{ key }}</p>
-          </div>
-
-          <div class="col-3 celda-rows-tabla py-0">
-             <p>{{ hab }}</p>
-          </div>
-        </div>
-        </div>
-        <div
-        v-if="hojaPnjCat === 'inventario'"
-        >
-        <sidebar-inventario
-        type = 'pnj'
-        :pnj = "currentPnj"
-        :key = "currentPnj"
-        :point = "currentPoint"
-        >
-        </sidebar-inventario>
-        </div>
-        </b-card-body>
-      </b-collapse>
-    </b-card>
-  </div> 
+    <sidebar-dj-pnj
+    :key = this.currentPnj.nombre
+    :handleModal = this.handleModal
+    :currentMap = this.currentMap
+    :currentPnj = this.currentPnj
+    :currentPoint = this.currentPoint
+    :mapas = this.mapas
+    :selectElement = this.selectElement
+    :selectCategory = this.selectCategory
+    :pnjs = this.pnjs
+    :pnjsMapa = this.pnjsMapa
+    :editPnj = this.editPnj
+    :selectedPnj = this.selectedPnj
+    :deletePnj = this.deletePnj
+    :hojaPnjCat = this.hojaPnjCat
+    >
+    </sidebar-dj-pnj>
 
  </div>
+  <!-- PJS -->
+<div 
+  v-if="currentElement === 'pjs'">
+    <sidebar-dj-pj
+    :key = this.currentPnj.nombre
+    :handleModal = this.handleModal
+    :currentMap = this.currentMap
+    :currentPnj = this.currentPnj
+    :currentPoint = this.currentPoint
+    :mapas = this.mapas
+    :selectElement = this.selectElement
+    :pnjs = this.pnjs
+    :pnjsMapa = this.pnjsMapa
+    :editPnj = this.editPnj
+    :selectedPnj = this.selectedPnj
+    :deletePnj = this.deletePnj
+    >
+    </sidebar-dj-pj>
+
+ </div>
+
+  <!-- AVENTURA -->
+ <div 
+  v-if="currentElement === 'aventura'">
+    <sidebar-dj-acciones
+    :key="playerTurn"
+    :playerTurn="playerTurn"
+    :pjName="currentPj"
+    >
+    </sidebar-dj-acciones>
+
+ </div>
+
   </div>
 </template>
 
 <script>
 import UploadLocation from '~/components/sidebar-upload-location.vue';
-import UploadPnj from '~/components/sidebar-upload-pnj.vue';
 import SidebarInventario from '~/components/sidebar-inventario.vue';
-import UploadPoint from '~/components/sidebar-upload-point.vue';
+import SidebarDjPuntos from '~/components/sidebarDj-puntos.vue';
+import SidebarDjPnj from '~/components/sidebarDj-Pnj.vue';
+import SidebarDjPj from '~/components/sidebarDj-Pj.vue';
+import SidebarDjacciones from '~/components/sidebarDj-acciones.vue';
 import * as firebase from 'firebase/app';
 import 'firebase/storage';  
 import 'firebase/database';
@@ -470,9 +204,11 @@ import 'firebase/database';
       return {
         puntos: {},
         aventura: null,
-        currentPj: '',
+        playerTurn: '',
+        currentPj: 'Baader',
         currentElement: 'mapa',
         modeMap: 'none',
+        modePoint: 'none',
         currentPnj: '',
         currentPoint: '',
         selectedPnj: 'newPnj',
@@ -486,8 +222,9 @@ import 'firebase/database';
       }
     },
     methods: {
-      subirInv(){
-        firebase.database().ref(`/NanAnduin/mapas/${this.currentMap}/puntos`).set(this.puntos);
+      editPoint(mode){
+        this.modePoint = mode;
+        this.$bvModal.show('sidebar-point')
       },
        handleSelected(e, type) {
         let element;
@@ -502,21 +239,20 @@ import 'firebase/database';
         this.currentMap = param;
         console.log(this.currentMap)
         firebase.database().ref(`/NanAnduin/currentMap`).set(param);
-      },
-      selectElement(el, data){
-        console.log(el)
-        this[data] = el;
-      },
-      editPoint(mode){
-      this.$bvModal.show('sidebar-point')
-      },
-      editPnj(pnj){
-        this.selectedPnj = pnj;
-        this.$bvModal.show('sidebar-pnj')
+        firebase.database().ref(`/NanAnduin/currentPlayer`).set('Soma');
       },
       editMap(mode){
         this.modeMap = mode;
         this.$bvModal.show('sidebar-location');
+      },
+      selectElement(el, data){
+        //Este es el boludo
+        console.log(el)
+        this[data] = el;
+      },
+      editPnj(pnj){
+        this.selectedPnj = pnj;
+        this.$bvModal.show('sidebar-pnj');
       },
       deletePnj(pnj){
         this.handleModal('sidebar-pnj', 'hide')
@@ -538,8 +274,11 @@ import 'firebase/database';
         firebase.database().ref(`/NanAnduin/currentPosition`).set(pnjPosition2);
         firebase.database().ref(`/NanAnduin/mapas/${this.currentMap}/pnjs`).set(pnjInMap);
         console.log(pnjPosition1, pnjPosition2, pnjInMap);
+        //Saco el currentPnj de esa criatura
+        this.selectElement('', 'currentPnj')
       },
       handleModal(modalId, mode){
+        console.log('modal')
         if (mode === 'show') {
           this.$bvModal.show(modalId)
         } else {
@@ -547,7 +286,7 @@ import 'firebase/database';
         }
       },
       selectCategory(e, data){
-        console.log(e.currentTarget.id)
+        console.log(e.currentTarget.id, data)
         this[data] = e.currentTarget.id;
       }
     },
@@ -562,13 +301,15 @@ import 'firebase/database';
         this.currentMap = aventura.currentMap;
         this.currentPj = aventura.currentPlayer;
         this.puntos = aventura.mapas[aventura.currentMap].puntos;
+        this.playerTurn = aventura.playerTurn
         });
     },
     components: {
         UploadLocation,
-        UploadPnj,
         SidebarInventario,
-        UploadPoint
+        SidebarDjPnj,
+        SidebarDjPj,
+        SidebarDjacciones
     },
     
   }

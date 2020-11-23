@@ -181,13 +181,13 @@
         >
             <option></option>
             <option>Vitalidad</option>
-            <option>Sin Armadura (SA)</option>
-            <option>Cuero (CU)</option>
-            <option>Cuero Endurecido (CE)</option>
-            <option>Cuero Tachonado (CT)</option>
-            <option>Cota de Malla (CM)</option>
-            <option>Cota de Placas (PL)</option>
-            <option>Coraza (CO)</option>
+            <option>Sin Armadura (sa)</option>
+            <option>Cuero (cu)</option>
+            <option>Cuero Endurecido (ce)</option>
+            <option>Cuero Tachonado (ct)</option>
+            <option>Cota de Malla (cm)</option>
+            <option>Cota de Placas (pl)</option>
+            <option>Coraza (co)</option>
             <option>Golpear (IM)</option>
             <option>Barrer/Placar (PR)</option>
             <option>Desarmar</option>
@@ -300,13 +300,13 @@
         >
             <option></option>
             <option>Vitalidad</option>
-            <option>Sin Armadura (SA)</option>
-            <option>Cuero (CU)</option>
-            <option>Cuero Endurecido (CE)</option>
-            <option>Cuero Tachonado (CT)</option>
-            <option>Cota de Malla (CM)</option>
-            <option>Cota de Placas (PL)</option>
-            <option>Coraza (CO)</option>
+            <option>Sin Armadura (sa)</option>
+            <option>Cuero (cu)</option>
+            <option>Cuero Endurecido (ce)</option>
+            <option>Cuero Tachonado (ct)</option>
+            <option>Cota de Malla (cm)</option>
+            <option>Cota de Placas (pl)</option>
+            <option>Coraza (co)</option>
             <option>Golpear (IM)</option>
             <option>Barrer/Placar (PR)</option>
             <option>Desarmar</option>
@@ -424,15 +424,37 @@
     v-if="item.categoria === 'Bebida' || item.categoria === 'Alimento' "
     class="form-row">
     <div class="col-md-6">
-        <div class="form-group"><label for="raciones" class="">Raciones no consumidas</label><input name="noconsumidas" id="noconsumidas" placeholder="noconsumidas" type="number" class="form-control" value="" /></div>
+        <div class="form-group">
+            <label for="raciones" class="">Raciones no consumidas</label>
+            <input 
+            name="noconsumidas" 
+            id="noconsumidas" 
+            placeholder="noconsumidas" 
+            type="number" 
+            class="form-control" 
+            @change="handleInput($event)"
+            :value="this.item.noconsumidas" />
+        </div>
     </div>
     <div class="col-md-6">
-        <div class="form-group"><label for="raciones" class="">Raciones totales</label><input name="raciones" id="raciones" placeholder="raciones" type="number" class="form-control" value="" /></div>
+        <div class="form-group">
+            <label for="raciones" class="">Raciones totales</label>
+            <input 
+            name="raciones" 
+            id="raciones" 
+            placeholder="raciones" 
+            type="number" 
+            class="form-control"
+            @change="handleInput($event)" 
+            :value="this.item.raciones" />
+        </div>
     </div>
     </div>
 
     <div v-if="item.categoria === 'Arma'">
-    <div class="form-group"><label for="limite pifia" class="">Limite de pifia</label><input name="limite pifia" id="limite pifia" placeholder="limite de pifia" type="number" class="form-control" value="" /></div>
+    <div class="form-group"><label for="limite pifia" class="">Limite de pifia</label>
+        <input name="limite pifia" id="limite pifia" placeholder="limite de pifia" type="number" class="form-control" value="" />
+    </div>
     <div class="form-group">
         <label for="critico primario" class="">Critico primario</label>
         <select name="critico primario" id="critico primario" class="form-control">
@@ -558,8 +580,8 @@
         this.handleModal('hide')
         console.log('DATA WRITTEN')
         }
+        firebase.database().ref(`/Dj/filterBy`).set(['categoria', newItem.categoria]);
         // this.toggle()
-        
         firebase.database().ref(`/${this.user}/itemEditMode`).set('none');
     }
     },

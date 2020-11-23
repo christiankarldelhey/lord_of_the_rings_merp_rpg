@@ -15,11 +15,16 @@
                                 <i 
                                 :class="'ra-logo ra ' + logos[0][especialidad.name]"
                                 ></i>
-                                &nbsp;&nbsp;{{especialidad.name}}
+                                &nbsp;&nbsp;{{especialidad.name}} 
+                                <span
+                                v-if="(habilidades.filter((item) => item.name === especialidad.name))[0].obj > 0"
+                                >
+                                (+ {{ (habilidades.filter((item) => item.name === especialidad.name))[0].obj }} )
+                                </span>
                             </p>
                         </div>
                         <div class="col-2 celda-rows-tabla py-2">
-                            <strong>{{especialidad.total}}</strong>
+                            <strong>{{especialidad.total + ((habilidades.filter((item) => item.name === especialidad.name))[0].obj)}}</strong>
                         </div>
                     </div>
                 </div>

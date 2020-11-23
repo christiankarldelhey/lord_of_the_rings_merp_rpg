@@ -1,0 +1,1019 @@
+<template>
+  <div class="sidebar-dj-body">
+    <div class="card mb-0 aventuras-card">
+      <div class="card-body" style="height: calc(100vh - 140px); overflow: scroll; padding: 0.7rem;">
+        <template 
+        v-if="!partida.status"
+        >
+          <button 
+            @click="iniciarPartida"
+            type="button" 
+            class="btn btn-merp">
+              Iniciar partida
+          </button>
+        </template>
+        <template v-if="partida.resolveAssault">
+          <h6  class="pt-3" style="font-style: italic;"> {{this.currentMap}} </h6>
+          <p>Partida <b>{{this.partida.number}}</b>, Asalto <b>{{this.partida.asalto}}</b> </p>
+          <div 
+          class="pb-3 mb-2 card"
+          style="background-color: rgba(255,255,255, 0.1)!important; padding: 10px;"
+          v-for="(log, i) in getLog()"
+          :key="i">
+          <div class="row mb-3">
+            <div 
+            class="mb-0 col-2"
+            >
+              <img 
+              :src="`${pnjs[log.player].min}`"
+              class="mr-3"
+              alt=""
+              style="height:47px; width:47px; cursor: pointer;"
+              :id="pnjs[log.player].min" 
+              ref="button"
+              @click="openPopover(pnjs[log.player].min, log.player)"
+            >
+            <b-progress 
+            v-if="!pnjs[log.player].currentPv"
+            :value="pnjs[log.player].habilidades.currentPv"
+            :max="pnjs[log.player].habilidades.totalPv"
+            class="energia"
+            :class="{
+              'success': pnjs[log.player].habilidades.currentPv >= (pnjs[log.player].habilidades.totalPv * 2/3),
+              'warning': pnjs[log.player].habilidades.currentPv >= (pnjs[log.player].habilidades.totalPv * 1/3) && pnjs[log.player].habilidades.currentPv < (pnjs[log.player].habilidades.totalPv * 2/3),
+              'danger': pnjs[log.player].habilidades.currentPv <= (pnjs[log.player].habilidades.totalPv * 1/3)
+            }"
+            >
+            </b-progress>
+            <b-progress 
+            v-if="pnjs[log.player].currentPv"
+            :value="pnjs[log.player].currentPv"
+            :max="pnjs[log.player].totalPv"
+            class="energia"
+            :class="{
+              'success': pnjs[log.player].currentPv >= (pnjs[log.player].totalPv * 2/3),
+              'warning': pnjs[log.player].currentPv >= (pnjs[log.player].totalPv * 1/3) && pnjs[log.player].currentPv < (pnjs[log.player].totalPv * 2/3),
+              'danger': pnjs[log.player].currentPv <= (pnjs[log.player].totalPv * 1/3)
+            }"
+            >
+            </b-progress>
+             <b-popover
+              :target="pnjs[log.player].min"
+            >
+              <template #title>
+                <b-button @click="closePopover(pnjs[log.player].min, log.player)" class="close" aria-label="Close">
+                  <span class="d-inline-block" aria-hidden="true">&times;</span>
+                </b-button>
+                {{log.player}}
+              </template>
+
+              <div>
+   <div class="row mt-2 mb-4">
+    <!-- <div class="col-6  py-2"><p>&nbsp;&nbsp;Puntos de vida por asalto</p></div> -->
+    <div class="col-6  py-0">
+        <div class="form-group py-0 mb-0">
+          <label for="">PV actuales</label>
+          <input 
+          name="habilidades" 
+          id="currentPv" 
+          placeholder="description" 
+          type="number" 
+          @change="handleEstado($event, log.player)"
+          :value="pnjs[log.player].currentPv ? pnjs[log.player].currentPv : pnjs[log.player].habilidades.currentPv"
+          class="form-control" />
+        </div>
+    </div>
+    <div class="col-6  py-0">
+        <div class="form-group py-0 mb-0">
+          <label for="">PV totales</label>
+          <input 
+          name="habilidades" 
+          disabled
+          id="totalPv" 
+          placeholder="description" 
+          type="number" 
+          @change="handleEstado($event, log.player)"
+          :value="pnjs[log.player].currentPv ? pnjs[log.player].totalPv : pnjs[log.player].habilidades.totalPv"
+          class="form-control" />
+        </div>
+    </div>
+    
+</div>
+  <div class="row mt-2">
+    <div class="col-6  py-0">
+      <label for="">Aturdido</label>
+        <div class="form-group py-2 mb-0">
+          <div class="form-check form-check-inline">
+            <input 
+            class="form-check-input" 
+            type="radio" 
+            name="inlineRadioOptions" 
+            id="inlineRadio1" 
+            :checked="pnjs[log.player].estado.Aturdido.status"
+            @click="pnjs[log.player].estado.Aturdido.status = false"
+            :value="pnjs[log.player].estado.Aturdido.status"
+            >
+            <label class="form-check-label" for="inlineRadio1">No</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input 
+            class="form-check-input" 
+            type="radio" 
+            name="inlineRadioOptions" 
+            :checked="pnjs[log.player].estado.Aturdido.status"
+            @click="pnjs[log.player].estado.Aturdido.status = true"
+            id="inlineRadio2" 
+            :value="pnjs[log.player].estado.Aturdido.status"
+            >
+            <label class="form-check-label" for="inlineRadio2">Si</label>
+          </div>
+        </div>
+    </div>
+    <div class="col-6  py-0">
+        <div class="form-group py-0 mb-0">
+          <label for="">N Asaltos</label>
+          <input 
+          name="Aturdido" 
+          id="duracion" 
+          placeholder="description" 
+          type="number" 
+          @change="handleEstado($event, log.player)"
+          :value="pnjs[log.player].estado.Aturdido.duracion"
+          class="form-control" />
+        </div>
+    </div>
+    
+</div>
+  <div class="row  mt-2">
+    <!-- <div class="col-6  py-2"><p>&nbsp;&nbsp;Bon/Pen a la actividad</p></div> -->
+    <div class="col-6  py-0">
+        <div class="form-group py-0 mb-0">
+          <label for=""> Actividad</label>
+          <input 
+          name="Actividad" 
+          id="value" 
+          placeholder="description" 
+          type="number" 
+          @change="handleEstado($event, log.player)"
+          :value="pnjs[log.player].estado.Actividad.value"
+          class="form-control" />
+        </div>
+    </div>
+    <div class="col-6  py-0">
+        <div class="form-group py-0 mb-0">
+          <label for="">N asaltos</label>
+          <input 
+          name="Actividad" 
+          id="duracion" 
+          placeholder="description" 
+          type="number" 
+          @change="handleEstado($event, log.player)"
+          :value="pnjs[log.player].estado.Actividad.duracion"
+          class="form-control" />
+        </div>
+    </div>
+    
+</div>
+ <div class="row mt-2 mb-4">
+    <!-- <div class="col-6  py-2"><p>&nbsp;&nbsp;Puntos de vida por asalto</p></div> -->
+    <div class="col-6  py-0">
+        <div class="form-group py-0 mb-0">
+          <label for="">PV x Asa.</label>
+          <input 
+          name="Puntos por asalto" 
+          id="pv" 
+          placeholder="description" 
+          type="number" 
+          @change="handleEstado($event, log.player)"
+          :value="pnjs[log.player].estado['Puntos por asalto'].pv"
+          class="form-control" />
+        </div>
+    </div>
+    <div class="col-6  py-0">
+        <div class="form-group py-0 mb-0">
+          <label for="">N de asaltos</label>
+          <input 
+          name="Puntos por asalto" 
+          id="duracion" 
+          placeholder="description" 
+          type="number" 
+          @change="handleEstado($event, log.player)"
+          :value="pnjs[log.player].estado['Puntos por asalto'].duracion"
+          class="form-control" />
+        </div>
+    </div>
+    
+</div>
+
+      <b-button @click="closePopover(pnjs[log.player].min, log.player)" size="sm" variant="danger">Cancel</b-button>
+      <b-button @click="aceptPopover(pnjs[log.player].min, log.player)" size="sm" variant="primary">Ok</b-button>
+    </div>
+    </b-popover>
+            
+            </div>
+            <div class="col-10 pr-0">
+              <div class="pb-1">
+                <span style="font-weight: 500; margin-bottom: 5px;"> {{log.player}} </span>
+                <span style="font-style: italic;"> {{ pnjs[log.player].currentPv ? pnjs[log.player].currentPv + '/' + pnjs[log.player].totalPv 
+                  :  pnjs[log.player].habilidades.currentPv + '/' + pnjs[log.player].habilidades.totalPv }} 
+                </span>
+              </div>
+              
+              <span class="aventura-text" style="line-height: 1.2; font-size: 0.74rem; padding-top:5px;">
+          
+                <span style="font-weight: 600; font-style: normal; line-height: 1.2;  padding-right:8px;">
+                <i 
+                v-if="pnjs[log.player].estado.Aturdido.status"
+                class="ra ra-player-teleport" id='aturdido' aria-hidden="true" style="font-size: 20px; opacity:0.9;"></i>
+                <span>
+                  {{pnjs[log.player].estado.Aturdido.duracion != 0 ? ' x ' + pnjs[log.player].estado.Aturdido.duracion : ''}}
+                  </span>
+                </span>
+
+
+                <span style="font-weight: 600; font-style: normal; line-height: 1.2;  padding-right:8px; position:relative">
+                  <i 
+                v-if="pnjs[log.player].estado['Puntos por asalto'].pv != 0"
+                class="ra ra-droplet" id='actividad' aria-hidden="true" style="font-size: 20px; opacity:0.9;"></i>
+                <span>
+                  {{pnjs[log.player].estado['Puntos por asalto'].pv != 0 ? pnjs[log.player].estado['Puntos por asalto'].pv : ''}}
+                </span>
+                </span>
+
+                <span style="font-weight: 600; font-style: normal; line-height: 1.2;  padding-right:8px; position:relative">
+                  <i 
+                v-if="pnjs[log.player].estado.Actividad.value != 0"
+                class="fa fa-leaf" id='actividad' aria-hidden="true" 
+                style=" font-size: 20px; opacity:0.9;"></i>
+                  <span>
+                  {{pnjs[log.player].estado.Actividad.value != 0 ? pnjs[log.player].estado.Actividad.value  : '' }}
+                  {{pnjs[log.player].estado.Actividad.duracion != 0 ? ' x ' + pnjs[log.player].estado.Actividad.duracion : '' }}
+                  </span>
+                </span>
+
+              </span>
+            </div>
+          </div>
+            <p class="mb-0" style="font-weight: 600;">
+              {{log.accion.split('. ')[1]}} 
+              
+              <!-- {{log.accion === 'G. Ataque cuerpo a cuerpo' ? ' a ' : ''}}
+              <img 
+              v-if="log.accion === 'G. Ataque cuerpo a cuerpo'"
+              :src="`${pnjs[log.target].min}`"
+              class="mr-3"
+              alt=""
+              style="height:25px; width:25px; cursor: pointer;"
+              :id="log.target"
+              variant="primary" 
+              ref="button"
+              @click="openPopover(log.target)"
+            > -->
+              </p>
+            <p class="mb-0">{{log.habilidad}} </p>
+            <p class="mb-0 mt-2 aventura-text"> {{log.resultado}} <br> {{log.observaciones}}</p>
+            <!-- <p>{{log}}</p> -->
+          </div>
+
+          <button 
+            @click="newAsalto"
+            type="button btn btn-merp " 
+            class="btn btn-merp">
+              Nuevo Asalto
+          </button>
+          <button 
+            @click="finPartida"
+            type="button btn btn-merp " 
+            class="btn btn-merp">
+              Fin partida
+          </button>
+        </template>
+        <template v-if="partida.status && !partida.resolveAssault">
+        <div class="row">
+          <div class="col-2">
+          <img 
+            :src="`${pj.min}`"
+            alt=""
+            style="height:45px; width:45px;"
+          >
+          </div>
+          <div class="col-10">
+            <p class="mb-0">{{this.playerTurn}}:
+              <span>(Asalto: {{this.partida.asalto}}, Partida: {{this.partida.number}})</span>
+            </p>
+          
+          <p class="aventura-text" style="line-height: 1.2; font-size: 0.74rem;">
+            <span 
+            v-if="pnjs[this.playerTurn].estado.Aturdido.status"
+            style="font-weight: 600; font-style: normal; line-height: 1.2;  padding-right:8px;">
+            <i 
+            class="ra ra-player-teleport" id='aturdido' aria-hidden="true" style="font-size: 20px; opacity:0.9;"></i>
+            <span>
+              {{pnjs[this.playerTurn].estado.Aturdido.duracion != 0 ? ' x ' + pnjs[this.playerTurn].estado.Aturdido.duracion : ''}}
+              </span>
+            </span>
+
+            <span style="font-weight: 600; font-style: normal; line-height: 1.2;  padding-right:8px; position:relative">
+              <i 
+            v-if="pnjs[this.playerTurn].estado['Puntos por asalto'].pv != 0"
+            class="ra ra-droplet" id='actividad' aria-hidden="true" style="font-size: 20px; opacity:0.9;"></i>
+            <span>
+              {{pnjs[this.playerTurn].estado['Puntos por asalto'].pv != 0 ? pnjs[this.playerTurn].estado['Puntos por asalto'].pv : ''}}
+            </span>
+            </span>
+
+            <span style="font-weight: 600; font-style: normal; line-height: 1.2;  padding-right:8px; position:relative">
+              <i 
+            v-if="pnjs[this.playerTurn].estado.Actividad.value != 0"
+            class="fa fa-leaf" id='actividad' aria-hidden="true" 
+            style=" font-size: 20px; opacity:0.9;"></i>
+              <span>
+              {{pnjs[this.playerTurn].estado.Actividad.value != 0 ? pnjs[this.playerTurn].estado.Actividad.value  : '' }}
+              {{pnjs[this.playerTurn].estado.Actividad.duracion != 0 ? ' x ' + pnjs[this.playerTurn].estado.Actividad.duracion : '' }}
+              </span>
+            </span>
+        </p>
+        </div>
+        </div>
+        <div class="form-group">
+          <label for="accion" class="">Accion del turno 
+          </label>
+          <select 
+          v-model="accion"
+          name="accion" 
+          id="accion" 
+          class="form-control">
+              <option>F. Ninguna</option>
+              <option>A. Preparar Hechizo </option>
+              <option>B. Realizar hechizo </option>
+              <option>C. Atacar con proyectiles</option>
+              <option>D. Cargar proyectil</option>
+              <option>E. Parar ataque con proyectiles</option>
+              <option>F. Maniobra movimiento MM</option>
+              <option>G. Ataque cuerpo a cuerpo</option>
+              <option>H. Movimiento</option>
+              <option>I. Maniobra Estática ME</option>
+              <option>J. Dormir </option>
+              <template v-if="this.pj.enMano">
+                <option v-if="this.pj.enMano.der.categoria === 'Bebida' || this.pj.enMano.der.categoria === 'Alimento'">
+                Consumir {{this.pj.enMano.der.name}}
+              </option>
+              <option v-if="this.pj.enMano.izq.categoria === 'Bebida' || this.pj.enMano.izq.categoria === 'Alimento'">
+                Consumir {{this.pj.enMano.izq.name}}
+              </option>
+              </template>
+              
+          </select>
+        </div>
+        <button
+          v-if="this.accion === 'F. Ninguna' || this.accion === 'D. Cargar proyectil'" 
+          @click="endTurn"
+          type="button" 
+          class="btn btn-merp pull-right">
+            Fin turno
+        </button>
+        <div v-if="this.accion != 'F. Ninguna'">
+        <div 
+        class="form-group">
+          <!-- <label for="accion" class="">Habilidad</label> -->
+          <select 
+          v-model="habilidad"
+          name="accion" 
+          id="accion" 
+          class="form-control">
+              <option>F. Ninguna</option>
+              <option
+              v-for="(hab, i) in this.getHab()"
+              :key="i"
+              >{{hab}}
+              </option>
+          </select>
+        </div>
+        <div 
+        class="form-group">
+          <!-- <label for="accion" class="">Dificultad</label> -->
+          <select 
+          v-model="dificultad"
+          name="accion" 
+          v-if="this.accion === 'I. Maniobra Estática ME'"
+          id="accion" 
+          class="form-control">
+              <option>Rutinaria (+30)</option>
+              <option>Muy Fácil (+20)</option>
+              <option>Facil (+10)</option>
+              <option>Dificultad media (0)</option>
+              <option>Dificil (-10)</option>
+              <option>Muy dificil (-20)</option>
+              <option>Extrem. dificil (-30)</option>
+              <option>Locura completa (-50)</option>
+              <option>Absurdo (-70)</option>
+          </select>
+          <select 
+          v-model="dificultad"
+          v-if="this.accion === 'F. Maniobra movimiento MM'"
+          name="accion" 
+          id="accion" 
+          class="form-control">
+              <option>Rutinaria</option>
+              <option>Muy Fácil</option>
+              <option>Fácil</option>
+              <option>Media</option>
+              <option>Difícil</option>
+              <option>Muy Difícil</option>
+              <option>Extrem. Difícil</option>
+              <option>Locura Completa</option>
+              <option>Absurdo</option>
+          </select>
+        </div>
+        <div 
+        v-if="this.accion != 'H. Movimiento'"
+        class="form-row">
+          <div class="col-md-3">
+              <div class="form-group" style="position: relative">
+                <label for="precio">Dados</label> 
+                <input 
+                name="cantMonedas" 
+                id="cantMonedas" 
+                v-model="valores.dados"
+                type="number" 
+                class="form-control" />
+                <button 
+                @click="randomNumber('dado1')"
+                class="btn-input"
+                style="position: absolute; bottom:0px; right:0px; height:38px;">
+                  <i class="ra ra-perspective-dice-one active"></i>
+                </button>
+                </div>
+          </div>
+          <div class="col-md-3">
+              <div class="form-group">
+                <label for="precio">Bon</label> 
+                <input 
+                disabled
+                name="bon" 
+                id="bon" 
+                placeholder="Bon" 
+                type="number" 
+                @change="this.getTotal()"
+                :value="this.getData(this.playerTurn, this.habilidad, 'total')"
+                class="form-control" /></div>
+          </div>
+          <div class="col-md-3">
+              <div class="form-group">
+                <label for="precio">Extra</label> 
+                <input 
+                v-model="valores.extra"
+                name="cantMonedas" 
+                id="cantMonedas" 
+                placeholder="Extra" 
+                type="number" 
+                class="form-control input-extra" /></div>
+          </div>
+          <div class="col-md-3">
+              <div class="form-group">
+                <label for="precio">TOTAL</label> 
+                <input 
+                disabled
+                name="cantMonedas" 
+                id="cantMonedas" 
+                placeholder="Total" 
+                type="number" 
+                class="form-control"
+                :value="getTotal()"
+                 /></div>
+          </div>
+      </div>
+      <div 
+        v-if="this.accion === 'H. Movimiento'"
+        class="form-row">
+        <div class="col-md-12">
+          <p for="precio">Metros
+          <span>
+            (Maximo de <b>{{this.pj.armadura[Object.keys(this.pj.armadura)] + 15}}</b>)
+          </span>
+        </p>
+        </div>
+          <div class="col-md-3">
+              <div class="form-group">
+                <input 
+                name="bon" 
+                id="bon" 
+                placeholder="" 
+                v-model="valores.extra"
+                type="number" 
+                class="form-control" /></div>
+          </div>
+          <div class="col-md-9"></div>
+      </div>
+       <div 
+       v-if="!isAbierta && this.valores.dados != '' && this.valores.dados <= 4 || this.valores.dados >= 96"
+       class="form-row">
+          <div class="col-md-3">
+              <div class="form-group" style="position: relative">
+                <label for="precio">T. Abierta</label> 
+                <input 
+                name="cantMonedas" 
+                id="cantMonedas" 
+                placeholder="tiradaAbierta" 
+                v-model="tiradaAbierta"
+                type="number" 
+                class="form-control" />
+                <button 
+                @click="randomNumber('tiradaAbierta')"
+                class="btn-input"
+                style="position: absolute; bottom:0px; right:0px; height:38px;">
+                  <i class="ra ra-perspective-dice-one active"></i>
+                </button>
+                </div>
+          </div>
+          <div class="col-md-4" style="margin-top: 29px;">
+              <button 
+                @click="resolveTiradaAbierta"
+                type="button" 
+                size="sm"
+                class="btn btn-merp ">
+                  Sumar
+                </button>
+          </div>
+      </div>
+      <div 
+       v-if="this.accion === 'C. Atacar con proyectiles' || this.accion === 'G. Ataque cuerpo a cuerpo'"
+       class="form-row">
+      <div class="col-md-9">
+        <div class="form-group">
+          <label for="precio">Blanco ({{Object.keys(this.pnjs[this.blanco].armadura)[0]}})</label> 
+          <select 
+            v-model="blanco"
+            name="blanco" 
+            id="blanco" 
+            class="form-control">
+              <option
+              v-for="(pnj, i) in pnjsNames"
+              :key="i"
+              >{{pnj}}</option>
+          </select>
+          </div>
+          </div>
+          <div 
+          v-if="this.pnjs[this.blanco]"
+          class="col-md-3">
+            <label for="precio">BD</label> 
+            <div class="form-group">
+                <input 
+                :value="getData(this.blanco, 'Bonificación Defensiva', 'total')"
+                placeholder="Extra" 
+                type="number" 
+                class="form-control input-extra" /></div>
+          </div>
+      </div>
+      <div class="form-group">
+        <textarea 
+        name="description" 
+        id="description" 
+        v-model="observaciones"
+        placeholder="Observaciones" 
+        type="text" 
+        rows="1" 
+        class="form-control">
+        </textarea>
+      </div>
+      <div 
+       v-if="criticosYpifias"
+       class="form-row">
+       <!-- <p class="ml-2">FALLO (Tirar dados y calcular nuevamente)</p> -->
+          <div class="col-md-3">
+              <div class="form-group" style="position: relative">
+                <input 
+                name="cantMonedas" 
+                id="cantMonedas" 
+                placeholder="tiradaAbierta" 
+                v-model="dado2"
+                type="number" 
+                class="form-control" />
+                <button 
+                @click="randomNumber('dado2')"
+                class="btn-input"
+                style="position: absolute; bottom:0px; right:0px; height:38px;">
+                  <i class="ra ra-perspective-dice-one active"></i>
+                </button>
+              </div>
+          </div>
+      </div>
+      <button 
+      @click="resolveAction"
+      type="button" 
+      class="btn btn-merp ">
+        Calcular
+      </button>
+      <button 
+      @click="reset"
+      type="button" 
+      class="btn btn-merp ">
+        Limpiar
+      </button>
+      <button 
+      @click="endTurn"
+      type="button" 
+      class="btn btn-merp pull-right">
+        Fin turno
+      </button>
+      </div>
+      <div class="mt-4">
+        <p>{{this.resultado}}</p>
+      </div>
+      </template>
+      </div>
+    </div>
+    
+  </div>
+</template>
+
+<script>
+import * as firebase from 'firebase/app';
+import Acciones from '~/store/acciones.json';
+import Habilidades from '~/store/guia-habilidades.json';
+import Secundarias from '~/store/habilidadesSecundarias.json';
+import CatArmas from '~/store/catArmas.json';
+import Game from '~/store/gameData.json';
+import 'firebase/storage';  
+import 'firebase/database';
+
+  export default {
+    data() {
+      return {
+        partida: {
+          date: 0,
+          status: false,
+          number: 0,
+          id: 0,
+          asalto: 0,
+          log: [],
+          resolveAssault: false
+        },
+        tempInfo: '',
+        currentMap: '',
+        jugadores: ['Soma', 'Biriuk', 'Lolindir', 'Baader', 'Icaro'],
+        pnjsNames: '',
+        pnjs: '',
+        accion: 'F. Ninguna',
+        habilidad: '',
+        dificultad: 'Dificultad media (0)',
+        dificultadValue: 0,
+        pj: '',
+        blanco: '',
+        critico: false,
+        valores: {"dados": '', "bon": 0, "extra": 0, "total": 0},
+        isAbierta: false,
+        tiradaAbierta: 0,
+        dado2: 0,
+        criticosYpifias: false,
+        resultado: '',
+        observaciones: '',
+        mode: 'normal',
+      }
+    },
+    props: [
+      "pjName",
+      "playerTurn"
+    ],
+    created () {
+      //Aca hay que hacer el selector
+      let jugadores = ['Soma', 'Biriuk', 'Lolindir', 'Baader', 'Icaro']
+      let ref = firebase.database().ref(`/`);
+        ref.on('value', tempInfo => {
+        const game = tempInfo.val();
+        //Traigo los jugadores
+        let players = {};
+        jugadores.forEach(function (player, index) {
+        players[player] = game[player]
+        })
+        //Traeme la partida solo si esta en curso
+        if(game.NanAnduin.partida.status === true) {
+          this.partida = game.NanAnduin.partida;
+        } else {
+          //Solo traeme el numero de partida el resto agarralo del data
+          this.partida.number = game.NanAnduin.partida.number;
+        }
+        //Traigo los PNJS y los mezclo con los jugadores
+        let pnjsNames = game.NanAnduin.mapas[game.NanAnduin.currentMap].pnjs
+        //Traigo solo los pnjs de este mapa
+        this.pnjs = Object.fromEntries(Object.entries(game.NanAnduin.Pnjs).filter(([key, value]) => pnjsNames.some(j => j === key)))
+        this.pnjs = {...this.pnjs, ...players}
+        this.pnjsNames = Object.keys(this.pnjs)
+        //Defino el jugador que esta en turno
+        this.pj = this.pnjs[this.playerTurn]
+        //Traigo la fecha y hora de la partida
+        this.partida.date = game.Clima.startDate;
+        if(!game.NanAnduin.partida.status) {
+          firebase.database().ref(`/NanAnduin/playerTurn`).set(this.pnjsNames[0]);
+        } 
+        this.currentMap = game.NanAnduin.currentMap;
+        });
+    },
+    methods: {
+      getColor(param){
+        console.log('emmm', this.$refs[param]);
+
+        return 'orto'
+      },
+      openPopover(popoverId, pj){
+        console.log('openPopover')
+        let temp = this.pnjs[pj];
+        this.tempInfo = JSON.parse(JSON.stringify(temp));
+        this.$root.$emit('bv::show::popover', popoverId);
+      },
+      closePopover(popoverId, pj){
+        console.log('cierro sin guardar')
+        this.$root.$emit('bv::hide::popover', popoverId)
+      },
+      aceptPopover(popoverId, pj){
+        console.log('guardo los cambios')
+        if (this.isPj(pj)) {
+          firebase.database().ref(`${pj}`).set(this.tempInfo);
+        } else {
+          firebase.database().ref(`/NanAnduin/Pnjs/${pj}`).set(this.tempInfo);
+        }
+        this.tempInfo = '';
+        this.$root.$emit('bv::hide::popover', popoverId)
+      },
+      handleEstado(e, pj){
+        // debugger
+        //Si es PJ y tocamos los PV
+      if(e.target.name === 'habilidades' && this.isPj(pj)){
+        this.tempInfo[e.target.id] = parseInt(e.target.value)
+        } 
+      if(e.target.name === 'habilidades' && !this.isPj(pj)){
+        this.tempInfo.habilidades[e.target.id] = parseInt(e.target.value)
+        //Si es PJ o PNJ y no tocamos los pvs
+      } if(e.target.name != 'habilidades') {
+        this.tempInfo.estado[e.target.name][e.target.id] = parseInt(e.target.value)
+      }
+    },
+      iniciarPartida(){
+        firebase.database().ref(`/NanAnduin/playerTurn`).set(this.pnjsNames[0]);
+        this.partida.status = true;
+        this.partida.number = this.partida.number + 1;
+        this.partida.asalto = 1;
+        this.partida.resolveAssault = false;
+        this.partida.id = (Math.floor(new Date().getTime() + Math.random()));
+        firebase.database().ref(`/NanAnduin/partida`).set(this.partida);
+      },
+      finPartida(){
+        this.partida.status = false;
+        firebase.database().ref(`/NanAnduin/partida`).set(this.partida);
+      },
+      newAsalto(){
+        //debugger
+        this.partida.asalto = this.partida.asalto + 1;
+        this.partida.resolveAssault = false;
+        firebase.database().ref(`/NanAnduin/playerTurn`).set(this.pnjsNames[0]);
+        firebase.database().ref(`/NanAnduin/partida`).set(this.partida);
+        this.valores.extra = this.pnjs[this.pnjsNames[0]].estado.Actividad.value;
+      },
+      reset() {
+        this.isAbierta = false;
+        this.criticosYpifias = false;
+        this.valores.dados = '';
+        this.valores.bon = 0;
+        this.valores.extra = 0;
+        this.dificultadValue = 0;
+        this.resultado = '';
+        this.habilidad = '';
+        this.observaciones = '';
+        this.tiradaAbierta = 0;
+        this.dado2 = 0;
+      },
+      getLog(){
+        let log = this.partida.log.filter((r) => r.asalto == this.partida.asalto && r.partida == this.partida.number)
+        //Ordeno los logs
+        log = log.sort((a, b) => a.accion.localeCompare(b.accion));
+        console.log('ordenado', log)
+        return log
+      },
+      randomNumber(param){
+        let value = Math.floor(Math.random() * 101);
+        if(param === 'dado1'){
+          this.valores.dados = value;
+        } if(param === 'tiradaAbierta') {
+          this.tiradaAbierta = value;
+        } else {
+          this.dado2 = value;
+        }
+        console.log((Secundarias.filter((r) => r.movimiento === '0')).map(current => current.name))
+      },
+      isPj(pj){
+        return this.jugadores.some(j => j === pj)
+      },
+      getHab() {
+        if(this.isPj(this.playerTurn) && this.accion){
+          return Acciones[this.accion].filter(r => this.pj.habilidades.some(j => j.name === r))
+        }
+        if(!this.isPj(this.playerTurn) && this.accion) {
+          return Acciones[this.accion].filter(r => Object.keys(this.pj.habilidades).some(j => j === r))
+        }
+      },
+      getData(pj, param, value){
+        // debugger
+        if(this.habilidad && this.isPj(pj)){
+        let result = this.pnjs[pj].habilidades.filter((r) => r.name == param)[0]
+        this.valores.bon = result[value]
+        return result[value]
+        }
+        if(this.habilidad && !this.isPj(pj)){
+          this.valores.bon = this.pnjs[pj].habilidades[param]
+          return this.pnjs[pj].habilidades[param]
+        }
+        return ''
+      },
+      getTotal(){
+        this.valores.total = parseInt(this.valores.dados) + this.dificultadValue + parseInt(this.valores.bon) + parseInt(this.valores.extra);
+        return parseInt(this.valores.dados) + this.dificultadValue + parseInt(this.valores.bon) + parseInt(this.valores.extra);
+      },
+      resolveTiradaAbierta(){
+        if(this.valores.dados <= 4) {
+          this.valores.dados = this.valores.dados - this.tiradaAbierta;
+        } else {
+          this.valores.dados = this.valores.dados + this.tiradaAbierta;
+        }
+        this.isAbierta = true;
+      },
+      resolveDado2(){
+        this.mode = 'pifia';
+        this.criticosYpifias = false;
+      },
+      resolveAction(){
+        //ATAQUE
+        let critico = false;
+        if(this.accion === 'G. Ataque cuerpo a cuerpo' || this.accion === 'C. Atacar con proyectiles'){
+          if(!this.criticosYpifias){
+          this.total = this.total - this.getData(this.blanco, 'Bonificación Defensiva', 'total')
+          let cat =CatArmas[this.habilidad].cat
+          let result = Game[cat].filter((r) => r.min <= this.valores.total && r.max >= this.valores.total)[0] 
+          result = result[Object.keys(this.pnjs[this.blanco].armadura)]
+          console.log('primer resultado', result, 'y length', result.match(/[a-zA-Z]+|[0-9]+/g).length)
+          if ((result.match(/[a-zA-Z]+|[0-9]+/g)).length == 2){
+            console.log('critico')
+            result = result.match(/[a-zA-Z]+|[0-9]+/g);
+            critico = result[1]
+            this.critico = result[1];
+            result = result[0];
+            console.log(result, critico)
+            this.criticosYpifias = true;
+            this.resultado = this.playerTurn + ' ataca a ' + this.blanco + ' haciendo ' + result + ' de daño  y un critico ' + critico
+          }else {
+            this.resultado = this.playerTurn + ' ataca a ' + this.blanco + ' haciendo ' + result + ' de daño'
+          } }
+          //Si hay critico
+          else {
+          let critNumber
+          if(this.critico === 'T'){critNumber = -50}
+          if(this.critico === 'A'){critNumber = -20}
+          if(this.critico === 'B'){critNumber = -10}
+          if(this.critico === 'C'){critNumber = 0}
+          if(this.critico === 'D'){critNumber = +10}
+          if(this.critico === 'E'){critNumber = +20}
+          let total = critNumber + this.dado2
+          let result = Game['Criticos'].filter((r) => r.min <= total && r.max >= total)[0]
+          let critType = CatArmas[this.habilidad].crit
+          console.log('crit', critType)
+          this.resultado = this.resultado + '. ' + result[critType]
+          }
+          
+        }
+        //Maniobra estatica ME
+        if(this.accion === 'H. Movimiento'){
+          this.resultado = this.playerTurn + ' se mueve ' + this.valores.extra + ' metros.'
+        }
+        //Maniobra estatica ME
+        if(this.accion === 'I. Maniobra Estática ME'){
+          let result = Game[this.accion].filter((r) => r.min <= this.valores.total && r.max >= this.valores.total)[0]
+          if(Object.keys(result).some(j => j === this.habilidad)){
+            console.log('especial')
+            this.resultado = result[this.habilidad]
+          }else{
+            this.resultado = result.General
+          } 
+        }
+        //MM Maniobra de movimiento
+        if(this.accion === 'F. Maniobra movimiento MM'){
+          //Si no falla la MM
+          if(!this.criticosYpifias){
+          let result = Game[this.accion].filter((r) => r.min <= this.valores.total && r.max >= this.valores.total)[0]
+          this.resultado = 'Tenes un ' + result[this.dificultad] + '% de conseguir la maniobra.'
+          //Si falla que me muestre el panel de pifia
+          if (result[this.dificultad] == "F"){
+            this.resultado = ''
+            this.criticosYpifias = true;
+          }
+        //SI falla la MM
+        } else {
+          let result = Game['MM fallos'].filter((r) => r.min <= this.dado2 && r.max >= this.dado2)[0]
+          console.log(result.desc)
+          this.criticosYpifias = false;
+          this.resultado = result.desc
+        }}
+      },
+      endTurn(){
+        let partidaLog;
+        !this.partida.log ? partidaLog = [] : partidaLog = this.partida.log;
+        let turno = {};
+        turno.player = this.playerTurn;
+        turno.partida = this.partida.number;
+        turno.idPartida = this.partida.id;
+        turno.asalto = this.partida.asalto;
+        turno.resultado = this.resultado;
+        if (this.accion === 'C. Atacar con proyectiles' || this.accion === 'G. Ataque cuerpo a cuerpo'){
+        turno.target = this.blanco;}
+        turno.accion = this.accion;
+        turno.habilidad = this.habilidad;
+        turno.observaciones = this.observaciones;
+        partidaLog.push(turno)
+        console.log(partidaLog)
+        //this.reset()
+        firebase.database().ref(`/NanAnduin/partida/log`).set(partidaLog);
+        let nextIndex = this.pnjsNames.indexOf(this.playerTurn) + 1
+        if(nextIndex != this.pnjsNames.length){
+          console.log('length thisplayers', this.pnjsNames.length)
+          console.log(this.pnjsNames[nextIndex])
+          firebase.database().ref(`/NanAnduin/playerTurn`).set(this.pnjsNames[nextIndex]);
+          this.valores.extra = this.pnjs[this.pnjsNames[nextIndex]].estado.Actividad.value;
+        }else{
+          console.log('cambia el turno')
+          this.partida.resolveAssault = true;
+          firebase.database().ref(`/NanAnduin/partida`).set(this.partida);
+        }
+        
+      }
+    },
+    watch: {
+      dificultad(newValue, oldValue) {
+        let value = parseInt(newValue.replace(/[^-0-9]/g, ""));
+        if(value){
+          this.dificultadValue = value
+        } else {
+          this.dificultadValue = 0
+        }
+      },
+      accion(newValue, oldValue) {
+        this.reset()
+      },
+      //Cambio el blanco segun se clickea
+      pjName: {
+        immediate: true, 
+        handler (val, oldVal) {
+          console.log(val)
+          this.blanco = val;
+        }
+      },
+      //Agrego los modificadores a la actividad
+      // playerTurn: {
+      //   immediate: true, 
+      //   handler (val, oldVal) {
+      //     this.valores.extra = pnjs[val].estado.Actividad.value;
+      //   }
+      // }
+    },
+    
+    
+  }
+</script>
+
+<style scoped>
+/* input[type=number]::-webkit-inner-spin-button, 
+input[type=number]::-webkit-outer-spin-button { 
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    margin: 0; 
+} */
+.popover {
+    position: fixed!important;
+    top: 0px !important; 
+    left: 340px !important;
+}
+.popover .arrow {
+    display: none!important;
+}
+.btn-input{
+  background-color: rgba(255,255,255, 0.2)!important;
+    border: 1px solid rgba(0,0,0, 0.5)!important;
+    color: #D0D0D0!important;
+}
+.btn-input:focus {
+    outline: 0px dotted;
+    outline: 0px auto -webkit-focus-ring-color;
+}
+.btn-merp {
+  background-color: rgba(255,255,255, 0.1)!important;
+  /* border: 1px solid rgba(0,0,0, 0.5)!important; */
+  border: 1.5px solid rgba(255,255,255, 0.1)!important;
+  color: #D0D0D0!important;
+  margin-right: 7px;
+}
+.energia{
+    margin-top:10px;
+    width: 48px;
+    height: 5px;
+  }
+
+</style>

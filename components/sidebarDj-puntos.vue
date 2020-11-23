@@ -1,0 +1,136 @@
+<template>
+   <div class="sidebar-dj-body">
+    <b-card no-body class="mb-0 pnj-card">
+      <b-card-header header-tag="header" class="p-1" role="tab">
+        <b-button block v-b-toggle.accordion-7 >PUNTOS DEL MAPA</b-button>
+      </b-card-header>
+      <b-collapse 
+      visible
+      id="accordion-7" 
+      accordion="my-accordion" 
+      role="tabpanel">
+          <b-list-group 
+          class="pnj-cards"
+          flush>
+            <div
+            v-for="(punto, i) in this.puntos"
+            :key="i"
+            @click="selectElement(punto, 'currentPoint')"
+            >
+            <b-list-group-item
+            class='img-pnj'
+            v-b-toggle.accordion-7
+            v-b-toggle.accordion-8
+            >
+            <img 
+            :src="`${punto.url}`" alt=""
+            style="height:45px; width:45px;"
+            >
+            <span class='pl-2'>
+              {{punto.nombre}} ({{punto.type}})
+              <span>
+              <i 
+            aria-hidden="true" 
+            class="fa fa-pencil float-right" 
+            role="button" 
+            tabindex="0"
+            @click = "editPoint('edit')"
+            style="padding-top: 12px; padding-right: 20px;"
+            ></i>
+            </span>
+            </span>
+            
+            </b-list-group-item>
+            </div>
+          </b-list-group>
+          <b-list-group flush>
+            <b-list-group-item
+            style="background-image: url('_nuxt/static/img/stone3-bkg.png'); background-size: cover;  cursor: pointer;"
+            @click="editPoint('new')"
+            >+  Agregar Punto</b-list-group-item>
+            <b-modal 
+          size="lg"
+          id="sidebar-point" 
+          title="Crear Punto en el mapa"
+          hide-footer 
+          >
+            <upload-point
+            :handleModal="this.handleModal"
+            :currentMap = this.mapas[currentMap].name
+            :point = "currentPoint"
+            :modePoint = this.modePoint
+            >
+            </upload-point>
+          </b-modal>
+          </b-list-group>
+      </b-collapse>
+    </b-card>
+
+    <b-card no-body class="mb-0 pnj-card">
+      <b-collapse id="accordion-8" accordion="my-accordion" role="tabpanel">
+        <b-card-body
+        style="height: calc(100vh - 180px); overflow: scroll;"
+        >
+        <div class="row">
+        <div class="col-5 pr-0">
+          <img :src="this.currentPoint.url" width="100%" alt="">
+          <div class="row row-categorias" style="border: 0px;">s
+                <div name="inventario" class="text-center col-4 mt-2 celda-categoria mb-2">
+                  <i 
+                  style="font-size: 20px;"
+                  id="inventario" 
+                  @click="selectCategory($event, 'pointCat')"
+                  :class="pointCat === 'inventario' ? 'active' : ''"
+                  class="fa fa-briefcase"></i>
+                </div>
+            </div> 
+        </div>
+        
+        <div class="col-7 px-0" style="font-size: 14px;">
+          <ul>
+            <li> {{this.currentPoint.nombre}} ({{this.currentPoint.type}})</li>
+            <li> Otra categoria </li>
+          </ul>
+        </div>
+        </div>
+        <div
+        v-if="pointCat === 'inventario'"
+        >
+        <sidebar-inventario
+        type = 'point'
+        :pnj = "currentPnj"
+        :key = "currentPoint"
+        :point = "currentPoint"
+        >
+        </sidebar-inventario>
+        </div>
+        </b-card-body>
+      </b-collapse>
+    </b-card>
+  </div> 
+</template>
+
+<script>
+import UploadPoint from '~/components/sidebar-upload-point.vue';
+import SidebarInventario from '~/components/sidebar-inventario.vue';
+
+  export default {
+    props: [
+      "selectElement",
+      "editPoint",
+      "puntos",
+      "currentPoint",
+      "handleModal",
+      "mapas",
+      "currentMap",
+      "modePoint",
+      "pointCat"
+
+    ],
+    
+  }
+</script>
+
+<style>
+
+</style>

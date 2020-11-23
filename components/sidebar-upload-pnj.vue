@@ -49,7 +49,7 @@
           :multiple="false"
           :searchable="true"
           :preserve-search="true"
-          placeholder="Elegi los nombre"
+          placeholder="Elegi los nombres"
         >
         </multiselect>
       </div>
@@ -273,7 +273,7 @@
                 type="text"
                 class="form-control"
                 :value="this.item.description"
-                rows="8"
+                rows="1"
               >
               </textarea>
             </div>
@@ -323,6 +323,155 @@
             </div>
           </div>
         </div>
+
+        <div class="row rows-tabla">
+          <div class="col-4 celda-rows-tabla py-2">
+            <p>
+              Estado
+            </p>
+          </div>
+          <div class="col-2 celda-rows-tabla py-2"><p>Valor</p></div>
+          <div class="col-2 celda-rows-tabla py-2">
+            <span> N de asaltos </span>
+            <span class="caracs float-right"> </span>
+          </div>
+          
+          <div class="col-4">
+          </div>
+        </div>
+  <div class="row rows-tabla">
+    <div class="col-4 celda-rows-tabla py-2"><p>&nbsp;&nbsp;Puntos de vida</p></div>
+    <div class="col-2 celda-rows-tabla py-0">
+        <div class="form-group py-0 mb-0">
+          <input 
+          name="currentPv" 
+          id="currentPv" 
+          placeholder="description"
+          @change="handleHab($event)" 
+          type="number" 
+          :value="item.habilidades.currentPv"
+          class="form-control" />
+        </div>
+    </div>
+    <div class="col-2 celda-rows-tabla py-0">
+        <div class="form-group py-0 mb-0">
+          <input 
+          disabled
+          name="Actividad" 
+          id="Actividad" 
+          placeholder="description" 
+          type="number" 
+          :value="item.habilidades.totalPv"
+          class="form-control" />
+        </div>
+    </div>
+    <div class="col-4"></div>
+    
+</div>
+<div class="row rows-tabla">
+    <div class="col-4 celda-rows-tabla py-2"><p>&nbsp;&nbsp;Aturdido</p></div>
+    <div class="col-2 celda-rows-tabla py-0">
+        <div class="form-group py-2 mb-0">
+          <div class="form-check form-check-inline">
+            <input 
+            class="form-check-input" 
+            type="radio" 
+            name="inlineRadioOptions" 
+            id="inlineRadio1" 
+            :checked="item.estado.Aturdido.status"
+            @click="item.estado.Aturdido.status = false"
+            :value="item.estado.Aturdido.status"
+            >
+            <label class="form-check-label" for="inlineRadio1">No</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input 
+            class="form-check-input" 
+            type="radio" 
+            name="inlineRadioOptions" 
+            :checked="item.estado.Aturdido.status"
+            @click="item.estado.Aturdido.status = true"
+            id="inlineRadio2" 
+            :value="item.estado.Aturdido.status"
+            >
+            <label class="form-check-label" for="inlineRadio2">Si</label>
+          </div>
+        </div>
+    </div>
+    <div class="col-2 celda-rows-tabla py-0">
+        <div class="form-group py-0 mb-0">
+          <input 
+          name="Aturdido" 
+          id="duracion" 
+          placeholder="description" 
+          type="number" 
+          @change="handleEstado($event)"
+          :value="item.estado.Aturdido.duracion"
+          class="form-control" />
+        </div>
+    </div>
+    <div class="col-4"></div>
+    
+</div>
+  <div class="row rows-tabla">
+    <div class="col-4 celda-rows-tabla py-2"><p>&nbsp;&nbsp;Bon/Pen a la actividad</p></div>
+    <div class="col-2 celda-rows-tabla py-0">
+        <div class="form-group py-0 mb-0">
+          <input 
+          name="Actividad" 
+          id="value" 
+          placeholder="description" 
+          type="number" 
+          @change="handleEstado($event)"
+          :value="item.estado.Actividad.value"
+          class="form-control" />
+        </div>
+    </div>
+    <div class="col-2 celda-rows-tabla py-0">
+        <div class="form-group py-0 mb-0">
+          <input 
+          name="Actividad" 
+          id="duracion" 
+          placeholder="description" 
+          type="number" 
+          @change="handleEstado($event)"
+          :value="item.estado.Actividad.duracion"
+          class="form-control" />
+        </div>
+    </div>
+    <div class="col-4"></div>
+    
+</div>
+ <div class="row rows-tabla mb-4">
+    <div class="col-4 celda-rows-tabla py-2"><p>&nbsp;&nbsp;Puntos de vida por asalto</p></div>
+    <div class="col-2 celda-rows-tabla py-0">
+        <div class="form-group py-0 mb-0">
+          <input 
+          name="Puntos por asalto" 
+          id="pv" 
+          placeholder="description" 
+          type="number" 
+          @change="handleEstado($event)"
+          :value="item.estado['Puntos por asalto'].pv"
+          class="form-control" />
+        </div>
+    </div>
+    <div class="col-2 celda-rows-tabla py-0">
+        <div class="form-group py-0 mb-0">
+          <input 
+          name="Puntos por asalto" 
+          id="duracion" 
+          placeholder="description" 
+          type="number" 
+          @change="handleEstado($event)"
+          :value="item.estado['Puntos por asalto'].duracion"
+          class="form-control" />
+        </div>
+    </div>
+    <div class="col-4"></div>
+    
+</div>
+
         <div class="row rows-tabla">
           <div class="col-4 celda-rows-tabla py-2">
             <p>
@@ -441,6 +590,7 @@ export default {
   },
   methods: {
     findPnj() {
+      
       this.step = 2;
       //Traigo las habilidades
       let habilidades = this.pnjsProf.filter(
@@ -473,12 +623,41 @@ export default {
       delete this.item.habilidades["Arma terciaria"];
       delete this.item.habilidades["Arma secundaria"];
       delete this.item.habilidades["Arma principal"];
-      this.item.habilidades[this.item.oficio] = this.item.habilidades.oficio;
-      delete this.item.habilidades.oficio;
+      this.item.habilidades[this.item.oficio] = this.item.habilidades.Oficio;
+      delete this.item.habilidades.Oficio;
+      //Tiro nuevas armaduras de la version nueva de MERP
+      this.item.habilidades['Cuero Tachonado (ct)'] = this.item.habilidades['Cuero Endurecido (ce)'];
+      this.item.habilidades['Placas'] = this.item.habilidades['Cota de Malla (cm)'];
+      this.item.habilidades['Cota de Placas (pl)'] = this.item.habilidades['Cota de Malla (cm)'];
+      //Le adjudicamos una armadura
+      this.item.armadura = "Sin Armadura (sa)";
       this.item.idiomas = this.item.carac.idiomas;
       delete this.item.carac.idiomas;
+      //Le adjudicamos el estado de salud
+      this.item.estado = {
+      'Puntos por asalto':{
+        'pv': 0,
+        'duracion': 0,
+      },
+      'salud': 'saludable',
+      'Aturdido':{
+        'status': false,
+        'duracion': 0,
+      },
+      'Actividad':{
+        'value': 0,
+        'duracion': 0,
+      },
+      }
+      //Le indicamos el currentPv basados en el total de Pv
+      this.item.habilidades.currentPv = this.item.habilidades.totalPv;
       //Le adjudicamos el mapa al PNJ
       this.item.mapa = this.currentMap;
+      //Agregamos elementos en la mano 
+      this.item.enMano = {
+        "der" : {"name" : "Mano vacía"},
+        "izq" : {"name" : "Mano vacía"}
+      }
     },
     filterByValue(info, value, type) {
       let result = info.filter(r => r.name === value);
@@ -510,6 +689,10 @@ export default {
       });
       newarray = [...new Set(newarray)];
       return newarray;
+    },
+    handleEstado(e){
+      console.log('averr', e.target.name, e.target.id)
+      this.item.estado[e.target.name][e.target.id] = e.target.value
     },
     handleCarac(event) {
       let value;
@@ -580,22 +763,24 @@ export default {
         console.log(pnjList);
         firebase.database().ref(`/NanAnduin/mapas/${this.previousMap}/pnjs`).set(pnjList);
       }
-      //Subo pj
+      //Si el inventario no existe
       if (this.item.inventario === undefined){
         let inventarioVacio = [''];
         firebase.database().ref(`/NanAnduin/Pnjs/${this.item.nombre}/inventario`).set(inventarioVacio);
       }
+      //Subo PJ
       firebase.database().ref(`/NanAnduin/Pnjs/${this.item.nombre}`).set(this.item);
-      if (!this.aventura.currentPercentagePos[this.item.nombre] === undefined){
-        firebase.database().ref(`/NanAnduin/currentPercentagePos/${this.item.nombre}`).set([20, 20]);
+      if (!this.aventura.currentPercentagePos[this.item.nombre]){
+        firebase.database().ref(`/NanAnduin/currentPercentagePos/${this.item.nombre}`).set([50, 50]);
       }
       this.handleModal("sidebar-pnj", "hide");
+      this.selectElement('', 'currentPnj');
     },
     pickImage(image) {
       this.item.url = image;
     }
   },
-  props: ["selectedPnj", "handleModal", "deletePnj", "currentMap", "mapas"],
+  props: ["selectedPnj", "handleModal", "deletePnj", "currentMap", "mapas", "selectElement"],
   created() {
     console.log(this.selectedPnj);
     if (this.selectedPnj != "newPnj") {
@@ -607,8 +792,13 @@ export default {
         this.item = aventura.Pnjs[this.selectedPnj];
         this.aventura = aventura;
       });
+      //Si es nuevo
     } else {
-      ("new pnj");
+      let ref = firebase.database().ref(`/NanAnduin`);
+      ref.on("value", snapshot => {
+        const aventura = snapshot.val();
+        this.aventura = aventura;
+      });
     }
     if (this.habilidades) {
       this.habilidadesArmas = this.habilidades.filter(

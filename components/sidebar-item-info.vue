@@ -5,7 +5,7 @@
     >
     <div class="col-12">
                 <h6>
-                    {{item.name}}&nbsp;({{item.categoria}})
+                    {{item.name}}&nbsp;({{item.categoria != 'Arma' && item.categoria != 'Armadura' ? item.categoria : item.habilidad}})
                     <span v-if="item.categoria === 'Bebida' || item.categoria === 'Alimento'"> 
                         &nbsp;{{item.noconsumidas}}/{{item.raciones}} raciones
                     </span>

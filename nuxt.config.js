@@ -49,6 +49,7 @@ export default {
       '~/plugins/VueKonva.js',
       '~/plugins/vue-plyr',
       '~/plugins/vue-agile.js',
+      '~/plugins/BootstrapVue.js',
   ],
   /*
   ** Auto import components

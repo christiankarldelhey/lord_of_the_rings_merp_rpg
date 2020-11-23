@@ -1,18 +1,18 @@
 [
     {
-       "Sin Armadura (SA)":"ra-player",
+       "Sin Armadura (sa)":"ra-player",
     
-       "Cuero (CU)":"ra-vest",
+       "Cuero (cu)":"ra-vest",
     
-       "Cuero Endurecido (CE)":"ra-vest",
+       "Cuero Endurecido (ce)":"ra-vest",
     
-       "Cuero Tachonado (CT)":"ra-vest",
+       "Cuero Tachonado (ct)":"ra-vest",
     
-       "Cota de Malla (CM)":"ra-vest",
+       "Cota de Malla (cm)":"ra-vest",
     
-       "Cota de Placas (PL)":"ra-vest",
+       "Cota de Placas (pl)":"ra-vest",
     
-       "Coraza (CO)":"ra-vest",
+       "Coraza (co)":"ra-vest",
     
        "Golpear (IM)":"ra-groundbreaker",
     

@@ -123,6 +123,8 @@ a:hover {
 .pj-sidebar-wrapper {
     background-image: url('img/stone3-bkg.png');
     background-size: cover;
+    height: calc(100vh - 56px);
+    overflow-y: scroll;
 }
 
 .pj-sidebar {
@@ -143,8 +145,8 @@ a:hover {
 
 .sidebar-dj-body{
     margin-top:10px;
-    margin-left:25px;
-    margin-right:25px;
+    margin-left:5px;
+    margin-right:5px;
     /* border: 1px solid rgba(248,248,248, 0.1); */
     /* height: 300px; */
 }
@@ -743,7 +745,8 @@ p.monedas {
     background-size: cover; 
     background-repeat: no-repeat; 
     cursor: pointer;
-    background-image: url('img/stone3-bkg.png'); 
+    /* background-image: url('img/stone3-bkg.png');  */
+    background-color: rgba(255,255,255, 0.1)!important;
     padding-left: 10px;
     padding-right:0px;
     padding-top:0px;
@@ -904,3 +907,37 @@ p.monedas {
     border: 1px solid rgba(0,0,0, 0.5)!important;
     color: #D0D0D0!important;
 }
+
+
+.sidebar-dj .card.aventuras-card {
+    background-image: url(/_nuxt/static/img/stone3-bkg.png);
+    background-size: cover;
+    border: 1px solid rgba(0,0,0, 0.5)!important;
+}
+
+
+
+  .success .progress-bar{
+    background-color: darkgreen;
+  
+  }
+  .warning .progress-bar{
+    background-color: rgb(191, 191, 0);
+  
+  }
+  .danger .progress-bar{
+    background-color: rgb(157, 0, 0);
+  
+  }
+
+  .flip {
+    -moz-transform: scale(-1, 1);
+    -webkit-transform: scale(-1, 1);
+    -o-transform: scale(-1, 1);
+    -ms-transform: scale(-1, 1);
+    transform: scale(-1, 1);
+  }
+
+  .mapa:focus, .col-10:focus, .background-stone:focus, .mapboxgl-map:focus, .mapboxgl-canvas-container:focus, .mapboxgl-canvas:focus{
+      outline: none!important;
+  }

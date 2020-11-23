@@ -15,8 +15,8 @@
         >
         </sidebar-dj-aventura>
         <sidebar-pj 
-        v-if="this.$store.getters.getPj !== 'Dj'">
-
+        v-if="this.$store.getters.getPj !== 'Dj'"
+        >
         </sidebar-pj>
     </div>
 
@@ -32,12 +32,17 @@ export default {
     data() {
         return {
         user: '',
+        pnjs: '',
         }
     },
  
     created () {
         this.user = this.$store.getters.getPj;
-        
+        let ref = firebase.database().ref(`/NanAnduin/`);
+        ref.on('value', snapshot => {
+        const aventura = snapshot.val();
+        this.pnjs = aventura.Pnjs;
+        });
     },
 
 }

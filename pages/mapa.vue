@@ -1,14 +1,15 @@
 <template>
     <div class="mapa">
         <div class="background-stone">
-    <div id="map" class="mapboxgl-map" style="width: 100vw; height: 65vh;">
+    <div id="map" class="mapboxgl-map" style="width: 100vw; height: 100vh;">
     
     </div>
-    <div class="footer-wrapper">
+    <!-- <div class="footer-wrapper">
         
         <footer class="footer-map">
             
-        </footer></div>
+        </footer>
+    </div> -->
 </div>
 <p v-if="Object.keys(this.map).length !== 0">{{this.map.getZoom()}}, {{this.map.getCenter()}}</p>
     </div>

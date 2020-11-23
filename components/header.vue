@@ -15,7 +15,7 @@
             >
                 <div 
                 data-plyr-provider="youtube" 
-                data-plyr-embed-id="d0Xi5yYIUo4"
+                data-plyr-embed-id="juMabblyLZU"
                 >
                 </div>
             </vue-plyr>

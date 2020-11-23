@@ -1,12 +1,22 @@
 <template>
     <div 
     name="card" 
+    style="position: relative"
     :id="idSlot"
     @drop="drop($event)"
     @dragover.prevent
     @click="selectItem"
     @contextmenu="openPopover($event)"
     class="droppable card">
+    <div 
+    class="inv-logo"
+    v-if="
+    from === 'pnjInventario' && idSlot === '4' || 
+    from === 'pnjInventario' && idSlot === '7' || 
+    from === 'pjInventario' && idSlot === '8' ||
+    from === 'pjInventario' && idSlot === '11'">
+        <img width=15 src="~/static/img/manoo.png" alt="">
+    </div>
         <item
         v-if="isSlotEmpty()"
         :id="itemInfo.id"
@@ -68,7 +78,8 @@ props: [
 'idSlot',
 'inventario',
 'changeItemPlace',
-'newItem'
+'newItem',
+'from'
  ],
 data:() => ({
     itemInfo: '',
@@ -98,6 +109,9 @@ methods: {
     } else {
         this.itemInfo = ''
         firebase.database().ref(`/${user}/itemSelected`).set(this.itemInfo);
+        if(this.from === 'pnjInventario'){
+            return
+        }
         this.newItem(this.idSlot);
     } 
     },
@@ -158,5 +172,9 @@ methods: {
 </script>
 
 <style>
-
+    .inv-logo {
+    position: absolute;
+    bottom: 5px;
+    left: 62px;
+    }
 </style>

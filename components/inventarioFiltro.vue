@@ -81,34 +81,43 @@ export default {
     },
     watch: {
         categoria(newValue, oldValue) {
+            console.log('filtro')
             let itemsFound;
             if (newValue === 'Todas las categorias'){
             itemsFound = this.inventario;
             } else {
             // encuentra los items que responden a la query y les asigna slotids en orden
-            itemsFound = this.filtered.filter((r) => r.categoria == newValue)
+            itemsFound = this.inventario.filter((r) => r.categoria == newValue)
+            console.log(itemsFound)
             itemsFound.forEach((el, i) => el.slotid = i);
             firebase.database().ref(`/Dj/inventarioFiltered`).set(itemsFound);
+            firebase.database().ref(`/Dj/filterBy`).set(['categoria', newValue]);
             } 
         },
         region(newValue, oldValue) {
+            console.log('filtro')
             this.categoria = 'Todas las categorias';
-            let itemsFound = (this.filtered.filter((r) => r.hasOwnProperty('region'))).
+            let itemsFound = (this.inventario.filter((r) => r.hasOwnProperty('region'))).
             filter((r) => r.region.search(newValue) !== -1)
             itemsFound.forEach((el, i) => el.slotid = i);
             firebase.database().ref(`/Dj/inventarioFiltered`).set(itemsFound);
+            firebase.database().ref(`/Dj/filterBy`).set(['region', newValue]);
         }
     },
      created () {
+        console.log('created')
         this.user = this.$store.getters.getPj;
         //Recibe el inventario filtrado de Dj
-        let ref = firebase.database().ref(`/Dj/inventario`);
+        // let ref = firebase.database().ref(`/Dj/inventario`);
+        let ref = firebase.database().ref(`/Dj/`);
         ref.on('value', snapshot => {
-        const inventario = snapshot.val();
-        this.inventario = inventario;
-        this.filtered = inventario;
-        this.categoria = 'Armadura';
-        firebase.database().ref(`/Dj/inventarioFiltered`).set(inventario);
+        console.log('refon')
+        const dj = snapshot.val();
+        this.inventario = dj.inventario;
+        this.filtered = dj.inventarioFiltered;
+        this[dj.filterBy[0]] = dj.filterBy[1];
+        //this.categoria = dj.filterBy[1];
+        // firebase.database().ref(`/Dj/inventarioFiltered`).set(inventario);
         })
         //Limpio el filtro siempre antes de empezar
         

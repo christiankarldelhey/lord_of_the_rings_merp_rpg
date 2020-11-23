@@ -63,7 +63,7 @@
         "carac2":"con"
     },
     {
-        "name":"Espadas a Una Mano",
+        "name":"Espada a Una Mano",
         "type":"BO",
         "category":"Habilidades en Armas",
         "esp":0,
@@ -72,7 +72,7 @@
         "carac2":"agi"
     },
     {
-        "name":"Hachas a Una Mano",
+        "name":"Hacha a Una Mano",
         "type":"BO",
         "category":"Habilidades en Armas",
         "esp":0,
@@ -81,7 +81,7 @@
         "carac2":"agi"
     },
     {
-        "name":"Contundentes a Una Mano",
+        "name":"Contundente a Una Mano",
         "type":"BO",
         "category":"Habilidades en Armas",
         "esp":0,
@@ -90,7 +90,7 @@
         "carac2":"agi"
     },
     {
-        "name":"Espadas a Dos Manos",
+        "name":"Espada a Dos Manos",
         "type":"BO",
         "category":"Habilidades en Armas",
         "esp":0,
@@ -99,7 +99,7 @@
         "carac2":"agi"
     },
     {
-        "name":"Hachas a Dos Manos",
+        "name":"Hacha a Dos Manos",
         "type":"BO",
         "category":"Habilidades en Armas",
         "esp":0,
@@ -108,7 +108,7 @@
         "carac2":"agi"
     },
     {
-        "name":"Contundentes a Dos Manos",
+        "name":"Contundente a Dos Manos",
         "type":"BO",
         "category":"Habilidades en Armas",
         "esp":0,
@@ -117,7 +117,7 @@
         "carac2":"agi"
     },
     {
-        "name":"Armas de Asta",
+        "name":"Arma de Asta",
         "type":"BO",
         "category":"Habilidades en Armas",
         "esp":0,
@@ -126,7 +126,7 @@
         "carac2":"agi"
     },
     {
-        "name":"Arrojadizas de Asta",
+        "name":"Arrojadiza de Asta",
         "type":"BO",
         "category":"Habilidades en Armas",
         "esp":0,
@@ -153,7 +153,7 @@
         "carac2":"agi"
     },
     {
-        "name":"Ballestas",
+        "name":"Ballesta",
         "type":"BO",
         "category":"Habilidades en Armas",
         "esp":0,
@@ -162,7 +162,7 @@
         "carac2":"agi"
     },
     {
-        "name":"Arcos",
+        "name":"Arco",
         "type":"BO",
         "category":"Habilidades en Armas",
         "esp":0,

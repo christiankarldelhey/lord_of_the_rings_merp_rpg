@@ -75,8 +75,13 @@
         <button 
         type="button" 
         class="btn btn-secondary"
-        @click="handleModal('hide')"
+        @click="handleModal('sidebar-location', 'hide')"
         >Cancel</button>
+        <button 
+        type="button" 
+        class="btn btn-danger"
+        @click="deleteMap(item)"
+        >Borrar mapa</button>
         <button 
         type="button" 
         class="btn btn-primary"
@@ -111,6 +116,15 @@
         'modeMap'
     ],
     methods: {
+        deleteMap(map){
+            if (window.confirm('¿Estás seguro querés eliminar el mapa de ' + map.name + '?' )){
+            let maps = this.mapas;
+            delete maps[map.name];
+            firebase.database().ref(`/NanAnduin/mapas/`).set(maps);
+            firebase.database().ref(`/NanAnduin/currentMap/`).set('');
+            this.handleModal('sidebar-location', 'hide')
+            }
+        },
         handleInput(event){
             let value
             isNaN(event.target.value) ? value = event.target.value : value = parseInt(event.target.value)
@@ -138,7 +152,7 @@
             console.log(this.item)
             firebase.database().ref(`/NanAnduin/mapas/${this.item.name}`).set(this.item);
             this.handleModal('sidebar-location', 'hide');
-        }
+        },
     },
     created () {
         this.user = this.$store.getters.getPj
