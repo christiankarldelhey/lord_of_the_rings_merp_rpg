@@ -1267,7 +1267,7 @@ export default {
       this.isAbierta = false;
       this.criticosYpifias = false;
       this.critico = { letra: false, tipo: false };
-      this.valores.dados = "";
+      this.valores.dados = 0;
       this.valores.bon = 0;
       this.valores.extra = 0;
       this.dificultadValue = 0;
@@ -1367,7 +1367,7 @@ export default {
       this.criticosYpifias = false;
     },
     getTableResult(tableType) {
-      //debugger;
+      debugger;
       //Busca en la tabla y da un resultado
       let result = Game[tableType].filter(
         r => r.min <= this.valores.total && r.max >= this.valores.total
@@ -1546,6 +1546,7 @@ export default {
         "</small> </span>";
     },
     resolveAction() {
+      debugger;
       let critico = false;
       if (!this.criticosYpifias) {
         //HECHIZOS
