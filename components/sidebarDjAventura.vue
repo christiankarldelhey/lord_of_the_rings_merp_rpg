@@ -1,4 +1,5 @@
 <template>
+<!-- HEADER -->
   <div 
   class="sidebar-dj" role="tablist">
     <div 
@@ -57,14 +58,22 @@
 
 <!-- GENERAL MAPAS-->
     <div 
-    style="padding-right:30px; padding-left:30px;"
+    class="sidebar-dj-body"
     v-if="currentElement === 'mapa'">
     <b-card 
-    style="background: black;"
     no-body 
-    class="mt-2 maps-cards">
+    class="mb-0 pnj-card maps-cards">
+    <b-card-header header-tag="header" class="p-1" role="tab">
+        <b-button block v-b-toggle.accordion-8>{{this.currentMap}}</b-button>
+      </b-card-header>
+      <b-collapse
+        visible
+        id="accordion-8"
+        accordion="my-accordion"
+        role="tabpanel"
+      >
           <b-list-group 
-          class="maps-list"
+          class="pnj-cards maps-list"
           flush>
             <b-list-group-item
             @click="changeMap(location.name)"
@@ -89,9 +98,11 @@
           <b-list-group flush>
             <b-list-group-item
             @click="editMap('new')"
-            style="background-image: url('_nuxt/static/img/stone3-bkg.png'); background-size: cover; cursor: pointer;"
+            class="bck-stone"
+            style=" background-size: cover; cursor: pointer;"
             >+  Agregar Mapa</b-list-group-item>
           </b-list-group>
+          </b-collapse>
           <b-modal 
           id="sidebar-location" 
           title="Crear Mapa de juego"
@@ -106,6 +117,8 @@
             </upload-location>
           </b-modal>
     </b-card> 
+    <!-- <p v-if="this.mapas[this.currentMap].description" class="px-2 mt-3 aventura-text">{{this.mapas[this.currentMap].description}}</p> -->
+
 
   </div>
 
@@ -238,8 +251,8 @@ import 'firebase/database';
       changeMap(param){
         this.currentMap = param;
         console.log(this.currentMap)
-        firebase.database().ref(`/NanAnduin/currentMap`).set(param);
-        firebase.database().ref(`/NanAnduin/currentPlayer`).set('Soma');
+        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentMap`).set(param);
+        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentPlayer`).set('Soma');
       },
       editMap(mode){
         this.modeMap = mode;
@@ -258,7 +271,7 @@ import 'firebase/database';
         this.handleModal('sidebar-pnj', 'hide')
         console.log(pnj)
         delete this.pnjs[pnj];
-        firebase.database().ref(`/NanAnduin/Pnjs`).set(this.pnjs);
+        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/Pnjs`).set(this.pnjs);
         //Quito las posiciones de los pnjs
         let pnjPosition1 = this.aventura.currentPercentagePos;
         let pnjPosition2 = this.aventura.currentPosition;
@@ -270,9 +283,9 @@ import 'firebase/database';
         if (index > -1) {
           pnjInMap.splice(index, 1);
         };
-        firebase.database().ref(`/NanAnduin/currentPercentagePos`).set(pnjPosition1);
-        firebase.database().ref(`/NanAnduin/currentPosition`).set(pnjPosition2);
-        firebase.database().ref(`/NanAnduin/mapas/${this.currentMap}/pnjs`).set(pnjInMap);
+        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentPercentagePos`).set(pnjPosition1);
+        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentPosition`).set(pnjPosition2);
+        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/pnjs`).set(pnjInMap);
         console.log(pnjPosition1, pnjPosition2, pnjInMap);
         //Saco el currentPnj de esa criatura
         this.selectElement('', 'currentPnj')
@@ -291,7 +304,7 @@ import 'firebase/database';
       }
     },
     created () {
-      let ref = firebase.database().ref(`/NanAnduin/`);
+      let ref = firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/`);
         ref.on('value', snapshot => {
         const aventura = snapshot.val();
         this.pnjs = aventura.Pnjs;

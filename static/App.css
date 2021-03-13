@@ -16,7 +16,11 @@ body {
 
 .App {
   height: 100vh;
-  color: #D0D0D0;
+  color: #d0d0d0;
+}
+
+.oscuridad {
+  overflow: hidden !important;
 }
 
 .col-1-5 {
@@ -29,7 +33,7 @@ body {
 }
 
 a {
-  color: #D0D0D0;
+  color: #d0d0d0;
   text-decoration: none;
   background-color: transparent;
 }
@@ -47,14 +51,14 @@ a:hover {
 }
 
 .login-wrapper {
-  background-image: url('img/stone3-bkg.png');
+  background-image: url("img/stone3-bkg.png");
   background-repeat: none;
   background-size: cover;
   height: 100vh;
 }
 
 .login {
-  background-image: url('img/moria.png'), url('img/stone3-bkg.png');
+  background-image: url("img/moria.png"), url("img/stone3-bkg.png");
   background-position: left bottom, right bottom;
   /* background-repeat: no-repeat, repeat; */
   padding: 15px;
@@ -68,7 +72,7 @@ a:hover {
 }
 
 .btn-login {
-  border: 1px solid #D0D0D0;
+  border: 1px solid #d0d0d0;
 }
 
 .inventory {
@@ -76,7 +80,7 @@ a:hover {
   overflow: scroll;
   padding-top: 35px;
   padding-bottom: 50px;
-  background-image: url('img/stone3-bkg.png');
+  background-image: url("img/stone3-bkg.png");
 }
 
 .prueba {
@@ -89,12 +93,11 @@ a:hover {
   overflow: scroll;
   padding-top: 30px;
   padding-bottom: 50px;
-  background-image: url('img/stone3-bkg.png');
+  background-image: url("img/stone3-bkg.png");
   background-size: cover;
 }
 
 .hoja-pj {
-
   height: calc(100vh - 56px);
   background-color: rgba(255, 255, 255, 0.1);
   width: 95%;
@@ -103,13 +106,10 @@ a:hover {
   overflow: scroll;
 }
 
-
-
 .footer-wrapper,
 .background-stone {
-  background-image: url('img/stone3-bkg.png') !important;
+  background-image: url("img/stone3-bkg.png") !important;
   background-size: cover;
-
 }
 
 .footer {
@@ -126,8 +126,9 @@ a:hover {
 }
 
 .header-wrapper {
-  background-image: url('img/stone3-bkg.png');
+  background-image: url("img/stone3-bkg.png");
   background-size: cover;
+  z-index: 2 !important;
 }
 
 .header-wrapper .dropdown-toggle::after {
@@ -135,10 +136,11 @@ a:hover {
 }
 
 .pj-sidebar-wrapper {
-  background-image: url('img/stone3-bkg.png');
+  background-image: url("img/stone3-bkg.png");
   background-size: cover;
   height: calc(100vh - 56px);
   overflow-y: scroll;
+  z-index: 2 !important;
 }
 
 .pj-sidebar {
@@ -166,20 +168,18 @@ a:hover {
 }
 
 .maps-list .list-group-item {
-  filter: brightness(50%) grayscale(0.7) !important;
+  filter: brightness(70%) grayscale(0.6) !important;
   border: 0px;
 }
 
 .maps-cards .list-group-item.active {
-  filter: brightness(100%) !important;
+  filter: brightness(110%) !important;
 }
 
 .maps-cards .list-group-item.active:hover .fa-pencil {
   cursor: pointer;
   opacity: 0.8;
 }
-
-
 
 /* .list-group-item:hover .fa-pencil {
     cursor: pointer;
@@ -210,8 +210,8 @@ a:hover {
 
 .header {
   height: 56px;
-  background-color: rgba(6, 6, 6, .7);
-
+  background-color: rgba(6, 6, 6, 0.8);
+  z-index: 2 !important;
 }
 
 .droppable:hover {
@@ -227,7 +227,7 @@ a:hover {
   height: 81px;
   float: left;
   /* margin: 2px; */
-  border: 1px solid #1A1A1A;
+  border: 1px solid #1a1a1a;
   border-radius: 0px;
 }
 
@@ -264,7 +264,6 @@ a:hover {
   border: transparent !important;
   box-shadow: none !important;
 }
-
 
 .react-datepicker__input-container input {
   background: transparent;
@@ -337,8 +336,6 @@ a:hover {
   background-image: url("img/Biriuk-min.png");
 }
 
-
-
 img.avatar {
   margin-top: 60px;
   width: 100%;
@@ -367,10 +364,7 @@ p.monedas {
   top: 0;
 }
 
-
-
 .columna-principales {
-
   height: 100%;
 }
 
@@ -381,12 +375,10 @@ p.monedas {
 .row-principales h5,
 .rows-tabla {
   opacity: 0.8;
-
 }
 
 .rows-tabla .fa-pencil {
   opacity: 0;
-
 }
 
 .rows-tabla:hover .fa-pencil {
@@ -422,7 +414,6 @@ p.monedas {
 
 .celda-rows-tabla {
   border: 1px solid rgba(248, 248, 248, 0.1);
-
 }
 
 .columna-todos {
@@ -456,8 +447,6 @@ p.monedas {
   font-size: 12px;
 }
 
-
-
 .overflow-ellipsis p {
   cursor: pointer !important;
   overflow: hidden;
@@ -476,8 +465,6 @@ p.monedas {
   font-size: 20px;
   opacity: 0.8;
 }
-
-
 
 .PJ-stats {
   margin-top: 5px;
@@ -509,7 +496,7 @@ p.monedas {
 }
 
 .point {
-  background-color: #2F1E0F;
+  background-color: #2f1e0f;
   height: 10px !important;
   width: 10px !important;
   border-radius: 50%;
@@ -563,11 +550,9 @@ p.monedas {
   font-weight: 600;
   font-size: 20;
   padding-bottom: 20px;
-
 }
 
 .loc-description {
-
   height: 245px;
   overflow: scroll;
 }
@@ -604,7 +589,7 @@ p.monedas {
   height: 45px !important;
   font-size: 16px !important;
   background-color: #0000 !important;
-  color: hsla(0, 0%, 100%, .7) !important;
+  color: hsla(0, 0%, 100%, 0.7) !important;
   border-color: transparent !important;
 }
 
@@ -612,11 +597,15 @@ p.monedas {
   display: none !important;
 }
 
+.custom-control-label::before {
+  background-color: transparent !important;
+}
+
 /* MODAL */
 
 .modal-content {
   background-color: #424242;
-  color: #D0D0D0;
+  color: #d0d0d0;
 }
 
 .modal-content input,
@@ -624,14 +613,14 @@ p.monedas {
 .modal-content textarea {
   background-color: rgba(255, 255, 255, 0.2);
   border: 1px solid rgba(0, 0, 0, 0.5);
-  color: #D0D0D0;
+  color: #d0d0d0;
 }
 
 .multiselect__input,
 .multiselect__single {
   background-color: rgba(255, 255, 255, 0.2) !important;
   border: 1px solid rgba(0, 0, 0, 0.5);
-  color: #D0D0D0;
+  color: #d0d0d0;
   position: relative;
   display: inline-block;
   min-height: 20px;
@@ -640,7 +629,7 @@ p.monedas {
   border-radius: 5px;
   padding: 0 0 0 5px;
   width: 100%;
-  transition: border .1s ease;
+  transition: border 0.1s ease;
   box-sizing: border-box;
   margin-bottom: 8px;
   vertical-align: top;
@@ -658,12 +647,11 @@ p.monedas {
   border-bottom-left-radius: calc(0.3rem - 1px);
 }
 
-
 /* POPOVERS */
 
 .popover {
   background-color: #424242 !important;
-  color: #D0D0D0 !important;
+  color: #d0d0d0 !important;
 }
 
 .bs-popover-right>.arrow::after,
@@ -673,11 +661,11 @@ p.monedas {
 
 .popover-header {
   background-color: #424242 !important;
-  color: #D0D0D0 !important;
+  color: #d0d0d0 !important;
 }
 
 .popover-body {
-  color: #D0D0D0 !important;
+  color: #d0d0d0 !important;
 }
 
 /* DROPDOWN */
@@ -687,14 +675,13 @@ p.monedas {
 }
 
 .dropdown-menu .dropdown-item {
-  color: #D0D0D0 !important;
+  color: #d0d0d0 !important;
 }
 
 .dropdown-item:hover,
 .dropdown-item:focus {
   background-color: #16181b;
 }
-
 
 #__nuxt.active {
   position: fixed;
@@ -706,7 +693,6 @@ p.monedas {
   filter: brightness(10%);
   /* background-color: black; */
 }
-
 
 .navbar-expand-md .navbar-nav .nav-link {
   padding-right: 4px;
@@ -752,22 +738,22 @@ canvas {
 }
 
 .sidebar-dj .card.pnj-card {
-  background-image: url('img/stone3-bkg.png');
+  background-image: url("img/stone3-bkg.png");
   background-size: cover;
 }
 
 .sidebar-dj .card-header button {
   /* background-image: url('img/stone3-bkg.png'); */
-  background-color: rgba(6, 6, 6, .4) !important;
+  background-color: rgba(6, 6, 6, 0.4) !important;
   background-size: cover;
-  border: 2.5px solid rgba(6, 6, 6, .6) !important;
+  border: 2.5px solid rgba(6, 6, 6, 0.6) !important;
   /* border-radius: 10px; */
   text-align: center;
-  color: #D0D0D0;
+  color: #d0d0d0;
 }
 
 .sidebar-dj .list-group {
-  background-image: url('img/stone3-bkg.png');
+  background-image: url("img/stone3-bkg.png");
   background-size: cover;
 }
 
@@ -821,7 +807,7 @@ canvas {
   min-width: 300px !important;
   position: relative;
   text-shadow: none;
-  transition: box-shadow .3s ease;
+  transition: box-shadow 0.3s ease;
   z-index: 0;
   background-color: transparent !important;
   background-image: none !important;
@@ -849,11 +835,6 @@ canvas {
   display: none !important;
 }
 
-
-
-
-
-
 .thumbnails {
   margin: 0 -5px;
   width: calc(100% + 10px);
@@ -865,7 +846,7 @@ canvas {
   color: #ccc;
   cursor: pointer;
   font-size: 22px;
-  transition-duration: .3s;
+  transition-duration: 0.3s;
 }
 
 .thumbnails .agile__nav-button {
@@ -901,7 +882,7 @@ canvas {
   line-height: 0;
   margin: 0;
   padding: 0;
-  transition-duration: .3s;
+  transition-duration: 0.3s;
   width: 10px;
 }
 
@@ -923,11 +904,11 @@ canvas {
   cursor: pointer;
   height: 100px;
   padding: 0 5px;
-  transition: opacity .3s;
+  transition: opacity 0.3s;
 }
 
 .slide--thumbniail:hover {
-  opacity: .75;
+  opacity: 0.75;
 }
 
 .slide img {
@@ -937,37 +918,34 @@ canvas {
   width: 100%;
 }
 
-
 .form-group input,
 .form-group select,
 .form-group textarea {
   background-color: rgba(255, 255, 255, 0.2) !important;
   border: 1px solid rgba(0, 0, 0, 0.5) !important;
-  color: #D0D0D0 !important;
+  color: #d0d0d0 !important;
 }
 
-
 .sidebar-dj .card.aventuras-card {
-  background-image: url(/_nuxt/static/img/stone3-bkg.png);
+  background-image: url("img/stone3-bkg.png") !important;
   background-size: cover;
   border: 1px solid rgba(0, 0, 0, 0.5) !important;
 }
 
-
+.bck-stone {
+  background-image: url("img/stone3-bkg.png") !important;
+}
 
 .success .progress-bar {
   background-color: darkgreen;
-
 }
 
 .warning .progress-bar {
   background-color: rgb(191, 191, 0);
-
 }
 
 .danger .progress-bar {
   background-color: rgb(157, 0, 0);
-
 }
 
 .flip {
@@ -983,6 +961,31 @@ canvas {
 .background-stone:focus,
 .mapboxgl-map:focus,
 .mapboxgl-canvas-container:focus,
-.mapboxgl-canvas:focus {
+.mapboxgl-canvas:focus,
+.vue-pan-zoom-item,
+.vue-pan-zoom-scene {
   outline: none !important;
+}
+
+/* .vue-pan-zoom-item,
+.vue-pan-zoom-scene {
+  z-index: -100 !important;
+} */
+
+.nav-bottom {
+  background-color: transparent !important;
+  height: 200px;
+  color: white !important;
+}
+
+.nav-bottom .nav-link {
+  padding-top: 0px !important;
+  padding-bottom: 0px !important;
+  color: #d0d0d0 !important;
+}
+
+.nav-bottom .btn-login {
+  color: #d0d0d0 !important;
+  margin-right: 30px;
+  margin-left: 30px;
 }

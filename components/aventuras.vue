@@ -7,14 +7,16 @@
     >
       <p>Cargando...</p>
     </div>
+
     <div
       v-if="isLoading === false && aventura !== null"
+      ref="zoomer"
       class="background-stone"
       style="height:calc(100vh - 56px);"
     >
-      <v-zoomer
-        :limitTranslation="false"
+      <panZoom
         style="width: 100%; height: 100%; border: solid 0px silver;"
+        ref="panZoomItem"
       >
         <v-stage
           ref="stage"
@@ -35,18 +37,25 @@
                 image: pjs[pj],
                 x: (aventura.currentPercentagePos[pj][0] * windowWidth) / 100,
                 y: (aventura.currentPercentagePos[pj][1] * windowHeight) / 100,
-                draggable: true,
+                draggable: user === pj || user === 'Dj',
                 filters: filters,
-                blur: 100,
-                shadowOffsetX: 5,
-                shadowOffsetY: 5,
-                shadowBlur: 20,
-                opacity: getEffect(pj)
+                blur: 50,
+                strokeEnabled: pj === currentPlayer,
+                stroke: 'white',
+                tension: 1,
+                strokeWidth: 0.2,
+                shadowOffsetX: 0,
+                shadowOffsetY: 0,
+                shadowBlur: 10,
+                shadowColor: pj === aventura.playerTurn ? 'yellow' : 'black',
+                visible: isPnjVisible(pj),
+                opacity: invisibleFlag(pj) ? 0.5 : 1,
+                rotation: 0
               }"
             />
           </v-layer>
         </v-stage>
-      </v-zoomer>
+      </panZoom>
     </div>
   </div>
 </template>
@@ -57,6 +66,7 @@ import "firebase/storage";
 import "firebase/database";
 import VueZoomer from "vue-zoomer";
 import VueKonva from "vue-konva";
+import panZoom from "vue-panzoom";
 
 const width = window.innerWidth;
 const height = window.innerHeight;
@@ -64,6 +74,7 @@ const height = window.innerHeight;
 export default {
   data() {
     return {
+      position: null,
       mapas: null,
       currentMap: "",
       percentagePos: null,
@@ -79,18 +90,13 @@ export default {
       },
       pnjs: {},
       pjs: {},
+      pnjsVisibles: [],
+      pnjsOcultos: [],
       isDragging: false,
       filters: [Konva.Filters.Blur]
     };
   },
   methods: {
-    getEffect(id) {
-      //console.log('pj', id)
-      if (id === "Elessar") {
-        return 0.3;
-      }
-      return 1;
-    },
     //Recibe el width y height cuando cambias el tamaño y lleva al data
     onResize() {
       this.windowHeight = window.innerHeight;
@@ -99,46 +105,74 @@ export default {
     //Reconoce el click en los PJ y lo pasa a firebase
     clickPj(e) {
       this.currentPlayer = e.target.attrs.image.id;
+      // Para que el pj pueda investigar al PNJ
+      $nuxt.$emit("lookPj", e.target.attrs.image.id);
+      if (
+        this.user === "Dj" ||
+        (this.user !== "Dj" && e.target.attrs.image.id === this.user)
+      ) {
+        this.$refs["panZoomItem"].$panZoomInstance.pause();
+        setTimeout(() => {
+          this.$refs["panZoomItem"].$panZoomInstance.resume();
+        }, 1000);
+      }
       firebase
         .database()
-        .ref(`/NanAnduin/currentPlayer`)
+        .ref(`Aventuras/${this.$store.getters.getAventura}/currentPlayer`)
         .set(e.target.attrs.image.id);
       console.log(e.target.attrs.image.id);
-      // let estado = {
-      //   'Puntos por asalto':{
-      //     'pv': 0,
-      //     'duracion': 0,
-      //   },
-      //   'salud': 'saludable',
-      //   'Aturdido':{
-      //     'status': false,
-      //     'duracion': 0,
-      //   },
-      //   'Actividad':{
-      //     'value': 0,
-      //     'duracion': 0,
-      //   },
-      //   }
-      //firebase.database().ref(`/${e.target.attrs.image.id}/estado`).set(estado);
-      // firebase.database().ref(`/NanAnduin/Pnjs/${e.target.attrs.image.id}/estado`).set(estado);
+    },
+    isPnjVisible(pj) {
+      if (this.user === "Dj") {
+        return true;
+      }
+      if (
+        this.user !== "Dj" &&
+        this.aventura.Pnjs &&
+        Object.keys(this.aventura.Pnjs).some(r => r === pj) &&
+        !this.aventura.Pnjs[pj].estado.Visible.status
+      ) {
+        return false;
+      }
+    },
+    invisibleFlag(pj) {
+      if (
+        this.user === "Dj" &&
+        this.aventura.Pnjs &&
+        Object.keys(this.aventura.Pnjs).some(r => r === pj) &&
+        !this.aventura.Pnjs[pj].estado.Visible.status
+      ) {
+        return true;
+      }
     },
     //Cuando comienza el drag reconoce el PJ y lo lleva a firebase
     handleDragStart(e) {
       this.isDragging = true;
+      this.$refs["panZoomItem"].$panZoomInstance.pause();
+      // instance.isPaused(); //  returns false
+      // instance.pause(); //  Pauses event handling
+      // instance.isPaused(); //  returns true now
+      // instance.resume(); //  Resume panzoom
+      // instance.isPaused(); //  returns false again
+
       this.currentPlayer = e.target.attrs.image.id;
       //console.log(e.target.attrs.image.id)
       firebase
         .database()
-        .ref(`/NanAnduin/currentPlayer`)
+        .ref(`/Aventuras/${this.$store.getters.getAventura}/currentPlayer`)
         .set(e.target.attrs.image.id);
+      console.log("click");
     },
     //Al final del drag sube la posicion fisica al firebase
     handleDragEnd(e) {
       this.isDragging = false;
+      this.$refs["panZoomItem"].$panZoomInstance.resume();
       let position = [e.target.x(), e.target.y()];
       firebase
         .database()
-        .ref(`/NanAnduin/currentPosition/${this.currentPlayer}`)
+        .ref(
+          `/Aventuras/${this.$store.getters.getAventura}/currentPosition/${this.currentPlayer}`
+        )
         .set(position);
       this.getPercentage(position);
     },
@@ -149,7 +183,9 @@ export default {
       this.percentagePos = [porcentajeWidth, porcentajeHeight];
       firebase
         .database()
-        .ref(`/NanAnduin/currentPercentagePos/${this.currentPlayer}`)
+        .ref(
+          `/Aventuras/${this.$store.getters.getAventura}/currentPercentagePos/${this.currentPlayer}`
+        )
         .set([porcentajeWidth, porcentajeHeight]);
     }
   },
@@ -164,11 +200,20 @@ export default {
       this.$forceUpdate;
     }
   },
+  // computed: {
+  //   userStyle() {
+  //     return {
+  //       "--user-zoom-translate": this.position
+  //     };
+  //   }
+  // },
   created() {
     console.log("created!!!!");
     this.user = this.$store.getters.getPj;
     //CARGO DE LA API
-    let ref = firebase.database().ref(`/NanAnduin/`);
+    let ref = firebase
+      .database()
+      .ref(`Aventuras/${this.$store.getters.getAventura}/`);
     ref.on("value", snapshot => {
       const aventura = snapshot.val();
       this.aventura = aventura;
@@ -207,8 +252,8 @@ export default {
         image.src = srcs[index];
         image.id = player;
         image.ref = player;
-        image.width = 40;
-        image.height = 40;
+        image.width = 27;
+        image.height = 27;
         image.onload = () => {
           imageLoaded++;
           if (imageLoaded === jugadores.length) {
@@ -235,6 +280,7 @@ export default {
   },
   beforeDestroy() {
     window.removeEventListener("resize", this.onResize);
+    $nuxt.$emit("lookPj", this.user);
     console.log("me fui");
   }
 };
@@ -248,19 +294,22 @@ canvas img {
   /* background-image: url("https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fposada.jpg?alt=media&token=55b4fc43-b0a0-40f4-b1ec-2e750c4536ed")!important; */
   background-size: contain !important;
   background-repeat: no-repeat !important;
-  background-position: center;
+  /* background-position: center; */
   width: 100% !important;
   height: 100% !important;
+  overflow: hidden;
   /* ATARDECER */
-  /* filter: brightness(80%)!important; */
+  filter: brightness(80%) grayscale(20%) !important;
+  /* NUBLADO */
+
   /* NOCHE */
-  /* filter: brightness(55%)!important; */
+  /* filter: brightness(55%) !important; */
 }
 canvas {
   /* pointer-events: all!important; */
   /* ATARDECER */
-  /* background: rgba(245, 55, 55, 0.07)!important; */
+  /* background: rgba(245, 55, 55, 0.07) !important; */
   /* NOCHE */
-  /* background: rgba(0, 0, 120, 0.317)!important; */
+  /* background: rgba(0, 0, 120, 0.317) !important; */
 }
 </style>

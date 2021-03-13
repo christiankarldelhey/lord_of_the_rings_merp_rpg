@@ -62,7 +62,8 @@
         <b-list-group flush>
           <b-list-group-item
             @click="editPnj('newPnj')"
-            style="background-image: url('_nuxt/static/img/stone3-bkg.png'); background-size: cover;  cursor: pointer;"
+            class="bck-stone"
+            style=" background-size: cover;  cursor: pointer;"
           >
             <b style="font-size:17px;">+ </b> Agregar PNJ</b-list-group-item
           >
@@ -70,7 +71,8 @@
         <b-list-group flush>
           <b-list-group-item
             @click="editCreature('newCreature')"
-            style="background-image: url('_nuxt/static/img/stone3-bkg.png'); background-size: cover;  cursor: pointer;"
+            class="bck-stone"
+            style=" background-size: cover;  cursor: pointer;"
             ><b style="font-size:17px;">+ </b> Agregar
             Criatura</b-list-group-item
           >
@@ -526,7 +528,7 @@ export default {
           firebase
             .database()
             .ref(
-              `/NanAnduin/Pnjs/${this.currentPnj.nombre}/habilidades/currentPv`
+              `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.currentPnj.nombre}/habilidades/currentPv`
             )
             .set(currentPv + 1);
         }
@@ -535,7 +537,7 @@ export default {
           firebase
             .database()
             .ref(
-              `/NanAnduin/Pnjs/${this.currentPnj.nombre}/habilidades/currentPv`
+              `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.currentPnj.nombre}/habilidades/currentPv`
             )
             .set(currentPv - 1);
         } else {
@@ -543,7 +545,7 @@ export default {
           firebase
             .database()
             .ref(
-              `/NanAnduin/Pnjs/${this.currentPnj.nombre}/habilidades/currentPv`
+              `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.currentPnj.nombre}/habilidades/currentPv`
             )
             .set(currentPv);
         }
@@ -606,7 +608,9 @@ export default {
         ];
         firebase
           .database()
-          .ref(`/NanAnduin/Pnjs/${this.currentPnj.nombre}/armadura`)
+          .ref(
+            `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.currentPnj.nombre}/armadura`
+          )
           .set({ [key]: value });
         if (type === "value") {
           return value;
@@ -622,7 +626,9 @@ export default {
         ];
         firebase
           .database()
-          .ref(`/NanAnduin/Pnjs/${this.currentPnj.nombre}/armadura`)
+          .ref(
+            `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.currentPnj.nombre}/armadura`
+          )
           .set({ [key]: value });
         if (type === "hab") {
           return key;
@@ -641,7 +647,9 @@ export default {
     }
   },
   beforeMount() {
-    let ref = firebase.database().ref(`/NanAnduin`);
+    let ref = firebase
+      .database()
+      .ref(`/Aventuras/${this.$store.getters.getAventura}`);
     ref.on("value", snapshot => {
       const aventura = snapshot.val();
       if (this.currentPnj != "" && !this.currentPnj.criatura) {

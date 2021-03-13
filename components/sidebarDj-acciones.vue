@@ -5,18 +5,87 @@
         class="card-body"
         style="height: calc(100vh - 140px); overflow: scroll; padding: 0.7rem;"
       >
-        <template v-if="!partida.status">
+        <div class="col-12">
+          <b-form-checkbox
+            class="pull-right mt-2"
+            @change="showLogs = !showLogs"
+            name="check-button"
+            switch
+          >
+          </b-form-checkbox>
+        </div>
+        <template v-if="showLogs">
+          <h6 class="pt-0 mt-2 mb-4" style="font-style: italic;">
+            Acciones pasadas
+          </h6>
+          <div
+            v-for="(partida, i) in this.totalLogs"
+            :key="i"
+            class="my-2 pb-3 pt-2"
+          >
+            <h6>{{ partida.map }}, {{ getDate(partida.date) }}</h6>
+            <p class="mb-0 aventura-text">Asalto: {{ partida.number }}</p>
+            <div
+              class="pb-3 mb-2 card"
+              style="background-color: rgba(255,255,255, 0.1)!important; padding: 10px;"
+              v-for="(log, i) in partida.log"
+              :key="i"
+            >
+              <div class="row mb-3">
+                <div v-if="log.min" class="mb-0 col-2">
+                  <img
+                    :src="`${log.min}`"
+                    class="mr-3"
+                    alt=""
+                    style="height:47px; width:47px; cursor: pointer; filter: grayscale(100%);"
+                    :id="log.min"
+                  />
+                </div>
+                <div class="col-10 pr-0">
+                  <div class="py-2">
+                    <span style="font-weight: 500; margin-bottom: 5px;">
+                      {{ log.player }} - {{ log.accion }}
+                    </span>
+                    <br />
+                    <span class="aventura-text">
+                      {{ log.habilidad }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div class="row mb-3 col-12">
+                <p
+                  class="aventura-text"
+                  v-if="log.resultado"
+                  v-html="log.resultado"
+                ></p>
+                <span
+                  class="aventura-text"
+                  v-if="log.observaciones"
+                  v-html="log.observaciones"
+                ></span>
+              </div>
+            </div>
+            <!-- <p><b>Fecha:</b> {{ partida.target }} {{new Date(timestamp.seconds * 1000)}}</p> -->
+            <!-- <p class="mb-0"><b>Accion:</b> {{ partida.accion }}</p>
+            <p><b>Blanco:</b> {{ partida.target }}</p>
+            <p v-if="partida.resultado" class="mb-0">{{ partida.resultado }}</p>
+            <p v-if="partida.observaciones" class="mb-0">
+              {{ partida.observaciones }}
+            </p> -->
+          </div>
+        </template>
+        <template v-if="!partida.status && !showLogs">
           <button @click="iniciarPartida" type="button" class="btn btn-merp">
-            Iniciar partida
+            Iniciar Asalto
           </button>
         </template>
-        <template v-if="partida.resolveAssault">
-          <h6 class="pt-3" style="font-style: italic;">
+        <template v-if="partida.resolveAssault && partida.status && !showLogs">
+          <h6 class="pt-0 mt-2" style="font-style: italic;">
             {{ this.currentMap }}
           </h6>
           <p>
-            Partida <b>{{ this.partida.number }}</b
-            >, Asalto <b>{{ this.partida.asalto }}</b>
+            Asalto <b>{{ this.partida.number }}</b>
           </p>
           <div
             class="pb-3 mb-2 card"
@@ -92,6 +161,18 @@
                   <div>
                     <div class="row mt-2 mb-4">
                       <!-- <div class="col-6  py-2"><p>&nbsp;&nbsp;Puntos de vida por asalto</p></div> -->
+                      <div v-if="tempInfo" class="col-12 mb-4 py-0">
+                        <label v-if="tempInfo.estado.Visible.status"
+                          >Visible para los jugadores</label
+                        >
+                        <label v-else>Invisible para los jugadores</label>
+                        <b-form-checkbox
+                          v-model="tempInfo.estado.Visible.status"
+                          name="check-button"
+                          switch
+                        >
+                        </b-form-checkbox>
+                      </div>
                       <div class="col-6  py-0">
                         <div class="form-group py-0 mb-0">
                           <label for="">PV actuales</label>
@@ -347,33 +428,30 @@
             <!-- <p>{{log}}</p> -->
           </div>
 
-          <button
+          <!-- <button
             @click="newAsalto"
             type="button btn btn-merp "
             class="btn btn-merp"
           >
             Nuevo Asalto
-          </button>
+          </button> -->
           <button
             @click="finPartida"
             type="button btn btn-merp "
             class="btn btn-merp"
           >
-            Fin partida
+            Fin Asalto
           </button>
         </template>
-        <template v-if="partida.status && !partida.resolveAssault">
+        <template v-if="partida.status && !partida.resolveAssault && !showLogs">
           <div class="row">
             <div class="col-2">
               <img :src="`${pj.min}`" alt="" style="height:45px; width:45px;" />
             </div>
             <div class="col-10">
-              <p class="mb-0">
+              <p class="ml-3 my-2">
                 {{ this.playerTurn }}:
-                <span
-                  >(Asalto: {{ this.partida.asalto }}, Partida:
-                  {{ this.partida.number }})</span
-                >
+                <span>(Asalto: {{ this.partida.number }})</span>
               </p>
 
               <p
@@ -469,6 +547,7 @@
               <template v-if="!this.pj.criatura">
                 <option>I. Maniobra Estática ME</option>
                 <option>J. Dormir </option>
+                <option>K. Comer/Beber </option>
               </template>
               <template v-if="this.pj.enMano">
                 <option
@@ -490,18 +569,36 @@
               </template>
             </select>
           </div>
-
-          <button
+          <!-- OBSERVACIONES -->
+          <template
             v-if="
               this.accion === 'F. Ninguna' ||
-                this.accion === 'D. Cargar proyectil'
+                this.accion === 'D. Cargar proyectil' ||
+                this.accion === 'A. Preparar Hechizo'
             "
-            @click="endTurn"
-            type="button"
-            class="btn btn-merp pull-right"
           >
-            Fin turno
-          </button>
+            <div class="form-group">
+              <!-- <label>Podes agregar alguna informacion extra</label> -->
+              <textarea
+                name="description"
+                id="description"
+                v-model="observaciones"
+                placeholder="Observaciones"
+                type="text"
+                rows="1"
+                class="form-control"
+              >
+              </textarea>
+            </div>
+
+            <button
+              @click="endTurn"
+              type="button"
+              class="btn btn-merp pull-right"
+            >
+              Fin turno
+            </button>
+          </template>
 
           <div v-else>
             <!-- MAGIA -->
@@ -539,7 +636,7 @@
                   this.pj.attackType
                 }}</option>
                 <template v-else>
-                  <option>Ninguna</option>
+                  <!-- <option>Ninguna</option> -->
                   <option v-for="(hab, i) in this.getHab()" :key="i"
                     >{{ hab }}
                   </option>
@@ -585,7 +682,13 @@
               </select>
             </div>
             <!-- DADOS -->
-            <div v-if="this.accion != 'H. Movimiento'" class="form-row">
+            <div
+              v-if="
+                this.accion != 'H. Movimiento' ||
+                  this.accion != 'A. Preparar Hechizo'
+              "
+              class="form-row"
+            >
               <div class="col-md-3">
                 <div class="form-group" style="position: relative">
                   <label for="precio">Dados</label>
@@ -916,7 +1019,10 @@ import "firebase/database";
 export default {
   data() {
     return {
+      showLogs: false,
+      currentGame: false,
       partida: {
+        map: false,
         date: 0,
         status: false,
         number: 0,
@@ -929,7 +1035,7 @@ export default {
       currentMap: "",
       jugadores: ["Soma", "Biriuk", "Lolindir", "Baader", "Icaro"],
       pnjsNames: "",
-      pnjs: "",
+      pnjs: [],
       accion: "F. Ninguna",
       habilidad: "",
       dificultad: "Dificultad media (0)",
@@ -945,6 +1051,7 @@ export default {
       resultado: "",
       observaciones: "",
       mode: "normal",
+      totalLogs: [],
 
       hechizo: false,
       hechizosAprendidos: false,
@@ -956,6 +1063,7 @@ export default {
   props: ["pjName", "playerTurn"],
   created() {
     //Aca hay que hacer el selector
+    //debugger;
     let jugadores = ["Soma", "Biriuk", "Lolindir", "Baader", "Icaro"];
     let ref = firebase.database().ref(`/`);
     ref.on("value", tempInfo => {
@@ -965,39 +1073,73 @@ export default {
       jugadores.forEach(function(player, index) {
         players[player] = game[player];
       });
+
       //Traeme la partida solo si esta en curso
-      if (game.NanAnduin.partida.status === true) {
-        this.partida = game.NanAnduin.partida;
+      if (game.Aventuras[game.currentGame].partida.status === true) {
+        this.partida = game.Aventuras[game.currentGame].partida;
       } else {
         //Solo traeme el numero de partida el resto agarralo del data
-        this.partida.number = game.NanAnduin.partida.number;
+        this.partida.number = game.Aventuras[game.currentGame].partida.number;
       }
       //Traigo los PNJS y los mezclo con los jugadores
-      let pnjsNames = game.NanAnduin.mapas[game.NanAnduin.currentMap].pnjs;
+      let pnjsNames =
+        game.Aventuras[game.currentGame].mapas[
+          game.Aventuras[game.currentGame].currentMap
+        ].pnjs;
+      if (!pnjsNames) {
+        pnjsNames = [];
+      }
+      // console.log("pnjsNames", pnjsNames);
       //Traigo solo los pnjs de este mapa
-      this.pnjs = Object.fromEntries(
-        Object.entries(game.NanAnduin.Pnjs).filter(([key, value]) =>
-          pnjsNames.some(j => j === key)
-        )
-      );
+      // debugger;
+      if (pnjsNames.length !== 0) {
+        this.pnjs = Object.fromEntries(
+          Object.entries(
+            game.Aventuras[game.currentGame].Pnjs
+          ).filter(([key, value]) => pnjsNames.some(j => j === key))
+        );
+      }
+      // console.log("pnjs", this.pnjs);
       this.pnjs = { ...this.pnjs, ...players };
       this.pnjsNames = Object.keys(this.pnjs);
-      //Defino el jugador que esta en turno
-      this.pj = this.pnjs[this.playerTurn];
+      // console.log("testeo", Object.keys(this.pnjs));
+      //Defino el jugador que esta en turno pero solo si sigue existiendo
+      if (this.pnjsNames.some(j => j === this.playerTurn)) {
+        this.pj = this.pnjs[this.playerTurn];
+      } else {
+        this.pj = this.pnjs[this.pnjsNames[0]];
+      }
+
       //Traigo la fecha y hora de la partida
+      this.totalLogs = Array.isArray(game.Aventuras[game.currentGame].totalLogs)
+        ? game.Aventuras[game.currentGame].totalLogs
+        : [];
       this.partida.date = game.Clima.startDate;
-      if (!game.NanAnduin.partida.status) {
+      if (!game.Aventuras[game.currentGame].partida.status) {
         firebase
           .database()
-          .ref(`/NanAnduin/playerTurn`)
+          .ref(`/Aventuras/playerTurn`)
           .set(this.pnjsNames[0]);
       }
-      this.currentMap = game.NanAnduin.currentMap;
+      this.currentMap = game.Aventuras[game.currentGame].currentMap;
     });
     this.valores.extra = 9;
-    console.log("created", this.valores.extra);
+    // console.log("created", this.valores.extra);
   },
   methods: {
+    getDate(date) {
+      date = date + 10800000;
+      let timestamp = { seconds: date, nanoseconds: 0 };
+      let myDate = new Date(timestamp.seconds);
+      myDate =
+        myDate.getDate() +
+        " de " +
+        myDate.toLocaleString("default", { month: "long" }) +
+        " " +
+        myDate.getHours() +
+        ":00 hs ";
+      return myDate;
+    },
     openPopover(popoverId, pj) {
       console.log("openPopover");
       let temp = this.pnjs[pj];
@@ -1018,14 +1160,13 @@ export default {
       } else {
         firebase
           .database()
-          .ref(`/NanAnduin/Pnjs/${pj}`)
+          .ref(`/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}`)
           .set(this.tempInfo);
       }
       this.tempInfo = "";
       this.$root.$emit("bv::hide::popover", popoverId);
     },
     handleEstado(e, pj) {
-      // debugger
       //Si es PJ y tocamos los PV
       if (
         (e.target.name === "habilidades" && this.isPj(pj)) ||
@@ -1050,42 +1191,77 @@ export default {
       }
     },
     iniciarPartida() {
+      //Subo la partida a los logs locales
+      let logs = this.totalLogs;
+      console.log("coso", logs, this.partida);
+      // logs = logs.concat(this.partida);
+      logs.unshift(this.partida);
+      console.log("dale", logs);
       firebase
         .database()
-        .ref(`/NanAnduin/playerTurn`)
+        .ref(`/Aventuras/${this.$store.getters.getAventura}/totalLogs`)
+        .set(logs);
+
+      //Pongo el primer jugador
+      firebase
+        .database()
+        .ref(`/Aventuras/${this.$store.getters.getAventura}/playerTurn`)
         .set(this.pnjsNames[0]);
       this.pjTurnChanges(this.pnjsNames[0]);
+      this.partida.map = this.currentMap;
       this.partida.status = true;
       this.partida.number = this.partida.number + 1;
       this.partida.asalto = 1;
+      this.partida.log = [];
       this.partida.resolveAssault = false;
       this.partida.id = Math.floor(new Date().getTime() + Math.random());
       firebase
         .database()
-        .ref(`/NanAnduin/partida`)
+        .ref(`/Aventuras/${this.$store.getters.getAventura}/partida`)
         .set(this.partida);
+    },
+    updateLogs() {
+      let logs = this.totalLogs;
+      logs[0].log = this.partida.log;
+      firebase
+        .database()
+        .ref(`/Aventuras/${this.$store.getters.getAventura}/totalLogs`)
+        .set(logs);
     },
     finPartida() {
       this.partida.status = false;
+      console.log(this.partida, "es la partida que subo");
       firebase
         .database()
-        .ref(`/NanAnduin/partida`)
+        .ref(`/Aventuras/${this.$store.getters.getAventura}/partida`)
         .set(this.partida);
+      this.updateLogs();
+      // let logs = this.totalLogs;
+      // console.log("coso", logs, this.partida);
+      // // logs = logs.concat(this.partida);
+      // logs.unshift(this.partida);
+      // console.log("dale", logs);
+
+      // firebase
+      //   .database()
+      //   .ref(`/Aventuras/${this.$store.getters.getAventura}/totalLogs`)
+      //   .set(logs);
     },
     newAsalto() {
       console.log("nuevo asalto");
       firebase
         .database()
-        .ref(`/NanAnduin/playerTurn`)
+        .ref(`/Aventuras/${this.$store.getters.getAventura}/playerTurn`)
         .set(this.pnjsNames[0]);
       this.partida.resolveAssault = false;
       this.partida.status = true;
       this.partida.asalto = this.partida.asalto + 1;
       firebase
         .database()
-        .ref(`/NanAnduin/partida`)
+        .ref(`/Aventuras/${this.$store.getters.getAventura}/partida`)
         .set(this.partida);
       //this.pjTurnChanges(this.pnjsNames[0]);
+      this.updateLogs();
     },
     reset() {
       this.isAbierta = false;
@@ -1191,10 +1367,12 @@ export default {
       this.criticosYpifias = false;
     },
     getTableResult(tableType) {
+      //debugger;
       //Busca en la tabla y da un resultado
       let result = Game[tableType].filter(
         r => r.min <= this.valores.total && r.max >= this.valores.total
       )[0];
+      console.log("result", result);
       //Armadura del blanco
       if (this.blanco != "Sin blanco") {
         result = this.pnjs[this.blanco].criatura
@@ -1202,6 +1380,7 @@ export default {
           : result[Object.keys(this.pnjs[this.blanco].armadura)];
       } else {
         let armadura = Object.keys(this.pj.armadura)[0];
+        console.log("armadura", armadura);
         result = result[armadura];
       }
       console.log("getTableResult", result);
@@ -1356,6 +1535,13 @@ export default {
         ", " +
         this.claseHechizo.title +
         "):  <br> <small> " +
+        "<span> Area: " +
+        this.currentHechizo["area de efecto"] +
+        " | Asa/nivel: " +
+        this.currentHechizo["asaltos por nivel"] +
+        " | Alcance:" +
+        this.currentHechizo["alcance"] +
+        "</span> <br>" +
         this.currentHechizo.desc +
         "</small> </span>";
     },
@@ -1491,6 +1677,8 @@ export default {
       !this.partida.log ? (partidaLog = []) : (partidaLog = this.partida.log);
       let turno = {};
       turno.player = this.playerTurn;
+      turno.min = this.pnjs[this.playerTurn].min;
+      turno.map = this.currentMap;
       turno.partida = this.partida.number;
       turno.idPartida = this.partida.id;
       turno.asalto = this.partida.asalto;
@@ -1506,8 +1694,9 @@ export default {
       //this.reset()
       firebase
         .database()
-        .ref(`/NanAnduin/partida/log`)
+        .ref(`/Aventuras/${this.$store.getters.getAventura}/partida/log`)
         .set(partidaLog);
+
       let nextIndex = this.pnjsNames.indexOf(this.playerTurn) + 1;
       if (nextIndex != this.pnjsNames.length) {
         console.log("length thisplayers", this.pnjsNames.length);
@@ -1516,14 +1705,14 @@ export default {
         this.pjTurnChanges(nextPjName);
         firebase
           .database()
-          .ref(`/NanAnduin/playerTurn`)
+          .ref(`/Aventuras/${this.$store.getters.getAventura}/playerTurn`)
           .set(this.pnjsNames[nextIndex]);
       } else {
         console.log("cambia el turno");
         this.partida.resolveAssault = true;
         firebase
           .database()
-          .ref(`/NanAnduin/partida`)
+          .ref(`/Aventuras/${this.$store.getters.getAventura}/partida`)
           .set(this.partida);
       }
     },
@@ -1550,12 +1739,16 @@ export default {
         } else {
           firebase
             .database()
-            .ref(`/NanAnduin/Pnjs/${pj}/estado/Aturdido/duracion`)
+            .ref(
+              `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado/Aturdido/duracion`
+            )
             .set(newValue);
           if (newValue <= 0) {
             firebase
               .database()
-              .ref(`/NanAnduin/Pnjs/${pj}/estado/Aturdido/status`)
+              .ref(
+                `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado/Aturdido/status`
+              )
               .set(false);
           }
         }
@@ -1589,12 +1782,16 @@ export default {
           if (noMoreBlood) {
             firebase
               .database()
-              .ref(`/NanAnduin/Pnjs/${pj}/estado/${ptsXasa}/pv`)
+              .ref(
+                `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado/${ptsXasa}/pv`
+              )
               .set(0);
           } else {
             firebase
               .database()
-              .ref(`/NanAnduin/Pnjs/${pj}/currentPv`)
+              .ref(
+                `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/currentPv`
+              )
               .set(this.pnjs[pj].currentPv - pvLost);
           }
         }
@@ -1604,12 +1801,16 @@ export default {
           if (noMoreBlood) {
             firebase
               .database()
-              .ref(`/NanAnduin/Pnjs/${pj}/estado/${ptsXasa}/pv`)
+              .ref(
+                `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado/${ptsXasa}/pv`
+              )
               .set(0);
           } else {
             firebase
               .database()
-              .ref(`/NanAnduin/Pnjs/${pj}/estado/${ptsXasa}/pv`)
+              .ref(
+                `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado/${ptsXasa}/pv`
+              )
               .set(this.pnjs[pj].habilidades.currentPv - pvLost);
           }
         }
@@ -1635,12 +1836,16 @@ export default {
         } else {
           firebase
             .database()
-            .ref(`/NanAnduin/Pnjs/${pj}/estado/Actividad/duracion`)
+            .ref(
+              `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado/Actividad/duracion`
+            )
             .set(newValue);
           if (newValue <= 0) {
             firebase
               .database()
-              .ref(`/NanAnduin/Pnjs/${pj}/estado/Actividad/value`)
+              .ref(
+                `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado/Actividad/value`
+              )
               .set(0);
           }
         }

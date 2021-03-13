@@ -1,15 +1,19 @@
 export const state = () => ({
-    pj: '',
-    valor: 'Dj'
+  pj: '',
+  aventura: '',
+  valor: 'Dj'
 })
 
 export const mutations = {
-    loadPj (state, pj) {
-        state.pj = pj
-    }
+  loadPj(state, pj) {
+    state.pj = pj
+  },
+  loadAventura(state, aventura) {
+    state.aventura = aventura
+  }
 }
 
-
 export const getters = {
-    getPj: (state) => state.pj
+  getPj: (state) => state.pj,
+  getAventura: (state) => state.aventura
 }

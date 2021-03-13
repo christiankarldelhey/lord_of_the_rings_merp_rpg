@@ -358,10 +358,41 @@
               Estado
             </p>
           </div>
-          <div class="col-2 celda-rows-tabla py-2"><p>Valor</p></div>
-          <div class="col-2 celda-rows-tabla py-2">
-            <span> N de asaltos </span>
-            <span class="caracs float-right"> </span>
+          <div class="col-4 celda-rows-tabla py-2"><p>Valor</p></div>
+
+          <div class="col-4"></div>
+        </div>
+        <div class="row rows-tabla">
+          <div class="col-4 celda-rows-tabla py-2">
+            <p>&nbsp;&nbsp;Visible para los Pjs</p>
+          </div>
+          <div class="col-4 celda-rows-tabla py-0">
+            <div class="form-group py-2 mb-0">
+              <div class="form-check form-check-inline">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  name="inlineRadioOptions2"
+                  id="visible"
+                  :checked="item.estado.Visible.status === false"
+                  @click="item.estado.Visible.status = false"
+                  :value="item.estado.Visible.status"
+                />
+                <label class="form-check-label" for="inlineRadio1">No </label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  name="inlineRadioOptions2"
+                  :checked="item.estado.Visible.status === true"
+                  @click="item.estado.Visible.status = true"
+                  id="visible2"
+                  :value="item.estado.Visible.status"
+                />
+                <label class="form-check-label" for="inlineRadio2">Si</label>
+              </div>
+            </div>
           </div>
 
           <div class="col-4"></div>
@@ -410,7 +441,7 @@
                   type="radio"
                   name="inlineRadioOptions"
                   id="inlineRadio1"
-                  :checked="item.estado.Aturdido.status"
+                  :checked="item.estado.Aturdido.status === false"
                   @click="item.estado.Aturdido.status = false"
                   :value="item.estado.Aturdido.status"
                 />
@@ -421,7 +452,7 @@
                   class="form-check-input"
                   type="radio"
                   name="inlineRadioOptions"
-                  :checked="item.estado.Aturdido.status"
+                  :checked="item.estado.Aturdido.status === true"
                   @click="item.estado.Aturdido.status = true"
                   id="inlineRadio2"
                   :value="item.estado.Aturdido.status"
@@ -719,7 +750,9 @@ export default {
         "Cota de Malla (cm)"
       ];
       //Le adjudicamos una armadura
-      this.item.armadura = "Sin Armadura (sa)";
+      this.item.armadura = {
+        "Sin Armadura (sa)": this.item.habilidades["Sin Armadura (sa)"]
+      };
       this.item.idiomas = this.item.carac.idiomas;
       delete this.item.carac.idiomas;
       //Le adjudicamos el estado de salud
@@ -727,6 +760,9 @@ export default {
         "Puntos por asalto": {
           pv: 0,
           duracion: 0
+        },
+        Visible: {
+          status: true
         },
         salud: "saludable",
         Aturdido: {
@@ -808,7 +844,9 @@ export default {
     //Subo img del mapa
     handleUpload(event, type) {
       const file = event.target.files[0];
-      const storageRef = firebase.storage().ref(`/NanAnduin/Pnjs/${file.name}`);
+      const storageRef = firebase
+        .storage()
+        .ref(`/Aventuras/${this.$store.getters.getAventura}/Pnjs/${file.name}`);
       const task = storageRef.put(file);
       task.on(
         "state_changed",
@@ -841,7 +879,9 @@ export default {
       // console.log(arrayPnjs)
       firebase
         .database()
-        .ref(`/NanAnduin/mapas/${this.item.mapa}/pnjs`)
+        .ref(
+          `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.item.mapa}/pnjs`
+        )
         .set(arrayPnjs);
       //y lo borramos del mapa anterior
       if (this.previousMap != null) {
@@ -855,7 +895,9 @@ export default {
         console.log(pnjList);
         firebase
           .database()
-          .ref(`/NanAnduin/mapas/${this.previousMap}/pnjs`)
+          .ref(
+            `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.previousMap}/pnjs`
+          )
           .set(pnjList);
       }
       //Si el inventario no existe
@@ -863,18 +905,24 @@ export default {
         let inventarioVacio = [""];
         firebase
           .database()
-          .ref(`/NanAnduin/Pnjs/${this.item.nombre}/inventario`)
+          .ref(
+            `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.item.nombre}/inventario`
+          )
           .set(inventarioVacio);
       }
       //Subo PJ
       firebase
         .database()
-        .ref(`/NanAnduin/Pnjs/${this.item.nombre}`)
+        .ref(
+          `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.item.nombre}`
+        )
         .set(this.item);
       if (!this.aventura.currentPercentagePos[this.item.nombre]) {
         firebase
           .database()
-          .ref(`/NanAnduin/currentPercentagePos/${this.item.nombre}`)
+          .ref(
+            `/Aventuras/${this.$store.getters.getAventura}/currentPercentagePos/${this.item.nombre}`
+          )
           .set([50, 50]);
       }
       this.handleModal("sidebar-pnj", "hide");
@@ -894,10 +942,13 @@ export default {
   ],
   created() {
     console.log(this.selectedPnj);
+    console.log("razas", PnjRaza);
     if (this.selectedPnj != "newPnj") {
       this.step = 2;
-      // let ref = firebase.database().ref(`/NanAnduin/Pnjs/${this.selectedPnj}`);
-      let ref = firebase.database().ref(`/NanAnduin`);
+      // let ref = firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.selectedPnj}`);
+      let ref = firebase
+        .database()
+        .ref(`/Aventuras/${this.$store.getters.getAventura}`);
       ref.on("value", snapshot => {
         const aventura = snapshot.val();
         this.item = aventura.Pnjs[this.selectedPnj];
@@ -905,7 +956,9 @@ export default {
       });
       //Si es nuevo
     } else {
-      let ref = firebase.database().ref(`/NanAnduin`);
+      let ref = firebase
+        .database()
+        .ref(`/Aventuras/${this.$store.getters.getAventura}`);
       ref.on("value", snapshot => {
         const aventura = snapshot.val();
         this.aventura = aventura;
