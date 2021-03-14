@@ -529,6 +529,7 @@
             <label for="accion" class="">Accion del turno </label>
             <select
               v-model="accion"
+              @change="getHab($event)"
               name="accion"
               id="accion"
               class="form-control"
@@ -637,7 +638,7 @@
                 }}</option>
                 <template v-else>
                   <option>Ninguna</option>
-                  <option v-for="(hab, i) in this.getHab()" :key="i"
+                  <option v-for="(hab, i) in this.filteredHabs" :key="i"
                     >{{ hab }}
                   </option>
                 </template>
@@ -1036,6 +1037,7 @@ export default {
       jugadores: ["Soma", "Biriuk", "Lolindir", "Baader", "Icaro"],
       pnjsNames: "",
       pnjs: [],
+      filteredHabs: [],
       accion: "F. Ninguna",
       habilidad: "",
       dificultad: "Dificultad media (0)",
@@ -1062,6 +1064,7 @@ export default {
   },
   props: ["pjName", "playerTurn"],
   created() {
+    console.log("created");
     //Aca hay que hacer el selector
     //debugger;
     let jugadores = ["Soma", "Biriuk", "Lolindir", "Baader", "Icaro"];
@@ -1314,17 +1317,26 @@ export default {
     isPj(pj) {
       return this.jugadores.some(j => j === pj);
     },
-    getHab() {
-      if (this.isPj(this.playerTurn) && this.accion) {
-        return Acciones[this.accion].filter(r =>
+    getHab(e) {
+      console.log("me repito?");
+      let accion = e.target.value;
+      if (this.isPj(this.playerTurn) && accion) {
+        console.log("aca Pj?");
+        let result = Acciones[accion].filter(r =>
           this.pj.habilidades.some(j => j.name === r)
         );
+        this.filteredHabs = result;
+        return;
       }
-      if (!this.isPj(this.playerTurn) && this.accion) {
-        return Acciones[this.accion].filter(r =>
-          Object.keys(this.pj.habilidades).some(j => j === r)
+      if (!this.isPj(this.playerTurn) && accion) {
+        console.log("se repite");
+        let result = Acciones[accion].filter(val =>
+          Object.keys(this.pj.habilidades).includes(val)
         );
+        this.filteredHabs = result;
+        return;
       }
+      return;
     },
     getData(pj, param, value) {
       if (this.habilidad && this.isPj(pj)) {
@@ -1367,7 +1379,7 @@ export default {
       this.criticosYpifias = false;
     },
     getTableResult(tableType) {
-      debugger;
+      // debugger;
       //Busca en la tabla y da un resultado
       let result = Game[tableType].filter(
         r => r.min <= this.valores.total && r.max >= this.valores.total
@@ -1546,7 +1558,7 @@ export default {
         "</small> </span>";
     },
     resolveAction() {
-      debugger;
+      // debugger;
       let critico = false;
       if (!this.criticosYpifias) {
         //HECHIZOS
