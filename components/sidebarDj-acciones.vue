@@ -636,7 +636,7 @@
                   this.pj.attackType
                 }}</option>
                 <template v-else>
-                  <!-- <option>Ninguna</option> -->
+                  <option>Ninguna</option>
                   <option v-for="(hab, i) in this.getHab()" :key="i"
                     >{{ hab }}
                   </option>
