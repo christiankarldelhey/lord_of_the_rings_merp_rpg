@@ -629,6 +629,7 @@
               <!-- <label for="accion" class="">Habilidad</label> -->
               <select
                 v-model="habilidad"
+                @change="getBonsOfHability($event)"
                 name="accion"
                 id="accion"
                 class="form-control"
@@ -718,12 +719,7 @@
                     id="bon"
                     placeholder="Bon"
                     type="number"
-                    @change="this.getTotal()"
-                    :value="
-                      this.pj.criatura
-                        ? this.pj.bo
-                        : this.getData(this.playerTurn, this.habilidad, 'total')
-                    "
+                    v-model="this.valores.bon"
                     class="form-control"
                   />
                 </div>
@@ -1339,18 +1335,30 @@ export default {
       return;
     },
     getData(pj, param, value) {
+      console.log("getData", pj, param, value);
       if (this.habilidad && this.isPj(pj)) {
         let result = this.pnjs[pj].habilidades.filter(r => r.name == param)[0];
-        this.valores.bon = result[value];
+        // this.valores.bon = result[value];
         return result[value];
       }
       if (this.habilidad && !this.isPj(pj)) {
-        this.valores.bon = this.pnjs[pj].habilidades[param];
+        // this.valores.bon = this.pnjs[pj].habilidades[param];
         return this.pnjs[pj].habilidades[param];
       }
       return "";
     },
-
+    getBonsOfHability(e) {
+      console.log("cambio habilidad", e.target.value);
+      if (this.pj.criatura) {
+        this.valores.bon = this.pj.bo;
+      } else {
+        this.valores.bon = this.getData(
+          this.playerTurn,
+          e.target.value,
+          "total"
+        );
+      }
+    },
     getTotal() {
       this.valores.total =
         parseInt(this.valores.dados) +
