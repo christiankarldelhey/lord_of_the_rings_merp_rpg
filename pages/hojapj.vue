@@ -261,7 +261,7 @@
                 <p>{{ hab.esp }}</p>
               </div>
               <div class="col-2 celda-rows-tabla py-2 total">
-                <strong>{{ hab.total + hab.obj }}</strong>
+                <strong>{{ hab.total }}</strong>
                 <strong class=" float-right">{{ hab.final }}</strong>
                 <i
                   v-b-modal.modal-editpj

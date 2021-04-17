@@ -1,180 +1,206 @@
 <template>
-    <div 
-    name="card" 
+  <div
+    name="card"
     style="position: relative"
     :id="idSlot"
     @drop="drop($event)"
     @dragover.prevent
     @click="selectItem"
     @contextmenu="openPopover($event)"
-    class="droppable card">
-    <div 
-    class="inv-logo"
-    v-if="
-    from === 'pnjInventario' && idSlot === '4' || 
-    from === 'pnjInventario' && idSlot === '7' || 
-    from === 'pjInventario' && idSlot === '8' ||
-    from === 'pjInventario' && idSlot === '11'">
-        <img width=15 src="~/static/img/manoo.png" alt="">
-    </div>
-        <item
-        v-if="isSlotEmpty()"
-        :id="itemInfo.id"
-        :idItem="itemInfo.id"
-        :itemInfo='itemInfo'
-        >
-        </item>
-    <b-popover 
-    :target="idSlot" 
-    :show = "popoverShow"
-    triggers="" 
-    placement="top"
-    @blur="closePopover"
+    class="droppable card"
+  >
+    <div
+      class="inv-logo"
+      v-if="
+        (from === 'pnjInventario' && idSlot === '4') ||
+          (from === 'pnjInventario' && idSlot === '7') ||
+          (from === 'pjInventario' && idSlot === '8') ||
+          (from === 'pjInventario' && idSlot === '11')
+      "
     >
-    <template 
-    v-slot:title>Pasar item a compañero
-    </template>
-        <form action="">
-            <div class="form-group">
-                <select  
-                v-model="toPj"
-                @change="getInventarioPJ"
-                name="pj" 
-                id="pj" 
-                class="form-control">
-                    <option v-if="user !== 'Baader'">Baader</option>
-                    <option v-if="user !== 'Biriuk'">Biriuk</option>
-                    <option v-if="user !== 'Icaro'">Icaro</option>
-                    <option v-if="user !== 'Lolindir'">Lolindir</option>
-                    <option v-if="user !== 'Soma'">Soma</option>
-                </select>
-            </div>
-            <footer class="modal-footer">
-                <button 
-                type="button" 
-                class="btn btn-secondary"
-                @click="closePopover"
-                >Cancelar</button>
-                <button 
-                type="button" 
-                class="btn btn-primary"
-                @click="pasarItem(itemInfo)"
-                >Pasar item</button>
-            </footer>
-        </form>
-  </b-popover>
+      <img width="16" src="~/static/img/manoo.png" alt="" />
     </div>
+    <div class="inv-logo" v-if="from === 'pjInventario' && idSlot === '10'">
+      <img
+        width="16"
+        style="opacity: 0.4;"
+        src="~/static/img/armadura.png"
+        alt=""
+      />
+    </div>
+    <item
+      v-if="isSlotEmpty()"
+      :id="itemInfo.id"
+      :idItem="itemInfo.id"
+      :itemInfo="itemInfo"
+    >
+    </item>
+    <b-popover
+      :target="idSlot"
+      :show="popoverShow"
+      triggers=""
+      placement="top"
+      @blur="closePopover"
+    >
+      <template v-slot:title>Pasar item a compañero </template>
+      <form action="">
+        <div class="form-group">
+          <select
+            v-model="toPj"
+            @change="getInventarioPJ"
+            name="pj"
+            id="pj"
+            class="form-control"
+          >
+            <option v-if="user !== 'Baader'">Baader</option>
+            <option v-if="user !== 'Biriuk'">Biriuk</option>
+            <option v-if="user !== 'Icaro'">Icaro</option>
+            <option v-if="user !== 'Lolindir'">Lolindir</option>
+            <option v-if="user !== 'Soma'">Soma</option>
+          </select>
+        </div>
+        <footer class="modal-footer">
+          <button type="button" class="btn btn-secondary" @click="closePopover">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            @click="pasarItem(itemInfo)"
+          >
+            Pasar item
+          </button>
+        </footer>
+      </form>
+    </b-popover>
+  </div>
 </template>
 
 <script>
-import Item from '~/components/item.vue';
-import * as firebase from 'firebase/app';
-import 'firebase/storage';  
-import 'firebase/database';
+import Item from "~/components/item.vue";
+import * as firebase from "firebase/app";
+import "firebase/storage";
+import "firebase/database";
 
 export default {
-props: [ 
-'user',
-'idSlot',
-'inventario',
-'changeItemPlace',
-'newItem',
-'from'
- ],
-data:() => ({
-    itemInfo: '',
+  props: ["user", "idSlot", "inventario", "changeItemPlace", "newItem", "from"],
+  data: () => ({
+    itemInfo: "",
     popoverShow: false,
-    toPj: '',
+    toPj: "",
     inventarioPj: null,
     idNewObject: null
-}),
-components: {
-        Item
-    },
-methods: {
+  }),
+  components: {
+    Item
+  },
+  methods: {
     //Nos fijamos si el slot esta vacio, sino lo populamos
-    isSlotEmpty(){
-        if (this.inventario) {
-        let r = this.inventario.filter((item) => item.slotid == this.idSlot)
-        this.itemInfo = r[0]
-        if (r.length > 0) {this.hasItem = true; return true} 
-        else {this.hasItem = false; return false}}
+    isSlotEmpty() {
+      if (this.inventario) {
+        let r = this.inventario.filter(item => item.slotid == this.idSlot);
+        this.itemInfo = r[0];
+        if (r.length > 0) {
+          this.hasItem = true;
+          return true;
+        } else {
+          this.hasItem = false;
+          return false;
+        }
+      }
     },
-    selectItem(){
-    let user = this.user
-    if (this.hasItem === true) {
+    selectItem() {
+      let user = this.user;
+      if (this.hasItem === true) {
         //Escribo item seleccionado a firebase
-        firebase.database().ref(`/${user}/itemSelected`).set(this.itemInfo);
+        firebase
+          .database()
+          .ref(`/${user}/itemSelected`)
+          .set(this.itemInfo);
         // this.$store.commit('selectItem', this.itemInfo)
-    } else {
-        this.itemInfo = ''
-        firebase.database().ref(`/${user}/itemSelected`).set(this.itemInfo);
-        if(this.from === 'pnjInventario'){
-            return
+      } else {
+        this.itemInfo = "";
+        firebase
+          .database()
+          .ref(`/${user}/itemSelected`)
+          .set(this.itemInfo);
+        if (this.from === "pnjInventario") {
+          return;
         }
         this.newItem(this.idSlot);
-    } 
+      }
     },
-    openPopover(e){
-    console.log('click derecho')
-    this.popoverShow = !this.popoverShow;
-    e.preventDefault();
+    openPopover(e) {
+      console.log("click derecho");
+      this.popoverShow = !this.popoverShow;
+      e.preventDefault();
     },
-    closePopover(e){
-    this.popoverShow = false;
-    e.preventDefault();
+    closePopover(e) {
+      this.popoverShow = false;
+      e.preventDefault();
     },
-    async getInventarioPJ(){
-        let ref = await firebase.database().ref(`/${this.toPj}`);
-        ref.on('value', snapshot => {
+    async getInventarioPJ() {
+      let ref = await firebase.database().ref(`/${this.toPj}`);
+      ref.on("value", snapshot => {
         const invPj = snapshot.val();
         this.inventarioPj = invPj.inventario;
         this.idNewObject = invPj.id;
-        })       
+      });
     },
-    pasarItem(item){
-        //Borro el item si es de un PJ a otro
-        if (this.user !== "Dj"){
+    pasarItem(item) {
+      //Borro el item si es de un PJ a otro
+      if (this.user !== "Dj") {
         let user = this.user;
         //Capture index of item to erase
-        let indexItem = this.inventario.indexOf(this.inventario.filter(i => i.id === item.id)[0]) 
+        let indexItem = this.inventario.indexOf(
+          this.inventario.filter(i => i.id === item.id)[0]
+        );
         //Delete element in the index
-        this.inventario.splice(indexItem, 1); 
-        firebase.database().ref(`/${user}/inventario`).set(this.inventario);
-        firebase.database().ref(`/${user}/itemSelected`).set('');
-        }
-        //Cambio de lugar el item
-        let originalSlotid = item.slotid;
-        let newState = this.inventarioPj;
-        //Le asigno un id unico al nuevo elemento y subo el numero del id de cada PJ
-        item.id = (this.idNewObject + 1);
-        firebase.database().ref(`/${this.toPj}/id`).set(item.id);
-        newState.push(item)
-        //Le digo al item que tome la posicion 0 en el inventario del compañero
-        newState[newState.length - 1].slotid = 0;
-        console.log(newState)
-        firebase.database().ref(`/${this.toPj}/inventario`).set(newState);
-        console.log('DATA WRITTEN')
-        item.slotid = originalSlotid;
-        this.popoverShow = false;
-        
+        this.inventario.splice(indexItem, 1);
+        firebase
+          .database()
+          .ref(`/${user}/inventario`)
+          .set(this.inventario);
+        firebase
+          .database()
+          .ref(`/${user}/itemSelected`)
+          .set("");
+      }
+      //Cambio de lugar el item
+      let originalSlotid = item.slotid;
+      let newState = this.inventarioPj;
+      //Le asigno un id unico al nuevo elemento y subo el numero del id de cada PJ
+      item.id = this.idNewObject + 1;
+      firebase
+        .database()
+        .ref(`/${this.toPj}/id`)
+        .set(item.id);
+      newState.push(item);
+      //Le digo al item que tome la posicion 0 en el inventario del compañero
+      newState[newState.length - 1].slotid = 0;
+      console.log(newState);
+      firebase
+        .database()
+        .ref(`/${this.toPj}/inventario`)
+        .set(newState);
+      console.log("DATA WRITTEN");
+      item.slotid = originalSlotid;
+      this.popoverShow = false;
     },
-    drop(e){
-        //Transfiero la data del item a el slot
-        e.preventDefault();
-        const data = e.dataTransfer.getData('transfer')
-        this.changeItemPlace(data, e.target)
+    drop(e) {
+      //Transfiero la data del item a el slot
+      e.preventDefault();
+      const data = e.dataTransfer.getData("transfer");
+      this.changeItemPlace(data, e.target);
     }
-},
-
-
-}
+  }
+};
 </script>
 
 <style>
-    .inv-logo {
-    position: absolute;
-    bottom: 5px;
-    left: 62px;
-    }
+.inv-logo {
+  position: absolute;
+  bottom: 5px;
+  left: 62px;
+}
 </style>

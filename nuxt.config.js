@@ -29,10 +29,15 @@ export default {
       }
     ],
     link: [{
-      rel: 'icon',
-      type: 'image/x-icon',
-      href: '/favicon.ico'
-    }]
+        rel: 'icon',
+        type: 'image/x-icon',
+        href: '/favicon.ico'
+      },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Bellefair&display=swap"
+      },
+    ]
   },
   router: {
     middleware: "init"
@@ -42,7 +47,7 @@ export default {
    */
   css: ['@/static/App.css', '@/node_modules/rpg-awesome/css/rpg-awesome.min.css',
     '@/node_modules/font-awesome/css/font-awesome.min.css', "vue-multiselect/dist/vue-multiselect.min.css",
-    'plyr/dist/plyr.css'
+    'plyr/dist/plyr.css', '@/node_modules/mapbox-gl/dist/mapbox-gl.css'
   ],
   /*
    ** Plugins to load before mounting the App

@@ -67,7 +67,6 @@
         <b-button block v-b-toggle.accordion-8>{{this.currentMap}}</b-button>
       </b-card-header>
       <b-collapse
-        visible
         id="accordion-8"
         accordion="my-accordion"
         role="tabpanel"
@@ -117,7 +116,9 @@
             </upload-location>
           </b-modal>
     </b-card> 
-    <!-- <p v-if="this.mapas[this.currentMap].description" class="px-2 mt-3 aventura-text">{{this.mapas[this.currentMap].description}}</p> -->
+    <div v-if="this.mapas[this.currentMap]">
+      <p v-if="this.mapas[this.currentMap].description" class="px-2 mt-3">Descripción: <br>{{this.mapas[this.currentMap].description}}</p>
+    </div>
 
 
   </div>
@@ -127,6 +128,7 @@
   <div v-if="currentElement === 'punto'">
 
   <sidebar-dj-puntos
+  :selectCategory = this.selectCategory
   :selectElement = this.selectElement
   :editPoint = this.editPoint
   :puntos = this.puntos
@@ -231,7 +233,8 @@ import 'firebase/database';
         pnjs: {},
         pnjsMapa: null,
         hojaPnjCat: 'descripcion',
-        pointCat: 'inventario',
+        pointCat: 'descripcion',
+        focusOnPlayer: ""
       }
     },
     methods: {
@@ -244,15 +247,25 @@ import 'firebase/database';
         element = this.currentElement;
         let elementErase = document.getElementById(element)
         elementErase.classList.remove("active");
-        this.currentElement = (e.target.id)
-        let elementSelected = document.getElementById(e.target.id)
+        if(type === 'dashboard'){
+           this.currentElement = (e.target.id)
+         } else {
+           this.currentElement = type
+         }
+        let elementSelected = document.getElementById(this.currentElement)
         elementSelected.classList.add("active");
         },
       changeMap(param){
-        this.currentMap = param;
+        if(this.aventura.partida.status === false){
+          this.currentMap = param;
         console.log(this.currentMap)
         firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentMap`).set(param);
         firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentPlayer`).set('Soma');
+        return
+        }else{
+          alert("No se puede cambiar de mapa en el medio de un asalto!");
+          return
+        }
       },
       editMap(mode){
         this.modeMap = mode;
@@ -299,10 +312,32 @@ import 'firebase/database';
         }
       },
       selectCategory(e, data){
-        console.log(e.currentTarget.id, data)
+        console.log("selectCategory", e.currentTarget.id, data)
         this[data] = e.currentTarget.id;
-      }
+      },
+      isPnj(pj) {
+      return Object.keys(this.pnjs).some(j => j === pj);
     },
+    },
+    watch: {
+    focusOnPlayer(newValue, oldValue) {
+      // debugger
+      if(this.isPnj(newValue)){
+        this.handleSelected("noEvent", "pnjs")
+      this.currentPnj = this.pnjs[newValue];
+      return
+      }
+      if(this.aventura.mapas[this.aventura.currentMap].puntos && Object.keys(this.aventura.mapas[this.aventura.currentMap].puntos).some(j => j === newValue)){
+        this.currentPoint = this.aventura.mapas[this.aventura.currentMap].puntos[newValue]
+        this.handleSelected("noEvent", "punto")
+      return
+      }
+      else{
+        this.handleSelected("noEvent", "pjs")
+        return
+      }
+      
+    }},
     created () {
       let ref = firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/`);
         ref.on('value', snapshot => {
@@ -315,8 +350,10 @@ import 'firebase/database';
         this.currentPj = aventura.currentPlayer;
         this.puntos = aventura.mapas[aventura.currentMap].puntos;
         this.playerTurn = aventura.playerTurn
+        this.focusOnPlayer = aventura.focusOnPlayer;
         });
     },
+    
     components: {
         UploadLocation,
         SidebarInventario,

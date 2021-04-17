@@ -38,7 +38,34 @@
         >
           <option>Venta</option>
           <option>Objeto contenedor</option>
-          <option>Objeto</option>
+          <option>Punto</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="description" class="">Descripción del punto</label>
+        <textarea
+          name="desc"
+          @change="handleInput($event)"
+          id="desc"
+          placeholder="descripción"
+          type="text"
+          class="form-control"
+          :value="this.item.desc"
+          rows="4"
+        >
+        </textarea>
+      </div>
+      <div class="form-group">
+        <label for="movilidad" class="">Movilidad</label>
+        <select
+          name="movilidad"
+          id="movilidad"
+          class="form-control"
+          @change="handleInput($event)"
+          :value="this.item.movilidad"
+        >
+          <option>Movil</option>
+          <option>Inmovil</option>
         </select>
       </div>
       <!-- <div>
@@ -93,6 +120,7 @@ export default {
     return {
       currentMap: "",
       uploadValue: 0,
+      aventura: "",
       item: {}
     };
   },
@@ -137,6 +165,16 @@ export default {
           `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/puntos/${this.item.nombre}`
         )
         .set(this.item);
+      //Cambio posicion
+      if (!this.aventura.currentPercentagePos[this.item.nombre]) {
+        console.log("no tiene pos");
+        firebase
+          .database()
+          .ref(
+            `/Aventuras/${this.$store.getters.getAventura}/currentPercentagePos/${this.item.nombre}`
+          )
+          .set([50, 50]);
+      }
       this.handleModal("sidebar-point", "hide");
     }
   },
@@ -147,6 +185,7 @@ export default {
       .ref(`/Aventuras/${this.$store.getters.getAventura}`);
     ref.on("value", snapshot => {
       const aventura = snapshot.val();
+      this.aventura = aventura;
       this.totalPnjs = Object.keys(aventura.Pnjs);
       this.currentMap = aventura.currentMap;
     });

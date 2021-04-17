@@ -8,6 +8,6 @@ import panZoom from 'vue-panzoom'
 // install plugin
 Vue.use(panZoom);
 
-new Vue({
-  render: h => h(App),
-}).$mount('#app')
+// new Vue({
+//   render: h => h(App),
+// }).$mount('#app')

@@ -32,33 +32,33 @@
           <b-progress-bar
             style="background-color:rgba(75, 75, 75, 0.9);"
             :value="
-              estado.Actividad.value < 0
-                ? 70 - Math.abs(estado.Actividad.value)
+              estado.Actividad.total < 0
+                ? 70 - Math.abs(estado.Actividad.total)
                 : 70
             "
           ></b-progress-bar>
           <b-progress-bar
             variant="danger"
             :value="
-              estado.Actividad.value < 0 ? Math.abs(estado.Actividad.value) : 0
+              estado.Actividad.total < 0 ? Math.abs(estado.Actividad.total) : 0
             "
           >
-            <span v-if="estado.Actividad.value < 0" class="pr-1">{{
-              estado.Actividad.value
+            <span v-if="estado.Actividad.total < 0" class="pr-1">{{
+              estado.Actividad.total
             }}</span>
           </b-progress-bar>
           <b-progress-bar
             variant="success"
-            :value="estado.Actividad.value > 0 ? estado.Actividad.value : 0"
+            :value="estado.Actividad.total > 0 ? estado.Actividad.total : 0"
           >
-            <span v-if="estado.Actividad.value > 0" class="pr-1">{{
-              estado.Actividad.value
+            <span v-if="estado.Actividad.total > 0" class="pr-1">{{
+              estado.Actividad.total
             }}</span>
           </b-progress-bar>
         </b-progress>
       </div>
     </div>
-    <div class="row px-2 mb-2">
+    <!-- <div class="row px-2 mb-2">
       <div class="col-12">
         <span class="mr-2">
           <i
@@ -66,20 +66,27 @@
             aria-hidden="true"
           ></i>
         </span>
-        <!-- <span class="mr-2">
-              <i class="ra ra-apple glow-green vitality-symbol" aria-hidden="true"></i>
-            </span> -->
+        <span class="mr-2">
+          <i
+            class="ra ra-apple glow-red vitality-symbol"
+            aria-hidden="true"
+          ></i>
+        </span>
+        <span class="mr-2">
+          <i
+            class="ra  ra-heart-bottle glow-red vitality-symbol"
+            aria-hidden="true"
+          ></i>
+        </span>
         <span class="mr-2">
           <i
             class="ra ra-player-pain glow-red vitality-symbol"
             aria-hidden="true"
           ></i>
         </span>
-        <!-- <span class="mr-2">
-              <i class="ra ra-skull glow-red vitality-symbol" aria-hidden="true"></i>
-            </span> -->
+
       </div>
-    </div>
+    </div> -->
     <!-- <p class="PJ-stats">
                 <i class="fa fa-heart" style="color: red;"> </i>
                 {{this.currentPv}}/{{this.totalPv}}
@@ -110,7 +117,7 @@
                 <span style="font-size:12px;">{{this.estado['Puntos por asalto'].pv}} pv por {{this.estado['Puntos por asalto'].duracion}} asa</span>
               </div>
             </div> -->
-    <div class="pj-stats">
+    <div class="pj-stats mt-3">
       <div v-if="this.estado.Aturdido.status" class="row">
         <div class="col-12 celda-rows-tabla py-2">
           <p style="font-size:12px,">
@@ -127,8 +134,86 @@
             <span>
               <i class="glow-red ra-logo ra ra-droplet pr-2"></i>
             </span>
-            {{ this.estado["Puntos por asalto"].pv }} pv por
-            {{ this.estado["Puntos por asalto"].duracion }} asa
+            Hemorragia ({{ this.estado["Puntos por asalto"].pv }} pv por
+            {{ this.estado["Puntos por asalto"].duracion }} asa)
+          </p>
+        </div>
+      </div>
+      <div v-if="this.estado.Actividad.value != 0" class="row">
+        <div class="col-12 celda-rows-tabla py-2">
+          <p style="font-size:12px,">
+            <span>
+              <i class="glow-red ra-logo ra ra-player-pain pr-2"></i>
+            </span>
+            Golpeado ({{ this.estado.Actividad.value }} por
+            {{ this.estado.Actividad.duracion }} asa)
+          </p>
+        </div>
+      </div>
+      <div v-if="this.estado.Actividad.hambre != 0" class="row">
+        <div class="col-12 celda-rows-tabla py-2">
+          <p style="font-size:12px,">
+            <span>
+              <i
+                v-if="this.estado.Actividad.hambre > 0"
+                class="glow-green ra-logo ra ra-apple pr-2"
+              ></i>
+              <i
+                v-if="this.estado.Actividad.hambre < 0"
+                class="glow-red ra-logo ra ra-apple pr-2"
+              ></i>
+            </span>
+            <span v-if="this.estado.Actividad.hambre < 0">Tenés Hambre</span>
+            <span v-if="this.estado.Actividad.hambre > 0">Bien alimentado</span>
+            <span class="pull-right" style="padding-right: 12px;">{{
+              this.estado.Actividad.hambre
+            }}</span>
+          </p>
+        </div>
+      </div>
+      <div v-if="this.estado.Actividad.sed != 0" class="row">
+        <div class="col-12 celda-rows-tabla py-2">
+          <p style="font-size:12px,">
+            <span>
+              <i
+                v-if="this.estado.Actividad.sed < 0"
+                class="glow-red ra-logo ra ra-heart-bottle pr-2"
+              ></i>
+              <i
+                v-if="this.estado.Actividad.sed > 0"
+                class="glow-green ra-logo ra ra-heart-bottle pr-2"
+              ></i>
+            </span>
+            <span v-if="this.estado.Actividad.sed < 0">Tenés Sed</span>
+            <span v-if="this.estado.Actividad.sed > 0">Bien hidratado</span>
+            <span class="pull-right" style="padding-right: 12px;">{{
+              this.estado.Actividad.sed
+            }}</span>
+          </p>
+        </div>
+      </div>
+      <div v-if="this.estado.Actividad.cansancio != 0" class="row">
+        <div class="col-12 celda-rows-tabla py-2">
+          <p style="font-size:12px,">
+            <span>
+              <i
+                v-if="this.estado.Actividad.cansancio < 0"
+                class="glow-red fa fa-moon-o pr-2"
+                style="font-size:20px;"
+              ></i>
+              <i
+                v-if="this.estado.Actividad.cansancio > 0"
+                class="glow-green fa fa-moon-o pr-2"
+                style="font-size:20px;"
+              ></i>
+            </span>
+            <span v-if="this.estado.Actividad.cansancio < 0"
+              >Estás cansado</span
+            >
+            <span v-if="this.estado.Actividad.cansancio > 0">Bien dormido</span>
+            <span class="pull-right" style="padding-right: 12px;">{{
+              this.estado.Actividad.cansancio
+            }}</span>
           </p>
         </div>
       </div>

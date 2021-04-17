@@ -31,13 +31,14 @@
               v-for="(pj, i) in Object.keys(pjs)"
               :key="i"
               @click="clickPj($event, i)"
+              @dblclick="dblClick($event)"
               @dragstart="handleDragStart"
               @dragend="handleDragEnd"
               :config="{
                 image: pjs[pj],
                 x: (aventura.currentPercentagePos[pj][0] * windowWidth) / 100,
                 y: (aventura.currentPercentagePos[pj][1] * windowHeight) / 100,
-                draggable: user === pj || user === 'Dj',
+                draggable: isDraggable(user, pj),
                 filters: filters,
                 blur: 50,
                 strokeEnabled: pj === currentPlayer,
@@ -84,6 +85,7 @@ export default {
       isLoading: true,
       user: "",
       currentPlayer: "",
+      focusOnPlayer: "",
       stageSize: {
         width: width,
         height: height
@@ -93,7 +95,8 @@ export default {
       pnjsVisibles: [],
       pnjsOcultos: [],
       isDragging: false,
-      filters: [Konva.Filters.Blur]
+      filters: [Konva.Filters.Blur],
+      pointNames: []
     };
   },
   methods: {
@@ -122,15 +125,47 @@ export default {
         .set(e.target.attrs.image.id);
       console.log(e.target.attrs.image.id);
     },
+    dblClick(e) {
+      if (this.user === "Dj") {
+        console.log("doubleClick", e.target.attrs.image.id);
+        this.focusOnPlayer = e.target.attrs.image.id;
+        console.log("focus on player: ", this.focusOnPlayer);
+        firebase
+          .database()
+          .ref(`Aventuras/${this.$store.getters.getAventura}/focusOnPlayer`)
+          .set(e.target.attrs.image.id);
+        this.$refs["panZoomItem"].$panZoomInstance.pause();
+        setTimeout(() => {
+          this.$refs["panZoomItem"].$panZoomInstance.resume();
+        }, 1000);
+      }
+    },
+    isDraggable(user, pj) {
+      console.log(user, pj);
+      if (user === pj) {
+        return true;
+      }
+      if (
+        (user === "Dj" && !this.isAPoint(pj)) ||
+        (user === "Dj" &&
+          this.isAPoint(pj) &&
+          this.aventura.mapas[this.currentMap].puntos[pj].movilidad === "Movil")
+      ) {
+        return true;
+      } else {
+        return false;
+      }
+    },
     isPnjVisible(pj) {
       if (this.user === "Dj") {
         return true;
       }
       if (
-        this.user !== "Dj" &&
-        this.aventura.Pnjs &&
-        Object.keys(this.aventura.Pnjs).some(r => r === pj) &&
-        !this.aventura.Pnjs[pj].estado.Visible.status
+        (this.user !== "Dj" &&
+          this.aventura.Pnjs &&
+          Object.keys(this.aventura.Pnjs).some(r => r === pj) &&
+          !this.aventura.Pnjs[pj].estado.Visible.status) ||
+        (this.user !== "Dj" && this.isAPoint(pj))
       ) {
         return false;
       }
@@ -175,6 +210,9 @@ export default {
         )
         .set(position);
       this.getPercentage(position);
+    },
+    isAPoint(param) {
+      return this.pointNames.some(j => j === param);
     },
     //Calculo el tamaño en porcentaje y lo mando a firebase
     getPercentage(position) {
@@ -222,15 +260,29 @@ export default {
       let pnjs = this.aventura.Pnjs;
       let pnjNames = [];
       let pnjUrls = [];
+      let points = this.aventura.mapas[this.aventura.currentMap].puntos;
+      let pointNames = [];
+      let pointUrls = [];
       if (this.aventura.mapas[this.aventura.currentMap].pnjs != undefined) {
         pnjNames = this.aventura.mapas[this.aventura.currentMap].pnjs;
+        pnjNames = pnjNames.filter(e => e);
         pnjUrls = pnjNames.map(function(key, index) {
           return pnjs[key].min;
         });
       }
+      if (points != undefined) {
+        console.log(points);
+        pointNames = Object.keys(points);
+        this.pointNames = pointNames;
+        pointUrls = pointNames.map(function(key, index) {
+          return points[key].url;
+        });
+        // console.log("pitulin", pointNames, pointUrls);
+      }
       //CARGO LAS IMAGENES
       let imageLoaded = 0;
       let jugadores = [
+        ...pointNames,
         "Biriuk",
         "Soma",
         "Baader",
@@ -239,6 +291,7 @@ export default {
         ...pnjNames
       ];
       let srcs = [
+        ...pointUrls,
         "https://i.ibb.co/tstCfFx/circle-cropped-12.png",
         "https://i.ibb.co/nkwdKD3/circle-cropped-9.png",
         "https://i.ibb.co/T2T8YzT/circle-cropped-14.png",
@@ -252,10 +305,11 @@ export default {
         image.src = srcs[index];
         image.id = player;
         image.ref = player;
-        image.width = 27;
-        image.height = 27;
+        image.width = this.isAPoint(player) ? 18 : 27;
+        image.height = this.isAPoint(player) ? 18 : 27;
         image.onload = () => {
           imageLoaded++;
+          // console.log(imageLoaded, jugadores.length, jugadores);
           if (imageLoaded === jugadores.length) {
             // console.log("Done !");
             this.isLoading = false;
@@ -299,7 +353,7 @@ canvas img {
   height: 100% !important;
   overflow: hidden;
   /* ATARDECER */
-  filter: brightness(80%) grayscale(20%) !important;
+  /* filter: brightness(80%) grayscale(20%) !important; */
   /* NUBLADO */
 
   /* NOCHE */

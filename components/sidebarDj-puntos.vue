@@ -2,14 +2,9 @@
   <div class="sidebar-dj-body">
     <b-card no-body class="mb-0 pnj-card">
       <b-card-header header-tag="header" class="p-1" role="tab">
-        <b-button block v-b-toggle.accordion-7>PUNTOS DEL MAPA</b-button>
+        <b-button block v-b-toggle.accordion-7>Puntos del Mapa</b-button>
       </b-card-header>
-      <b-collapse
-        visible
-        id="accordion-7"
-        accordion="my-accordion"
-        role="tabpanel"
-      >
+      <b-collapse id="accordion-7" accordion="my-accordion" role="tabpanel">
         <b-list-group class="pnj-cards" flush>
           <div
             v-for="(punto, i) in this.puntos"
@@ -68,13 +63,29 @@
     </b-card>
 
     <b-card no-body class="mb-0 pnj-card">
-      <b-collapse id="accordion-8" accordion="my-accordion" role="tabpanel">
+      <b-collapse
+        id="accordion-8"
+        accordion="my-accordion"
+        visible
+        role="tabpanel"
+      >
         <b-card-body style="height: calc(100vh - 180px); overflow: scroll;">
           <div class="row">
             <div class="col-5 pr-0">
               <img :src="this.currentPoint.url" width="100%" alt="" />
-              <div class="row row-categorias" style="border: 0px;">
-                s
+              <div class="row row-categorias mt-3" style="border: 0px;">
+                <div
+                  name="descripcion"
+                  class="text-center col-3 mt-2 celda-categoria mb-2"
+                >
+                  <i
+                    style="font-size: 20px;"
+                    id="descripcion"
+                    @click="selectCategory($event, 'pointCat')"
+                    :class="pointCat === 'descripcion' ? 'active' : ''"
+                    class="ra ra-scroll-unfurled "
+                  ></i>
+                </div>
                 <div
                   name="inventario"
                   class="text-center col-4 mt-2 celda-categoria mb-2"
@@ -95,9 +106,14 @@
                 <li>
                   {{ this.currentPoint.nombre }} ({{ this.currentPoint.type }})
                 </li>
-                <li>Otra categoria</li>
+                <li>{{ this.currentPoint.movilidad }}</li>
               </ul>
             </div>
+          </div>
+          <div v-if="pointCat === 'descripcion'">
+            <p>
+              {{ this.currentPoint.desc }}
+            </p>
           </div>
           <div v-if="pointCat === 'inventario'">
             <sidebar-inventario
@@ -125,11 +141,17 @@ export default {
     "puntos",
     "currentPoint",
     "handleModal",
+    "selectCategory",
     "mapas",
     "currentMap",
     "modePoint",
     "pointCat"
-  ]
+  ],
+
+  components: {
+    UploadPoint,
+    SidebarInventario
+  }
 };
 </script>
 

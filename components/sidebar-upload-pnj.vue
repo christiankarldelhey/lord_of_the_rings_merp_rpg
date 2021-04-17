@@ -631,7 +631,7 @@
             }}</strong>
             <i
               aria-hidden="true"
-              class="fa fa-pencil float-right"
+              class="fa fa- float-right"
               role="button"
               tabindex="0"
             ></i>
@@ -771,7 +771,11 @@ export default {
         },
         Actividad: {
           value: 0,
-          duracion: 0
+          duracion: 0,
+          hambre: 0,
+          sed: 0,
+          cansancio: 0,
+          total: 0
         }
       };
       //Le indicamos el currentPv basados en el total de Pv
@@ -868,8 +872,15 @@ export default {
       );
     },
     uploadPnj() {
-      // debugger
+      //Primero subo pnj
+      firebase
+        .database()
+        .ref(
+          `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.item.nombre}`
+        )
+        .set(this.item);
       //Subimos el nombre del pnj a la info del mapa nuevo
+      console.log("this.item.mapa1", this.item.mapa);
       let arrayPnjs = this.mapas[this.item.mapa].pnjs;
       if (arrayPnjs === undefined) {
         arrayPnjs = [];
@@ -887,6 +898,7 @@ export default {
       if (this.previousMap != null) {
         console.log("cambiosss");
         let pnjList = this.aventura.mapas[this.previousMap].pnjs;
+        console.log("prev", this.previousMap);
         console.log(pnjList);
         let index = pnjList.indexOf(this.item.nombre);
         if (index != -1) {
@@ -910,13 +922,7 @@ export default {
           )
           .set(inventarioVacio);
       }
-      //Subo PJ
-      firebase
-        .database()
-        .ref(
-          `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.item.nombre}`
-        )
-        .set(this.item);
+      //Cambio posicion
       if (!this.aventura.currentPercentagePos[this.item.nombre]) {
         firebase
           .database()

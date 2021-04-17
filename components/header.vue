@@ -1,9 +1,19 @@
 <template>
   <header class="header-wrapper">
-    <nav class="header px-5 navbar navbar-expand-md">
+    <nav class="header px-4 navbar navbar-expand-md">
       <router-link v-if="user === 'Dj'" to="/inventario-general">
         <a class="navbar-brand navbar-brand wrapper-img-inventario">
           <img src="@/static/img/tom2.png" height="50" alt="" />
+        </a>
+      </router-link>
+      <router-link v-if="user !== 'Dj'" to="/aventuras">
+        <a class="navbar-brand navbar-brand wrapper-img-inventario">
+          <img
+            :src="min"
+            style="filter: brightness(70%) grayscale(100%); opacity:0.8;"
+            height="40"
+            alt=""
+          />
         </a>
       </router-link>
       <div>
@@ -29,29 +39,27 @@
         <ul class="ml-auto navbar-nav">
           <li v-if="user !== 'Dj'" class="pt-1 float-left nav-item">
             <a class="nav-link">
-              <router-link to="/hojapj">HOJA DE PJ</router-link>
+              <router-link to="/hojapj">Hoja de Pj</router-link>
             </a>
           </li>
           <li v-if="user !== 'Dj'" class="pt-1 float-left nav-item">
             <a class="nav-link">
-              <router-link to="/inventario">INVENTARIO</router-link>
+              <router-link to="/inventario">Inventario</router-link>
             </a>
           </li>
           <li v-if="user === 'Dj'" class="pt-1 float-left nav-item">
             <a class="nav-link">
-              <router-link to="/inventario-general"
-                >INVENTARIO GENERAL</router-link
-              >
+              <router-link to="/inventario-general">Inventario</router-link>
             </a>
           </li>
           <li class="pt-1 float-left nav-item">
             <a class="nav-link">
-              <router-link to="/aventuras">AVENTURA</router-link>
+              <router-link to="/aventuras">Aventura</router-link>
             </a>
           </li>
           <li class="pt-1 mr-5 float-left nav-item">
             <a class="nav-link">
-              <router-link to="/mapa">MAPA</router-link>
+              <router-link to="/mapa">Tierra Media</router-link>
             </a>
           </li>
           <weather :user="this.user"> </weather>
@@ -74,7 +82,8 @@ export default {
   data() {
     return {
       user: "",
-      aventura: ""
+      aventura: "",
+      min: ""
     };
   },
   components: {
@@ -90,8 +99,23 @@ export default {
       const aventura = snapshot.val();
       this.aventura = aventura;
     });
+    let ref2 = firebase.database().ref(`/${this.$store.getters.getPj}/`);
+    ref2.on("value", snapshot => {
+      const pj = snapshot.val();
+      this.min = pj.min;
+    });
   }
 };
 </script>
 
-<style scoped></style>
+<style scoped>
+.nav-item {
+  padding-right: 15px;
+  font-size: 20px;
+  opacity: 0.8;
+}
+.nuxt-link-active {
+  opacity: 1;
+  color: white;
+}
+</style>

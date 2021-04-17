@@ -8,12 +8,7 @@
         <b-card-header header-tag="header" class="p-1" role="tab">
           <b-button block v-b-toggle.accordion-2>Jugadores</b-button>
         </b-card-header>
-        <b-collapse
-          visible
-          id="accordion-2"
-          accordion="my-accordion"
-          role="tabpanel"
-        >
+        <b-collapse id="accordion-2" accordion="my-accordion" role="tabpanel">
           <b-list-group class="pnj-cards" flush>
             <div v-for="(pj, i) in pjs" :key="i" @click="selectPj(pj, i)">
               <b-list-group-item
@@ -39,43 +34,28 @@
         </b-collapse>
       </b-card>
       <b-card no-body class="mb-0 pnj-card">
-        <b-collapse id="accordion-3" accordion="my-accordion" role="tabpanel">
+        <b-collapse
+          id="accordion-3"
+          visible
+          accordion="my-accordion"
+          role="tabpanel"
+        >
           <b-card-body style="height: calc(100vh - 180px); overflow: scroll;">
             <div class="row">
-              <div class="col-5 pr-0">
-                <img
+              <div class="col-12 pr-0">
+                <!-- <img
                   :src="`${pjs[currentPj].min}`"
                   width="100%"
                   style="cursor:pointer"
                   alt=""
-                />
+                /> -->
+                <estado-bar-big :pj="pjs[currentPj]" :pjName="currentPj">
+                </estado-bar-big>
               </div>
 
-              <div class="col-7 pl-4" style="font-size: 14px;">
-                <!-- <span>{{this.currentPnj.nombre}} ({{this.currentPnj.oficio}} {{this.currentPnj.raza}})</span> <br>
-        <span>{{this.currentPnj.profesion}} nivel {{this.currentPnj.nivel}}</span> <br> -->
-
-                <div class="form-group mt-2">
-                  <select
-                    size="sm"
-                    name="estado"
-                    id="estado"
-                    class="form-control"
-                  >
-                    <option>Visible</option>
-                    <option>Invisible</option>
-                    <option>Ausente</option>
-                    <option>Aturdido</option>
-                    <option>Muerto</option>
-                  </select>
-                </div>
-              </div>
+              <div class="col-7 pl-4" style="font-size: 14px;"></div>
             </div>
-            <!-- <div class="row">
-          <div class="col-12 py-2 pl-4">
-            <span>{{this.currentPnj.nombre}} </span><i>({{this.currentPnj.oficio}} {{this.currentPnj.raza}})</i>
-          </div>
-        </div> -->
+
             <div class="row row-categorias" style="border: 0px;">
               <div
                 name="estadoPj"
@@ -319,10 +299,12 @@ import "firebase/storage";
 import "firebase/database";
 import UploadPnj from "~/components/sidebar-upload-pnj.vue";
 import SidebarInventario from "~/components/sidebar-inventario.vue";
+import EstadoBarBig from "~/components/estadoBarBig.vue";
 
 export default {
   data() {
     return {
+      focusOnPlayer: "",
       ready: false,
       categoria: "estadoPj",
       inventario: false,
@@ -338,7 +320,8 @@ export default {
   },
   components: {
     UploadPnj,
-    SidebarInventario
+    SidebarInventario,
+    EstadoBarBig
   },
   props: [
     "currentMap",
@@ -418,6 +401,9 @@ export default {
         }
       }
     },
+    isPj(pj) {
+      return Object.keys(this.pjs).some(j => j === pj);
+    },
     getPnjArmor(type) {
       let armors = [
         "Cuero (cu)",
@@ -475,6 +461,7 @@ export default {
       // if(this.currentPnj != '') {
       //   this.inventario = aventura.Pnjs[this.currentPnj.nombre].inventario;
       // }
+      this.focusOnPlayer = aventura.focusOnPlayer;
     });
     let ref2 = firebase.database().ref(`/`);
     ref2.on("value", snapshot => {
@@ -487,6 +474,13 @@ export default {
       this.pjs.Soma = pjs.Soma;
       this.ready = true;
     });
+  },
+  watch: {
+    focusOnPlayer(newValue, oldValue) {
+      if (this.isPj(newValue)) {
+        this.currentPj = newValue;
+      }
+    }
   }
 };
 </script>

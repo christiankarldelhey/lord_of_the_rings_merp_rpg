@@ -4,15 +4,23 @@
       <b-card-header header-tag="header" class="p-1" role="tab">
         <b-button block v-b-toggle.accordion-2>PNJS y Criaturas</b-button>
       </b-card-header>
-      <b-collapse
-        visible
-        id="accordion-2"
-        accordion="my-accordion"
-        role="tabpanel"
-      >
+      <b-collapse id="accordion-2" accordion="my-accordion" role="tabpanel">
+        <b-list-group flush>
+          <b-list-group-item
+            @click="mostrarTodosPnjs = !mostrarTodosPnjs"
+            class="bck-stone"
+            style=" background-size: cover;  cursor: pointer;"
+            ><span v-if="!mostrarTodosPnjs" style="font-size:17px;"
+              >Click para mostrar todos los PNJS
+            </span>
+            <span v-if="mostrarTodosPnjs" style="font-size:17px;"
+              >Mostrar solo PNJS de este mapa
+            </span>
+          </b-list-group-item>
+        </b-list-group>
         <b-list-group class="pnj-cards" flush>
           <div
-            v-for="(pnj, i) in pnjs"
+            v-for="(pnj, i) in pnjsFilter()"
             :key="i"
             @click="selectElement(pnj, 'currentPnj')"
           >
@@ -20,9 +28,6 @@
               class="img-pnj"
               v-b-toggle.accordion-2
               v-b-toggle.accordion-3
-              v-if="
-                pnjsMapa != undefined && pnjsMapa.some(r => r === pnj.nombre)
-              "
             >
               <img
                 :src="`${pnj.min}`"
@@ -77,6 +82,7 @@
             Criatura</b-list-group-item
           >
         </b-list-group>
+
         <!-- MODAL CRIATURA -->
         <b-modal id="sidebar-criatura" title="Crear criatura" hide-footer>
           <upload-criatura
@@ -110,55 +116,20 @@
     </b-card>
     <b-card no-body class="mb-0 pnj-card">
       <b-collapse
+        visible
         v-if="this.currentPnj != ''"
         id="accordion-3"
         accordion="my-accordion"
         role="tabpanel"
       >
         <b-card-body style="height: calc(100vh - 180px); overflow: scroll;">
-          <div class="row">
-            <div class="col-5 pr-0">
-              <img
-                :src="this.currentPnj.min"
-                width="100%"
-                style="cursor:pointer"
-                alt=""
-              />
-            </div>
+          <estado-bar-big
+            :editPnj="this.pnj.criatura ? this.editCreature : this.editPnj"
+            :pj="this.pnj"
+            :pjName="this.pnj.nombre"
+          >
+          </estado-bar-big>
 
-            <div class="col-7 pl-4" style="font-size: 14px;">
-              <span
-                >{{ this.currentPnj.nombre }} ({{ this.currentPnj.oficio }}
-                {{ this.currentPnj.raza }})</span
-              >
-              <br />
-              <span
-                >{{ this.currentPnj.profesion }} nivel
-                {{ this.currentPnj.nivel }}</span
-              >
-              <br />
-
-              <div class="form-group mt-2">
-                <select
-                  size="sm"
-                  name="estado"
-                  id="estado"
-                  class="form-control"
-                >
-                  <option>Visible</option>
-                  <option>Invisible</option>
-                  <option>Ausente</option>
-                  <option>Aturdido</option>
-                  <option>Muerto</option>
-                </select>
-              </div>
-            </div>
-          </div>
-          <!-- <div class="row">
-          <div class="col-12 py-2 pl-4">
-            <span>{{this.currentPnj.nombre}} </span><i>({{this.currentPnj.oficio}} {{this.currentPnj.raza}})</i>
-          </div>
-        </div> -->
           <div class="row row-categorias" style="border: 0px;">
             <div
               name="estadoPnj"
@@ -387,7 +358,11 @@
               </div>
             </template>
           </div>
-          <div v-if="hojaPnjCat === 'descripcion'" class=" pt-2">
+          <div
+            v-if="hojaPnjCat === 'descripcion'"
+            class=" pt-2"
+            style="font-size:14px"
+          >
             <p v-if="this.pnjs[this.currentPnj.nombre]">
               {{ this.pnjs[this.currentPnj.nombre].description }}
             </p>
@@ -469,18 +444,23 @@ import "firebase/database";
 import UploadPnj from "~/components/sidebar-upload-pnj.vue";
 import UploadCriatura from "~/components/sidebar-upload-creature.vue";
 import SidebarInventario from "~/components/sidebar-inventario.vue";
+import EstadoBarBig from "~/components/estadoBarBig.vue";
+import _ from "lodash";
 
 export default {
   data() {
     return {
       modeCriatura: "newCreature",
-      inventario: false
+      inventario: false,
+      pnj: "",
+      mostrarTodosPnjs: false
     };
   },
   components: {
     UploadPnj,
     SidebarInventario,
-    UploadCriatura
+    UploadCriatura,
+    EstadoBarBig
   },
   props: [
     "handleModal",
@@ -498,6 +478,14 @@ export default {
     "hojaPnjCat"
   ],
   methods: {
+    pnjsFilter() {
+      if (this.mostrarTodosPnjs) {
+        return this.pnjs;
+      }
+      if (!this.mostrarTodosPnjs) {
+        return _.pick(this.pnjs, this.pnjsMapa);
+      }
+    },
     filterMagic() {
       let magic = this.currentPnj.magia;
       let hechizosAprendidos = {};
@@ -655,6 +643,15 @@ export default {
       if (this.currentPnj != "" && !this.currentPnj.criatura) {
         this.inventario = aventura.Pnjs[this.currentPnj.nombre].inventario;
       }
+    });
+  },
+  created() {
+    let ref = firebase
+      .database()
+      .ref(`/Aventuras/${this.$store.getters.getAventura}`);
+    ref.on("value", snapshot => {
+      const aventura = snapshot.val();
+      this.pnj = aventura.Pnjs[this.currentPnj.nombre];
     });
   }
 };

@@ -273,7 +273,8 @@ export default {
       },
       pnjs: false,
       aventura: false,
-      totalPnjs: []
+      totalPnjs: [],
+      previousMap: null
     };
   },
   props: [
@@ -363,14 +364,29 @@ export default {
         },
         Actividad: {
           value: 0,
-          duracion: 0
+          duracion: 0,
+          hambre: 0,
+          sed: 0,
+          cansancio: 0,
+          total: 0
         }
       };
       let newState = this.item;
       newState.estado = estado;
+      newState.armadura = {
+        [newState.armadura]: 0
+      };
       this.item = Object.assign({}, this.item, newState);
+
       //Subimos el nombre de la criatura a la info del mapa nuevo
       this.$set(this.item, "criatura", true);
+      console.log(
+        "holas",
+        this.item,
+        this.mapas,
+        this.item.mapa,
+        this.mapas[this.item.mapa].pnjs
+      );
       let arrayPnjs = this.mapas[this.item.mapa].pnjs;
       if (arrayPnjs === undefined) {
         arrayPnjs = [];
@@ -383,7 +399,24 @@ export default {
           `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.item.mapa}/pnjs`
         )
         .set(arrayPnjs);
-
+      //y la borramos del mapa anterior
+      if (this.previousMap != null) {
+        console.log("cambiosss");
+        let pnjList = this.aventura.mapas[this.previousMap].pnjs;
+        console.log("prev", this.previousMap);
+        console.log(pnjList);
+        let index = pnjList.indexOf(this.item.nombre);
+        if (index != -1) {
+          pnjList.splice(index, 1);
+        }
+        console.log(pnjList);
+        firebase
+          .database()
+          .ref(
+            `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.previousMap}/pnjs`
+          )
+          .set(pnjList);
+      }
       //Subo criatura
       firebase
         .database()
@@ -441,6 +474,13 @@ export default {
         )
         .set(pnjInMap);
       console.log(pnjPosition1, pnjPosition2, pnjInMap);
+    }
+  },
+  watch: {
+    //Si cambia de mapa lo elimino del anterior
+    "item.mapa": function(newVal, oldVal) {
+      console.log("cambios");
+      this.previousMap = oldVal;
     }
   },
   created() {

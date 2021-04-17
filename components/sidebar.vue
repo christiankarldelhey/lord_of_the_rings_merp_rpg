@@ -32,6 +32,7 @@
         alt=""
       />
     </div>
+
     <div v-if="user !== 'Dj' && user !== lookPj">
       <img class="avatar" :src="getAvatar()" alt="" />
       <form class="mt-4">
@@ -57,6 +58,10 @@
       "
     >
     </sidebar-dj-aventura>
+    <sidebar-location>
+      v-if="(this.$route.path === '/mapa' && this.$store.getters.getPj ===
+      'Dj')"
+    </sidebar-location>
     <sidebar-pj
       v-if="
         this.$store.getters.getPj !== 'Dj' &&
@@ -69,6 +74,7 @@
 <script>
 import sidebarPj from "~/components/sidebarPj.vue";
 import sidebarDjAventura from "~/components/sidebarDjAventura.vue";
+import sidebarLocation from "~/components/sidebar-location.vue";
 import * as firebase from "firebase/app";
 import "firebase/storage";
 import "firebase/database";
