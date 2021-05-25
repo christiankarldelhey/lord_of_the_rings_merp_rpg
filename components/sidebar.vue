@@ -1,6 +1,16 @@
 <template>
   <div :class="user === 'Dj' ? 'dj-sidebar' : 'pj-sidebar'">
+    <!-- Solo si es PJ -->
     <div v-if="user !== 'Dj' && user === lookPj">
+      <div style="padding-top:28px; padding-bottom:10px">
+        <div
+          v-if="this.inWhichPage('ambientacion', this.user)"
+          class="btn btn-merp pb-0 pt-0"
+          @click="openKart"
+        >
+          Comprar en negocio
+        </div>
+      </div>
       <img
         v-if="user === 'Lolindir'"
         class="avatar"
@@ -33,6 +43,7 @@
       />
     </div>
 
+    <!-- Si es PJ y esta mirando a un PJ -->
     <div v-if="user !== 'Dj' && user !== lookPj">
       <img class="avatar" :src="getAvatar()" alt="" />
       <form class="mt-4">
@@ -49,19 +60,8 @@
         </div>
       </form>
     </div>
-    <sidebar-dj-aventura
-      v-if="
-        (this.$route.path === '/aventuras' &&
-          this.$store.getters.getPj === 'Dj') ||
-          (this.$route.path === '/inventario-general' &&
-            this.$store.getters.getPj === 'Dj')
-      "
-    >
-    </sidebar-dj-aventura>
-    <sidebar-location>
-      v-if="(this.$route.path === '/mapa' && this.$store.getters.getPj ===
-      'Dj')"
-    </sidebar-location>
+
+    <!-- Si es PJ mirando su PJ -->
     <sidebar-pj
       v-if="
         this.$store.getters.getPj !== 'Dj' &&
@@ -69,12 +69,32 @@
       "
     >
     </sidebar-pj>
+
+    <!-- Si esta en el Ambiente y es Dj -->
+    <sidebar-amb v-if="this.inWhichPage('ambientacion', 'Dj')"> </sidebar-amb>
+
+    <!-- El de aventuras (el sidebar mas comun del dj) -->
+    <sidebar-dj-aventura
+      v-if="
+        this.inWhichPage('aventuras', 'Dj') ||
+          this.inWhichPage('inventario-general', 'Dj')
+      "
+    >
+    </sidebar-dj-aventura>
+
+    <!-- Si esta el mapa -->
+    <sidebar-location v-if="this.inWhichPage('mapa', 'Dj')"> </sidebar-location>
+    <b-modal size="xl" id="puntoVentaPj" :title="venta" hide-footer>
+      <inventario-modal> </inventario-modal>
+    </b-modal>
   </div>
 </template>
 <script>
 import sidebarPj from "~/components/sidebarPj.vue";
 import sidebarDjAventura from "~/components/sidebarDjAventura.vue";
 import sidebarLocation from "~/components/sidebar-location.vue";
+import sidebarAmb from "~/components/sidebar-amb.vue";
+import InventarioModal from "~/components/inventario-modal.vue";
 import * as firebase from "firebase/app";
 import "firebase/storage";
 import "firebase/database";
@@ -84,20 +104,44 @@ export default {
     return {
       user: "",
       pnjs: "",
-      lookPj: ""
+      lookPj: "",
+      carrito: ""
     };
   },
+  components: {
+    sidebarPj,
+    sidebarDjAventura,
+    sidebarLocation,
+    sidebarAmb
+  },
   methods: {
+    openKart() {
+      firebase
+        .database()
+        .ref(`/${this.user}/carrito/`)
+        .set(this.carrito);
+      this.$bvModal.show("puntoVentaPj");
+    },
+    inWhichPage(page, user) {
+      console.log("currentPath?", $nuxt.$route.name);
+      console.log("que path quiero: ", page, "real path: ", $nuxt.$route.name);
+      if ($nuxt.$route.name === page && this.$store.getters.getPj === user) {
+        console.log("entro!!", $nuxt.$route.name);
+        return true;
+      } else {
+        return false;
+      }
+    },
     getAvatar() {
       if (Object.keys(this.pnjs).some(j => j === this.lookPj)) {
         return this.pnjs[this.lookPj].url;
       } else {
-        console.log("aqui");
         return this.pjs[this.lookPj].url;
       }
     }
   },
   created() {
+    console.log("created sidebar");
     this.user = this.$store.getters.getPj;
     this.lookPj = this.$store.getters.getPj;
     let ref = firebase.database().ref(`/`);
@@ -106,9 +150,21 @@ export default {
       this.pjs = aventura.pjs;
       this.pnjs = aventura.Aventuras[this.$store.getters.getAventura].Pnjs;
     });
-    this.$nuxt.$on("lookPj", pj => {
-      this.lookPj = pj;
+    let ref2 = firebase.database().ref(`/Dj/carrito`);
+    ref2.on("value", snapshot => {
+      ref2.on("value", snapshot => {
+        const carrito = snapshot.val();
+        this.carrito = carrito;
+      });
+      this.$nuxt.$on("lookPj", pj => {
+        this.lookPj = pj;
+      });
     });
   }
 };
 </script>
+<style lang="css" scoped>
+.inventory {
+  height: auto !important;
+}
+</style>

@@ -1,12 +1,12 @@
 <template>
-  <ul class="ml-auto navbar-nav">
+  <ul class="ml-auto navbar-nav mt-1">
     <li>
       <VueCtkDateTimePicker
         class="pl-0 pr-0"
         v-model="startDate"
         format="YYYY-MM-DD HH:mm"
         id="DateTimePicker"
-        formatted="DD MMMM HH:mm"
+        formatted="DD-MM HH:mm"
         color="#000000"
         :no-header="true"
         :dark="true"
@@ -132,7 +132,7 @@ export default {
   },
   methods: {
     loadWeather(date) {
-      console.log("cambie fecha?");
+      // console.log("cambie fecha?");
       //CAMBIO FECHA 1
       let fechaexacta = new Date(date).toISOString().substr(0, 19);
       let location = this.actualLocation;
@@ -184,7 +184,7 @@ export default {
       if (param === "reino") {
         this.reino = e.target.name;
         let element = this.locations[0][e.target.name][0];
-        console.log(Object.keys(element)[0]);
+        // console.log(Object.keys(element)[0]);
         this.actualLocation = Object.keys(element)[0];
         firebase
           .database()
@@ -228,7 +228,7 @@ export default {
     VueCtkDateTimePicker
   },
   created() {
-    console.log(this.locations);
+    // console.log(this.locations);
     let ref = firebase.database().ref("/Clima");
     ref.on("value", snapshot => {
       const state = snapshot.val();

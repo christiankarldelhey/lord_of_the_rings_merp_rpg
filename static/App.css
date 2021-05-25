@@ -80,6 +80,16 @@ a:hover {
   border: 1px solid #d0d0d0;
 }
 
+.btn-merp {
+  padding: 5px;
+  margin-left: 10px;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  /* border: 1px solid rgba(0,0,0, 0.5)!important; */
+  border: 1.5px solid rgba(255, 255, 255, 0.1) !important;
+  color: #d0d0d0 !important;
+  margin-right: 7px;
+}
+
 .inventory {
   height: calc(74vh - 56px);
   overflow: scroll;
@@ -94,7 +104,7 @@ a:hover {
 }
 
 .hoja-pj-wrapper {
-  height: calc(100vh - 56px);
+  height: calc(100vh - 20px);
   overflow: scroll;
   padding-top: 30px;
   padding-bottom: 50px;
@@ -107,7 +117,7 @@ a:hover {
   background-color: rgba(255, 255, 255, 0.1);
   width: 95%;
   height: 100%;
-  margin-top: 30px;
+  margin-top: 8px;
   overflow: scroll;
 }
 
@@ -115,6 +125,13 @@ a:hover {
 .background-stone {
   background-image: url("img/stone3-bkg.png") !important;
   background-size: cover;
+}
+
+#puntoVenta___BV_modal_content_,
+#puntoVentaPj___BV_modal_content_ {
+  background-image: url("img/stone3-bkg.png") !important;
+  background-size: cover;
+
 }
 
 .footer {
@@ -342,7 +359,7 @@ a:hover {
 }
 
 img.avatar {
-  margin-top: 60px;
+  /* margin-top: 60px; */
   width: 100%;
 }
 
@@ -578,7 +595,7 @@ p.monedas {
 }
 
 .date-time-picker {
-  width: 170px !important;
+  width: 100px !important;
 }
 
 .time-picker-column-minutes {
@@ -781,6 +798,8 @@ canvas {
   font-style: italic;
 }
 
+/* PLYR */
+
 .plyr__video-wrapper {
   background: #000;
   height: 50px !important;
@@ -839,6 +858,8 @@ canvas {
 .plyr--full-ui.plyr--video .plyr__control--overlaid {
   display: none !important;
 }
+
+
 
 .thumbnails {
   margin: 0 -5px;

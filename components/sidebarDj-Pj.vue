@@ -337,22 +337,22 @@ export default {
   ],
   methods: {
     selectCategory(e, data) {
-      console.log(e.currentTarget.id, data);
+      // console.log(e.currentTarget.id, data);
       this[data] = e.currentTarget.id;
     },
     selectPj(pj, i) {
-      console.log("llegue");
+      // console.log("llegue");
       this.currentPj = i;
     },
     getData(pj, param) {
-      console.log(pj, param, this.pjs[pj].habilidades);
+      // console.log(pj, param, this.pjs[pj].habilidades);
       let result = this.pjs[pj].habilidades.filter(r => r.name == param);
       return result;
     },
     editPV(param) {
       let currentPv = this.pjs[this.currentPj].currentPv;
       let totalPv = this.pjs[this.currentPj].totalPv;
-      console.log(currentPv, totalPv);
+      // console.log(currentPv, totalPv);
       if (param === "up") {
         if (currentPv + 1 <= totalPv) {
           firebase
@@ -367,7 +367,7 @@ export default {
             .ref(`/${this.currentPj}/currentPv`)
             .set(currentPv - 1);
         } else {
-          console.log("estas tomuer", currentPv);
+          // console.log("estas tomuer", currentPv);
           firebase
             .database()
             .ref(`/${this.currentPj}/currentPv`)
@@ -388,7 +388,7 @@ export default {
       // console.log(hab)
       if (hab && this.getData(this.currentPj, hab)) {
         if (type === "value") {
-          console.log("hab", hab);
+          // console.log("hab", hab);
           return this.getData(this.currentPj, hab)[0].total;
         } else {
           return hab;
@@ -421,7 +421,7 @@ export default {
           item.slotid <= 24 &&
           armors.some(j => j === item.habilidad)
       )[0];
-      console.log("ARMADURA", armor);
+      // console.log("ARMADURA", armor);
       if (armor) {
         let key = this.getData(this.currentPj, armor.habilidad)[0].name;
         let value = this.getData(this.currentPj, armor.habilidad)[0].total;
@@ -466,7 +466,7 @@ export default {
     let ref2 = firebase.database().ref(`/`);
     ref2.on("value", snapshot => {
       const pjs = snapshot.val();
-      console.log("todo", pjs);
+      // console.log("todo", pjs);
       this.pjs.Baader = pjs.Baader;
       this.pjs.Biriuk = pjs.Biriuk;
       this.pjs.Icaro = pjs.Icaro;

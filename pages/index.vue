@@ -124,9 +124,9 @@ export default {
     filterValues() {
       if (this.aventuras) {
         let result = this.aventuras;
-        console.log("holiss", result);
+        // console.log("holiss", result);
         result = result.filter(e => e !== "playerTurn");
-        console.log("holiss", result);
+        // console.log("holiss", result);
         return result;
       }
     },

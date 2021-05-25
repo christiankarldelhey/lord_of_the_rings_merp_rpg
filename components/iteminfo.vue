@@ -5,7 +5,7 @@
     </div>
     <div class="col-10">
       <div class="row">
-        <div class="col-12">
+        <div class="col-10">
           <h5>
             {{ item.name }}&nbsp;({{
               item.categoria != "Arma" && item.categoria != "Armadura"
@@ -19,25 +19,37 @@
             >
               &nbsp;{{ item.noconsumidas }}/{{ item.raciones }} raciones
             </span>
-            <button
-              type="button"
-              class="btn btn-link"
-              style="color: white;"
-              @click="editItem('edit')"
-            >
-              <i class="fa fa-pencil"></i>
-            </button>
-            <button
-              type="button"
-              class="btn btn-link"
-              style="color: white;"
-              @click="editItem('delete')"
-            >
-              <i class="fa fa-times"></i>
-            </button>
+            <template v-if="!this.modal">
+              <button
+                type="button"
+                class="btn btn-link"
+                style="color: white;"
+                @click="editItem('edit')"
+              >
+                <i class="fa fa-pencil"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-link"
+                style="color: white;"
+                @click="editItem('delete')"
+              >
+                <i class="fa fa-times"></i>
+              </button>
+            </template>
           </h5>
         </div>
-
+        <div class="col-2">
+          <div v-if="this.modal">
+            <span v-if="Math.trunc(this.precio) != 0"
+              >{{ Math.trunc(this.precio) }}mo</span
+            >
+            <span v-if="getCoinType(2) != 0">{{ getCoinType(2) }}mp</span>
+            <span v-if="getCoinType(3) != 0">{{ getCoinType(3) }}mb</span>
+            <span v-if="getCoinType(4) != 0">{{ getCoinType(4) }}mc</span>
+            <span v-if="getCoinType(5) != 0">{{ getCoinType(5) }}me</span>
+          </div>
+        </div>
         <template v-if="item.categoria !== 'Dinero'">
           <div
             class="col-4 item-description overflow-ellipsis"
@@ -52,7 +64,12 @@
           </div>
           <div class="col-3">
             <ul>
-              <li>Precio: {{ item.cantMonedas }} {{ item.moneda }}</li>
+              <li>
+                Precio: {{ item.cantMonedas }} {{ item.moneda }}
+                <small v-if="this.user === 'Dj'"
+                  >({{ (item.precio * 4000).toFixed(2) }} e)</small
+                >
+              </li>
               <li>Peso: {{ item.kg }} kg</li>
               <!-- <li>Es Muy facil de conseguir</li> -->
               <li v-if="item.region === true || item.region !== 'todas'">
@@ -60,7 +77,7 @@
               </li>
             </ul>
           </div>
-          <div class="col-4">
+          <div class="col-3">
             <ul>
               <li v-if="item.bon && item.bon !== 0">
                 {{ item.bon }} en {{ item.habilidad }}
@@ -78,7 +95,22 @@
               </template>
             </ul>
           </div>
-          <div class="col-1"></div>
+          <div class="col-2 pl-0">
+            <button
+              @click="buyItems"
+              v-if="this.modal"
+              class="btn btn-merp px-4 mt-4"
+            >
+              Comprar
+            </button>
+            <button
+              @click="resetCarrito"
+              v-if="this.modal"
+              class="btn btn-merp px-4 mt-4"
+            >
+              Reiniciar
+            </button>
+          </div>
         </template>
 
         <template v-if="item.categoria === 'Dinero'">
@@ -191,7 +223,54 @@ export default {
       inventory: ""
     };
   },
+  props: ["modal", "precio", "carrito", "resetCarrito"],
   methods: {
+    buyItems() {
+      let carrito = this.carrito;
+      if (this.carrito) {
+        carrito.forEach(function(prod, index) {
+          prod.id = Math.floor(new Date().getTime() + Math.random() + index);
+          prod.slotid = 0;
+        });
+        let newState = this.inventory;
+        newState = newState.concat(carrito);
+        // console.log(carrito, this.inventory);
+        // console.log(newState);
+        let dinero = newState.filter(i => i.categoria === "Dinero")[0];
+        let index = newState.indexOf(dinero);
+        console.log("dinero e index", dinero, index);
+        let monederoPj = parseFloat(
+          dinero.mo.toString() +
+            "." +
+            dinero.mp.toString() +
+            dinero.mb.toString() +
+            dinero.mc.toString() +
+            dinero.me.toString()
+        ).toFixed(4);
+        console.log(monederoPj);
+        if (parseFloat(this.precio) > parseFloat(monederoPj)) {
+          alert("No te alcanza el dinero para comprar estos articulos!");
+          return;
+        }
+        monederoPj = (monederoPj - this.precio).toFixed(4);
+        console.log("res final", monederoPj);
+        newState[index].mo = Math.trunc(monederoPj);
+        newState[index].mp = this.getCoinType(2);
+        newState[index].mb = this.getCoinType(3);
+        newState[index].mc = this.getCoinType(4);
+        newState[index].me = this.getCoinType(5);
+        //Subo el nuevo inventario
+        firebase
+          .database()
+          .ref(`/${this.user}/inventario`)
+          .set(newState);
+        this.resetCarrito();
+      }
+    },
+    getCoinType(pos) {
+      let decimalsOnly = (this.precio - Math.trunc(this.precio)).toFixed(4);
+      return decimalsOnly.toString().substr(pos, 1);
+    },
     editItem(mode) {
       let user = this.user;
       firebase
@@ -220,19 +299,6 @@ export default {
         .set(newState);
     }
   },
-  //   watch: {
-  //     inventory: {
-  //       handler: function(val, oldVal) {
-  //         console.log("cambio inventario");
-  //         let ref2 = firebase.database().ref(`/${this.$store.getters.getPj}`);
-  //         ref2.on("value", snapshot => {
-  //           const pj = snapshot.val();
-  //           this.item = pj.itemSelected;
-  //         });
-  //       },
-  //       deep: true
-  //     }
-  //   },
   created() {
     this.user = this.$store.getters.getPj;
     let ref = firebase.database().ref(`/${this.$store.getters.getPj}`);

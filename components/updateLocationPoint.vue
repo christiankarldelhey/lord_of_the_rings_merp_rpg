@@ -69,8 +69,8 @@
       <div class="form-group">
         <label for="pop" class="">Raza/Reino</label>
         <input
-          name="pop"
-          id="pop"
+          name="raza"
+          id="raza"
           placeholder="description"
           type="text"
           class="form-control"
@@ -132,7 +132,8 @@ export default {
     return {
       uploadValue: 0,
       item: {},
-      locations: ""
+      locations: "",
+      currentCoordinates: ""
     };
   },
   props: ["currentLocation", "handleModal", "modePoint", "setSource"],
@@ -169,21 +170,41 @@ export default {
       );
     },
     uploadPoint() {
-      console.log(this.item, this.currentLocation.name);
       let newState = this.locations.data.features;
-      console.log(newState);
-      let itemFound = newState.filter(
-        res => res.properties.name === this.currentLocation.name
-      );
-      // Busco el index del item en el state
-      let indexItem = newState.indexOf(itemFound[0]);
-      console.log(newState[indexItem].properties);
-      newState[indexItem].properties = this.item;
-      console.log("new", newState[indexItem].properties);
-      console.log(newState);
-
-      // this.$emit(this.item, this.currentLocation);
-
+      if (this.modePoint === "edit") {
+        console.log(this.item, this.currentLocation.name);
+        console.log(newState);
+        let itemFound = newState.filter(
+          res => res.properties.name === this.currentLocation.name
+        );
+        // Busco el index del item en el state
+        let indexItem = newState.indexOf(itemFound[0]);
+        console.log(newState[indexItem].properties);
+        newState[indexItem].properties = this.item;
+        console.log("new", newState[indexItem].properties);
+        console.log(newState);
+      }
+      if (this.modePoint === "new") {
+        let item = this.item;
+        console.log(item);
+        let coors = this.currentCoordinates;
+        let id =
+          Date.now().toString(36) +
+          Math.random()
+            .toString(36)
+            .substr(2);
+        let newItem = {
+          type: "Feature",
+          properties: item,
+          geometry: {
+            coordinates: coors,
+            type: "Point"
+          },
+          id: id
+        };
+        newState = [...newState, newItem];
+        console.log(newState);
+      }
       firebase
         .database()
         .ref(`/MapLocations/data/features`)
@@ -192,7 +213,10 @@ export default {
         .database()
         .ref(`/MapLocations/currentMapLocation`)
         .set(this.item);
-
+      firebase
+        .database()
+        .ref(`/MapLocations/updateMap`)
+        .set(!this.updateMap);
       this.handleModal("sidebar-location-point", "hide");
     }
   },
@@ -203,6 +227,8 @@ export default {
     ref.on("value", snapshot => {
       const locations = snapshot.val();
       this.locations = locations;
+      this.updateMap = locations.updateMap;
+      this.currentCoordinates = locations.currentCoordinates;
     });
     if (this.modePoint === "edit") {
       console.log(this.modePoint);

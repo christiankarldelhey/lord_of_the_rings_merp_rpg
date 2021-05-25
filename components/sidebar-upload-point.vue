@@ -68,31 +68,98 @@
           <option>Inmovil</option>
         </select>
       </div>
-      <!-- <div>
-        <label class="typo__label">Personajes no jugadores del mapa</label>
-        <multiselect 
-        v-model="pnjs" 
-        :options="totalPnjs" 
-        :multiple="true" 
-        :searchable="true"
-        :preserve-search="true" 
-        placeholder="Elegi los pnjs de este mapa" >
+      <label for="precio">Elegir sonido de ambiente para el punto</label>
+      <div class="multi-wrapper">
+        <multiselect
+          name="accion"
+          :options="Object.keys(this.soundList)"
+          :multiple="false"
+          :searchable="true"
+          :preserve-search="true"
+          placeholder=""
+          v-model="currentSound"
+        >
         </multiselect>
-        <div class="form-group">
-          <label for="description" class="">Descripción del lugar</label>
-          <textarea 
-          name="description" 
-          @change="handleInput($event)"
-          id="description" 
-          placeholder="descripción" 
-          type="text" 
-          class="form-control" 
-          :value="this.item.description"
-          rows="8">
-          </textarea>
+      </div>
+      <div class="mt-4">
+        <div v-b-toggle.collapse-1 class="btn btn-merp mb-4 ml-0">
+          <b style="font-size:18px">+</b> Sonido nuevo
         </div>
-        </div> -->
+      </div>
+      <b-collapse id="collapse-1" class="mt-2">
+        <div class="form-group">
+          <label for="precio">Nombre del sonido</label>
+          <input
+            name="newSoundName"
+            id="newSoundName"
+            placeholder="Nombre"
+            type="text"
+            class="form-control"
+            v-model="newSoundName"
+          />
+        </div>
+        <div class="form-group">
+          <label for="precio">Url del video sonoro</label>
+          <input
+            name="newSoundUrl"
+            id="newSoundUrl"
+            placeholder="Nombre"
+            type="text"
+            class="form-control"
+            v-model="newSoundUrl"
+          />
+        </div>
+        <div @click="uploadNewSound" class="btn btn-merp ml-0">
+          Aceptar y subir sonido
+        </div>
+      </b-collapse>
+      <label for="precio">Elegir imagen de ambientacion para el punto</label>
+      <div class="multi-wrapper">
+        <multiselect
+          name="accion"
+          :options="Object.keys(this.imageList)"
+          :multiple="false"
+          :searchable="true"
+          :preserve-search="true"
+          placeholder=""
+          v-model="currentImage"
+        >
+        </multiselect>
+      </div>
+      <img :src="imageList[currentImage]" alt="" width="100%" />
+      <div class="mt-4">
+        <div v-b-toggle.collapse-2 class="btn btn-merp mb-4 ml-0">
+          <b style="font-size:18px">+</b> Imagen nueva
+        </div>
+      </div>
 
+      <b-collapse id="collapse-2" class="mt-2">
+        <div class="form-group">
+          <label for="precio">Nombre de la Imagen</label>
+          <input
+            name="newImgName"
+            id="newImgName"
+            placeholder="Nombre"
+            type="text"
+            class="form-control"
+            v-model="newImgName"
+          />
+        </div>
+        <div class="form-group">
+          <label for="precio">Url de la imagen</label>
+          <input
+            name="newImgUrl"
+            id="newImgUrl"
+            placeholder="Nombre"
+            type="text"
+            class="form-control"
+            v-model="newImgUrl"
+          />
+        </div>
+        <div @click="uploadNewImg" class="btn btn-merp ml-0">
+          Aceptar y subir Imagen
+        </div>
+      </b-collapse>
       <footer id="my-modal___BV_modal_footer_" class="modal-footer">
         <button
           type="button"
@@ -121,11 +188,51 @@ export default {
       currentMap: "",
       uploadValue: 0,
       aventura: "",
-      item: {}
+      item: {},
+      currentSound: "Default",
+      currentImage: "Default",
+      soundList: {},
+      imageList: {},
+      newSoundName: "",
+      newSoundUrl: "",
+      newImgName: "",
+      newImgUrl: ""
     };
   },
   props: ["point", "handleModal", "modePoint"],
   methods: {
+    uploadNewSound() {
+      if (this.newSoundName != "" && this.newSoundUrl != "") {
+        let list = this.soundList;
+        list[this.newSoundName] = this.newSoundUrl;
+        this.soundList = list;
+        console.log(this.soundList);
+        this.newSoundName = "";
+        this.newSoundUrl = "";
+        firebase
+          .database()
+          .ref(`/Ambient/soundList`)
+          .set(list);
+      } else {
+        alert("Tenes que rellenar ambos campos");
+      }
+    },
+    uploadNewImg() {
+      if (this.newImgName != "" && this.newImgUrl != "") {
+        let list = this.imageList;
+        list[this.newImgName] = this.newImgUrl;
+        this.imageList = list;
+        console.log(this.imageList);
+        this.newImgName = "";
+        this.newImgUrl = "";
+        firebase
+          .database()
+          .ref(`/Ambient/imageList`)
+          .set(list);
+      } else {
+        alert("Tenes que rellenar ambos campos");
+      }
+    },
     handleInput(event) {
       let value;
       isNaN(event.target.value)
@@ -158,6 +265,8 @@ export default {
       );
     },
     uploadPoint() {
+      this.item.currentSound = this.currentSound;
+      this.item.currentImage = this.currentImage;
       console.log(this.item);
       firebase
         .database()
@@ -189,9 +298,23 @@ export default {
       this.totalPnjs = Object.keys(aventura.Pnjs);
       this.currentMap = aventura.currentMap;
     });
+    let ref2 = firebase.database().ref(`/Ambient/`);
+    ref2.on("value", snapshot => {
+      const amb = snapshot.val();
+      // this.currentSound = amb.currentSound;
+      this.soundList = amb.soundList;
+      // this.currentImage = amb.currentImage;
+      this.imageList = amb.imageList;
+    });
     if (this.modePoint === "edit") {
       console.log(this.modePoint);
       this.item = this.point;
+      this.item.currentSound
+        ? (this.currentSound = this.item.currentSound)
+        : (this.currentSound = "Default");
+      this.item.currentImage
+        ? (this.currentImage = this.item.currentImage)
+        : (this.currentImage = "Default");
       //console.log(this.mapas);
     }
   }

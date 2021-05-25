@@ -16,25 +16,26 @@
           />
         </a>
       </router-link>
-      <div>
+      <div style="max-width:150px">
         <p class="pt-3" style="font-weight: 500; font-size:15px;">
           {{ this.$store.getters.getAventura }}
           <small class="aventura-text"> - {{ this.aventura.currentMap }}</small>
         </p>
-        <!-- <vue-plyr
-            v-if="user === 'Dj'"
-            >
-                <div 
-                data-plyr-provider="youtube" 
-                data-plyr-embed-id="juMabblyLZU"
-                >
-                </div>
-            </vue-plyr> -->
-        <!-- <survival-tab :user="this.user" v-if="user !== 'Dj'"> </survival-tab> -->
       </div>
       <button type="button" class="navbar-toggler">
         <span class="navbar-toggler-icon"></span>
       </button>
+      <!-- VUE PLAYER -->
+      <div class="ml-3">
+        <vue-plyr :key="currentSound" ref="player">
+          <div
+            class="yt-player"
+            data-plyr-provider="youtube"
+            :data-plyr-embed-id="soundList[currentSound]"
+          ></div>
+        </vue-plyr>
+      </div>
+      <!-- VUE PLAYER -->
       <div class="collapse navbar-collapse">
         <ul class="ml-auto navbar-nav">
           <li v-if="user !== 'Dj'" class="pt-1 float-left nav-item">
@@ -57,7 +58,12 @@
               <router-link to="/aventuras">Aventura</router-link>
             </a>
           </li>
-          <li class="pt-1 mr-5 float-left nav-item">
+          <li class="pt-1 float-left nav-item">
+            <a class="nav-link">
+              <router-link to="/ambientacion">Ambientación</router-link>
+            </a>
+          </li>
+          <li class="pt-1 mr-3 float-left nav-item">
             <a class="nav-link">
               <router-link to="/mapa">Tierra Media</router-link>
             </a>
@@ -83,7 +89,9 @@ export default {
     return {
       user: "",
       aventura: "",
-      min: ""
+      min: "",
+      currentSound: "",
+      soundList: ""
     };
   },
   components: {
@@ -103,6 +111,12 @@ export default {
     ref2.on("value", snapshot => {
       const pj = snapshot.val();
       this.min = pj.min;
+    });
+    let ref3 = firebase.database().ref(`/Ambient`);
+    ref3.on("value", snapshot => {
+      const amb = snapshot.val();
+      this.currentSound = amb.currentSound;
+      this.soundList = amb.soundList;
     });
   }
 };

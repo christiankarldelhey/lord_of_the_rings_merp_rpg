@@ -459,25 +459,25 @@ export default {
   props: ["pj", "pjName", "editPnj"],
   methods: {
     isPj(pj) {
-      console.log(
-        "hola",
-        this.jugadores.some(j => j === pj),
-        pj
-      );
+      // console.log(
+      //   "hola",
+      //   this.jugadores.some(j => j === pj),
+      //   pj
+      // );
       return this.jugadores.some(j => j === pj);
     },
     openPopover(popoverId) {
-      console.log("openPopover");
+      // console.log("openPopover");
       let temp = this.pj;
       this.tempInfo = JSON.parse(JSON.stringify(temp));
       this.$root.$emit("bv::show::popover", popoverId);
     },
     closePopover(popoverId, pjName) {
-      console.log("cierro sin guardar");
+      // console.log("cierro sin guardar");
       this.$root.$emit("bv::hide::popover", popoverId);
     },
     aceptPopover(popoverId, pjName) {
-      console.log("guardo los cambios");
+      // console.log("guardo los cambios");
       if (this.isPj(pjName)) {
         firebase
           .database()
@@ -495,13 +495,13 @@ export default {
       this.$root.$emit("bv::hide::popover", popoverId);
     },
     getTotalEstado(pj) {
-      console.log("getTotalEstado");
+      // console.log("getTotalEstado");
       let newTotal =
         this.tempInfo.estado.Actividad.cansancio +
         this.tempInfo.estado.Actividad.value +
         this.tempInfo.estado.Actividad.sed +
         this.tempInfo.estado.Actividad.hambre;
-      console.log(pj, newTotal);
+      // console.log(pj, newTotal);
       if (this.isPj(pj)) {
         firebase
           .database()
@@ -523,7 +523,7 @@ export default {
         (e.target.name === "habilidades" && this.isPj(pjName)) ||
         this.pj.criatura
       ) {
-        console.log("criatura");
+        // console.log("criatura");
         this.tempInfo[e.target.id] = parseInt(e.target.value);
       }
       if (

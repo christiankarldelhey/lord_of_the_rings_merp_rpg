@@ -117,7 +117,28 @@
           </b-modal>
     </b-card> 
     <div v-if="this.mapas[this.currentMap]">
+      
       <p v-if="this.mapas[this.currentMap].description" class="px-2 mt-3">Descripción: <br>{{this.mapas[this.currentMap].description}}</p>
+      <div class="form-group col-8">
+        <label for="luz" class="">Luz del mapa</label>
+        <select
+          v-model="luz"
+          name="luz"
+          id="luz"
+          size="sm"
+          class="form-control"
+          @change="changeLight($event)"
+        >
+          <option>Dia-despejado</option>
+          <option>Dia-nublado</option>
+          <option>Noche-luminosa</option>
+          <option>Noche-oscura</option>
+          <option>Atardecer-amanecer</option>
+        </select>
+      </div>
+      <div class="col-4">
+        
+      </div>
     </div>
 
 
@@ -234,10 +255,15 @@ import 'firebase/database';
         pnjsMapa: null,
         hojaPnjCat: 'descripcion',
         pointCat: 'descripcion',
-        focusOnPlayer: ""
+        focusOnPlayer: "",
+        luz:"Dia-despejado",
       }
     },
     methods: {
+      changeLight(e){
+        console.log(e.target.value)
+        firebase.database().ref(`/Clima/luz`).set(e.target.value);
+      },
       editPoint(mode){
         this.modePoint = mode;
         this.$bvModal.show('sidebar-point')
@@ -351,6 +377,11 @@ import 'firebase/database';
         this.puntos = aventura.mapas[aventura.currentMap].puntos;
         this.playerTurn = aventura.playerTurn
         this.focusOnPlayer = aventura.focusOnPlayer;
+        });
+        let ref2 = firebase.database().ref(`/Clima/luz/`);
+        ref2.on('value', snapshot => {
+        const luz = snapshot.val();
+        this.luz = luz;
         });
     },
     

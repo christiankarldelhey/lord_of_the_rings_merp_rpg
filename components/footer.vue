@@ -1,24 +1,20 @@
 <template>
-    <div class="footer-wrapper">
+  <div class="footer-wrapper">
     <footer class="footer">
-        <div class="pt-2 px-5">
-            <iteminfo>
-            </iteminfo>
-        </div>
+      <div class="pt-2 px-5">
+        <iteminfo :modal="false"> </iteminfo>
+      </div>
     </footer>
-</div>
-
+  </div>
 </template>
 <script>
-import Iteminfo from '~/components/iteminfo.vue';
+import Iteminfo from "~/components/iteminfo.vue";
 
 export default {
-    components: {
-        Iteminfo
-    }
-}
+  components: {
+    Iteminfo
+  }
+};
 </script>
 
-<style scoped>
-
-</style>
+<style scoped></style>

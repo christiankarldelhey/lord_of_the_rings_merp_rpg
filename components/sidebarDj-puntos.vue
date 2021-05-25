@@ -108,6 +108,16 @@
                 </li>
                 <li>{{ this.currentPoint.movilidad }}</li>
               </ul>
+              <div class="btn-merp btn mb-2" @click="editPoint('edit')">
+                Editar punto
+              </div>
+              <button
+                :disabled="btnDisabled"
+                class="btn-merp btn"
+                @click="ambientPoint"
+              >
+                Ambientar este punto
+              </button>
             </div>
           </div>
           <div v-if="pointCat === 'descripcion'">
@@ -133,8 +143,17 @@
 <script>
 import UploadPoint from "~/components/sidebar-upload-point.vue";
 import SidebarInventario from "~/components/sidebar-inventario.vue";
+import * as firebase from "firebase/app";
+import "firebase/storage";
+import "firebase/database";
 
 export default {
+  data() {
+    return {
+      btnDisabled: false,
+      carrito: ""
+    };
+  },
   props: [
     "selectElement",
     "editPoint",
@@ -147,10 +166,46 @@ export default {
     "modePoint",
     "pointCat"
   ],
-
+  methods: {
+    ambientPoint() {
+      if (this.currentPoint.currentSound) {
+        firebase
+          .database()
+          .ref(`/Ambient/currentSound`)
+          .set(this.currentPoint.currentSound);
+      }
+      if (this.currentPoint.currentImage) {
+        firebase
+          .database()
+          .ref(`/Ambient/currentImage`)
+          .set(this.currentPoint.currentImage);
+      }
+      firebase
+        .database()
+        .ref(`/Dj/carrito`)
+        .set(this.carrito);
+      firebase
+        .database()
+        .ref(`/Ambient/currentSale`)
+        .set(this.currentPoint.nombre);
+      this.btnDisabled = true;
+    }
+  },
+  watch: {
+    currentPoint(newValue, oldValue) {
+      this.btnDisabled = false;
+    }
+  },
   components: {
     UploadPoint,
     SidebarInventario
+  },
+  created() {
+    let ref = firebase.database().ref(`/Dj/carrito`);
+    ref.on("value", snapshot => {
+      const carrito = snapshot.val();
+      this.carrito = carrito;
+    });
   }
 };
 </script>

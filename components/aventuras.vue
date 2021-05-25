@@ -1,5 +1,5 @@
 <template>
-  <div v-if="aventura !== null" class="aventuras">
+  <div :class="luz" v-if="aventura !== null" class="aventuras">
     <div
       v-if="isLoading === true"
       class="background-stone"
@@ -30,8 +30,11 @@
             <v-image
               v-for="(pj, i) in Object.keys(pjs)"
               :key="i"
+              id="hola"
               @click="clickPj($event, i)"
               @dblclick="dblClick($event)"
+              @mouseover="showTag($event, i)"
+              @mouseout="showPointTag = false"
               @dragstart="handleDragStart"
               @dragend="handleDragEnd"
               :config="{
@@ -50,10 +53,28 @@
                 shadowBlur: 10,
                 shadowColor: pj === aventura.playerTurn ? 'yellow' : 'black',
                 visible: isPnjVisible(pj),
-                opacity: invisibleFlag(pj) ? 0.5 : 1,
+                opacity: invisibleFlag(pj) || isAPoint(pj) ? 0.65 : 1,
                 rotation: 0
               }"
             />
+            <v-label
+              v-if="showPointTag && this.user === 'Dj'"
+              :config="{
+                x: tagPosition.x,
+                y: tagPosition.y,
+                opacity: 0.75
+              }"
+            >
+              <v-tag :config="tagConfig" />
+              <v-text
+                :config="{
+                  text: tagText,
+                  fontSize: 12,
+                  padding: 5,
+                  fill: 'white'
+                }"
+              />
+            </v-label>
           </v-layer>
         </v-stage>
       </panZoom>
@@ -75,6 +96,23 @@ const height = window.innerHeight;
 export default {
   data() {
     return {
+      showPointTag: false,
+      tagText: "texto inicial",
+      tagPosition: {
+        x: 170,
+        y: 75
+      },
+      tagConfig: {
+        fill: "black",
+        pointerDirection: "down",
+        pointerWidth: 10,
+        pointerHeight: 10,
+        lineJoin: "round",
+        shadowColor: "black",
+        shadowBlur: 10,
+        shadowOffset: 10,
+        shadowOpacity: 0.5
+      },
       position: null,
       mapas: null,
       currentMap: "",
@@ -96,7 +134,8 @@ export default {
       pnjsOcultos: [],
       isDragging: false,
       filters: [Konva.Filters.Blur],
-      pointNames: []
+      pointNames: [],
+      luz: ""
     };
   },
   methods: {
@@ -123,13 +162,13 @@ export default {
         .database()
         .ref(`Aventuras/${this.$store.getters.getAventura}/currentPlayer`)
         .set(e.target.attrs.image.id);
-      console.log(e.target.attrs.image.id);
+      // console.log(e.target.attrs.image.id);
     },
     dblClick(e) {
       if (this.user === "Dj") {
-        console.log("doubleClick", e.target.attrs.image.id);
+        // console.log("doubleClick", e.target.attrs.image.id);
         this.focusOnPlayer = e.target.attrs.image.id;
-        console.log("focus on player: ", this.focusOnPlayer);
+        // console.log("focus on player: ", this.focusOnPlayer);
         firebase
           .database()
           .ref(`Aventuras/${this.$store.getters.getAventura}/focusOnPlayer`)
@@ -140,8 +179,18 @@ export default {
         }, 1000);
       }
     },
+    showTag(e) {
+      let stage = this.$refs.stage.getStage();
+      // console.log(e.target.attrs.image.id, stage.getPointerPosition());
+      this.tagPosition = stage.getPointerPosition();
+      this.tagText = e.target.attrs.image.id;
+      this.showPointTag = true;
+      setTimeout(() => {
+        this.showPointTag = false;
+      }, 8000);
+    },
     isDraggable(user, pj) {
-      console.log(user, pj);
+      // console.log(user, pj);
       if (user === pj) {
         return true;
       }
@@ -196,7 +245,7 @@ export default {
         .database()
         .ref(`/Aventuras/${this.$store.getters.getAventura}/currentPlayer`)
         .set(e.target.attrs.image.id);
-      console.log("click");
+      // console.log("click");
     },
     //Al final del drag sube la posicion fisica al firebase
     handleDragEnd(e) {
@@ -246,7 +295,7 @@ export default {
   //   }
   // },
   created() {
-    console.log("created!!!!");
+    // console.log("created!!!!");
     this.user = this.$store.getters.getPj;
     //CARGO DE LA API
     let ref = firebase
@@ -271,13 +320,12 @@ export default {
         });
       }
       if (points != undefined) {
-        console.log(points);
+        // console.log(points);
         pointNames = Object.keys(points);
         this.pointNames = pointNames;
         pointUrls = pointNames.map(function(key, index) {
           return points[key].url;
         });
-        // console.log("pitulin", pointNames, pointUrls);
       }
       //CARGO LAS IMAGENES
       let imageLoaded = 0;
@@ -292,11 +340,11 @@ export default {
       ];
       let srcs = [
         ...pointUrls,
-        "https://i.ibb.co/tstCfFx/circle-cropped-12.png",
-        "https://i.ibb.co/nkwdKD3/circle-cropped-9.png",
-        "https://i.ibb.co/T2T8YzT/circle-cropped-14.png",
-        "https://i.ibb.co/K2fnTpH/circle-cropped-10.png",
-        "https://i.ibb.co/xGhqHgY/circle-cropped-11.png",
+        "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fcircle-cropped%20(12).png?alt=media&token=0c94f67c-0966-4eb1-a979-896b0f6b372d",
+        "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fcircle-cropped%20(9).png?alt=media&token=f0076384-e9a4-4525-b4b1-533452672e3e",
+        "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fcircle-cropped%20(14).png?alt=media&token=cccd969b-ff28-493b-ba86-267b5ef4a479",
+        "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fcircle-cropped%20(10).png?alt=media&token=0985908b-7317-48a0-bc13-f6860610c16e",
+        "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fcircle-cropped%20(11).png?alt=media&token=c3f13cf7-7d34-4ac3-aa22-a0442bdd402c",
         ...pnjUrls
       ];
       // console.log(pnjNames, pnjUrls)
@@ -305,8 +353,8 @@ export default {
         image.src = srcs[index];
         image.id = player;
         image.ref = player;
-        image.width = this.isAPoint(player) ? 18 : 27;
-        image.height = this.isAPoint(player) ? 18 : 27;
+        image.width = this.isAPoint(player) ? 22 : 27;
+        image.height = this.isAPoint(player) ? 22 : 27;
         image.onload = () => {
           imageLoaded++;
           // console.log(imageLoaded, jugadores.length, jugadores);
@@ -325,17 +373,22 @@ export default {
         };
       }, this);
     });
+    let ref2 = firebase.database().ref(`/Clima/luz/`);
+    ref2.on("value", snapshot => {
+      const luz = snapshot.val();
+      this.luz = luz;
+    });
   },
   //DETECTO EL CAMBIO DE TAMAÑO
   mounted() {
-    console.log("mounted");
+    // console.log("mounted");
     window.addEventListener("resize", this.onResize);
     // console.log('montado: ', this.pjs);
   },
   beforeDestroy() {
     window.removeEventListener("resize", this.onResize);
     $nuxt.$emit("lookPj", this.user);
-    console.log("me fui");
+    // console.log("me fui");
   }
 };
 </script>
@@ -365,5 +418,24 @@ canvas {
   /* background: rgba(245, 55, 55, 0.07) !important; */
   /* NOCHE */
   /* background: rgba(0, 0, 120, 0.317) !important; */
+}
+.Noche-oscura canvas,
+.Noche-luminosa canvas {
+  background: rgba(0, 0, 120, 0.317) !important;
+}
+.Noche-oscura .layer {
+  filter: brightness(55%) !important;
+}
+.Atardecer-amanecer canvas {
+  background: rgba(245, 55, 55, 0.08) !important;
+}
+.Atardecer-amanecer .layer {
+  filter: brightness(80%) grayscale(20%) !important;
+}
+.Dia-nublado canvas {
+  background: rgba(92, 92, 92, 0.06) !important;
+}
+.Dia-nublado .layer {
+  filter: brightness(70%) grayscale(50%) !important;
 }
 </style>

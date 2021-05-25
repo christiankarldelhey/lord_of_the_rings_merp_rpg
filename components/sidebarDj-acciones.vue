@@ -251,7 +251,6 @@
                   this.accion === 'J. Despertar' ||
                     this.accion === 'K. Comer/Beber'
                 "
-                id="accion"
                 class="form-control"
               >
                 <option v-if="this.accion === 'K. Comer/Beber'"
