@@ -924,7 +924,7 @@ export default {
         };
         firebase
           .database()
-          .ref(`/${pj}/estado`)
+          .ref(`pjs/${pj}/estado`)
           .set(newState);
       });
     },
@@ -1084,7 +1084,7 @@ export default {
       );
       firebase
         .database()
-        .ref(`/${pj}/estado/Actividad/total`)
+        .ref(`pjs/${pj}/estado/Actividad/total`)
         .set(
           this.pnjs[pj].estado.Actividad.cansancio +
             this.pnjs[pj].estado.Actividad.value +
@@ -1585,14 +1585,14 @@ export default {
         this.pj.despierto = false;
         firebase
           .database()
-          .ref(`/${this.playerTurn}/despierto`)
+          .ref(`pjs/${this.playerTurn}/despierto`)
           .set(this.pj.despierto);
         //Creo objeto de cansancio con el inicio
         let newObj = {};
         newObj.inicio = this.partida.date;
         firebase
           .database()
-          .ref(`/${this.playerTurn}/estado/cansancio`)
+          .ref(`pjs/${this.playerTurn}/estado/cansancio`)
           .set(newObj);
       }
       //Si despertó
@@ -1603,7 +1603,7 @@ export default {
         this.pj.despierto = true;
         firebase
           .database()
-          .ref(`/${this.playerTurn}/despierto`)
+          .ref(`pjs/${this.playerTurn}/despierto`)
           .set(this.pj.despierto);
         //Completo objeto de cansancio y averiguo cuanto durmio
         let newObj = this.pj.estado.cansancio;
@@ -1637,13 +1637,13 @@ export default {
         //Subo el nuevo valor del cansancio en el general
         firebase
           .database()
-          .ref(`/${this.playerTurn}/estado/Actividad/cansancio`)
+          .ref(`pjs/${this.playerTurn}/estado/Actividad/cansancio`)
           .set(this.pj.estado.Actividad.cansancio);
         this.getTotalEstado(this.playerTurn);
         //Subo el objeto de cansancio
         firebase
           .database()
-          .ref(`/${this.playerTurn}/estado/cansancio`)
+          .ref(`pjs/${this.playerTurn}/estado/cansancio`)
           .set(newObj);
         console.log("3", this.pj.estado.Actividad.cansancio);
       }
@@ -1674,7 +1674,7 @@ export default {
           newObj.comidaOldValue = this.pj.estado.Actividad.hambre;
           firebase
             .database()
-            .ref(`/${this.playerTurn}/estado/Actividad/hambre`)
+            .ref(`pjs/${this.playerTurn}/estado/Actividad/hambre`)
             .set(this.pj.estado.Actividad.hambre);
         }
         //Si toma creo la fecha de bebida y subo el calculo nuevo de hambre
@@ -1701,13 +1701,13 @@ export default {
           newObj.bebidaOldValue = this.pj.estado.Actividad.sed;
           firebase
             .database()
-            .ref(`/${this.playerTurn}/estado/Actividad/sed`)
+            .ref(`pjs/${this.playerTurn}/estado/Actividad/sed`)
             .set(this.pj.estado.Actividad.sed);
         }
         //Creo el objeto de seguimiento
         firebase
           .database()
-          .ref(`/${this.playerTurn}/estado/consumos`)
+          .ref(`pjs/${this.playerTurn}/estado/consumos`)
           .set(newObj);
       }
       //Cambio de turno
@@ -1743,12 +1743,12 @@ export default {
         if (this.isPj(pj)) {
           firebase
             .database()
-            .ref(`${pj}/estado/Aturdido/duracion`)
+            .ref(`pjs/${pj}/estado/Aturdido/duracion`)
             .set(newValue);
           if (newValue <= 0) {
             firebase
               .database()
-              .ref(`${pj}/estado/Aturdido/status`)
+              .ref(`pjs/${pj}/estado/Aturdido/status`)
               .set(false);
           }
         } else {
@@ -1783,16 +1783,16 @@ export default {
           if (noMoreBlood) {
             firebase
               .database()
-              .ref(`${pj}/estado/${ptsXasa}/pv`)
+              .ref(`pjs/${pj}/estado/${ptsXasa}/pv`)
               .set(0);
           } else {
             firebase
               .database()
-              .ref(`${pj}/estado/${ptsXasa}/duracion`)
+              .ref(`pjs/${pj}/estado/${ptsXasa}/duracion`)
               .set(this.pnjs[pj].estado["Puntos por asalto"].duracion - 1);
             firebase
               .database()
-              .ref(`${pj}/currentPv`)
+              .ref(`pjs/${pj}/currentPv`)
               .set(this.pnjs[pj].currentPv - pvLost);
           }
         }
@@ -1857,12 +1857,12 @@ export default {
         if (this.isPj(pj)) {
           firebase
             .database()
-            .ref(`${pj}/estado/Actividad/duracion`)
+            .ref(`pjs/${pj}/estado/Actividad/duracion`)
             .set(newValue);
           if (newValue <= 0) {
             firebase
               .database()
-              .ref(`${pj}/estado/Actividad/value`)
+              .ref(`pjs/${pj}/estado/Actividad/value`)
               .set(0);
             this.getTotalEstado(pj);
           }
@@ -1914,7 +1914,7 @@ export default {
           //Subo el nuevo cansancio y sumo todos los valores para cambiar el total de penalizaciones
           firebase
             .database()
-            .ref(`/${pj}/estado/Actividad/cansancio`)
+            .ref(`pjs/${pj}/estado/Actividad/cansancio`)
             .set(newValue);
           this.getTotalEstado(pj);
         }
@@ -1936,7 +1936,7 @@ export default {
           newValue < -50 ? (newValue = -50) : (newValue = newValue);
           firebase
             .database()
-            .ref(`/${pj}/estado/Actividad/hambre`)
+            .ref(`pjs/${pj}/estado/Actividad/hambre`)
             .set(newValue);
           this.getTotalEstado(pj);
         }
@@ -1955,7 +1955,7 @@ export default {
           newValue < -50 ? (newValue = -50) : (newValue = newValue);
           firebase
             .database()
-            .ref(`/${pj}/estado/Actividad/sed`)
+            .ref(`pjs/${pj}/estado/Actividad/sed`)
             .set(newValue);
           this.getTotalEstado(pj);
         }

@@ -357,20 +357,20 @@ export default {
         if (currentPv + 1 <= totalPv) {
           firebase
             .database()
-            .ref(`/${this.currentPj}/currentPv`)
+            .ref(`pjs/${this.currentPj}/currentPv`)
             .set(currentPv + 1);
         }
       } else {
         if (currentPv - 1 >= 0) {
           firebase
             .database()
-            .ref(`/${this.currentPj}/currentPv`)
+            .ref(`pjs/${this.currentPj}/currentPv`)
             .set(currentPv - 1);
         } else {
           // console.log("estas tomuer", currentPv);
           firebase
             .database()
-            .ref(`/${this.currentPj}/currentPv`)
+            .ref(`pjs/${this.currentPj}/currentPv`)
             .set(currentPv);
         }
       }
@@ -427,7 +427,7 @@ export default {
         let value = this.getData(this.currentPj, armor.habilidad)[0].total;
         firebase
           .database()
-          .ref(`${this.currentPj}/armadura`)
+          .ref(`pjs/${this.currentPj}/armadura`)
           .set({ [key]: value });
         if (type === "hab") {
           return key;
@@ -441,7 +441,7 @@ export default {
         let value = this.getData(this.currentPj, "Sin Armadura (sa)")[0].total;
         firebase
           .database()
-          .ref(`${this.currentPj}/armadura`)
+          .ref(`pjs/${this.currentPj}/armadura`)
           .set({ [key]: value });
         if (type === "hab") {
           return key;
@@ -465,13 +465,13 @@ export default {
     });
     let ref2 = firebase.database().ref(`/`);
     ref2.on("value", snapshot => {
-      const pjs = snapshot.val();
+      const base = snapshot.val();
       // console.log("todo", pjs);
-      this.pjs.Baader = pjs.Baader;
-      this.pjs.Biriuk = pjs.Biriuk;
-      this.pjs.Icaro = pjs.Icaro;
-      this.pjs.Lolindir = pjs.Lolindir;
-      this.pjs.Soma = pjs.Soma;
+      this.pjs.Baader = base.pjs.Baader;
+      this.pjs.Biriuk = base.pjs.Biriuk;
+      this.pjs.Icaro = base.pjs.Icaro;
+      this.pjs.Lolindir = base.pjs.Lolindir;
+      this.pjs.Soma = base.pjs.Soma;
       this.ready = true;
     });
   },

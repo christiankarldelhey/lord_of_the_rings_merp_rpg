@@ -210,7 +210,7 @@ export default {
       //Cuando el modal se cierra vuelvo el modo de edicion a none
       firebase
         .database()
-        .ref(`/${user}/itemEditMode`)
+        .ref(`pjs/${user}/itemEditMode`)
         .set("none");
     },
     deleteItem() {

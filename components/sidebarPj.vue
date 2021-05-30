@@ -344,7 +344,7 @@ export default {
     up() {
       firebase
         .database()
-        .ref(`/${this.$store.getters.getPj}/vitalidad`)
+        .ref(`pjs/${this.$store.getters.getPj}/vitalidad`)
         .set(0);
     },
     getData(habilidad) {
@@ -372,7 +372,7 @@ export default {
   },
   created() {
     this.user = this.$store.getters.getPj;
-    let ref = firebase.database().ref(`/${this.$store.getters.getPj}`);
+    let ref = firebase.database().ref(`pjs/${this.$store.getters.getPj}`);
     ref.on("value", snapshot => {
       const pj = snapshot.val();
       console.log("enMano", pj.enMano);

@@ -86,7 +86,7 @@ export default {
       console.log("reset carrito");
       firebase
         .database()
-        .ref(`/${this.user}/carrito/`)
+        .ref(`pjs/${this.user}/carrito/`)
         .set(this.carritoDj);
       this.precioTotal = 0;
       this.carrito = "";
@@ -119,7 +119,7 @@ export default {
         //Copy to firebase
         firebase
           .database()
-          .ref(`/${this.user}/carrito`)
+          .ref(`pjs/${this.user}/carrito`)
           .set(this.inventario);
         // val.Aventuras[this.aventura].mapas[this.currentMap].puntos[this.venta.nombre].inventario;
         // console.log("DATA WRITTEN");
@@ -181,7 +181,7 @@ export default {
   },
   created() {
     this.user = this.$store.getters.getPj;
-    let ref = firebase.database().ref(`${this.user}/carrito/`);
+    let ref = firebase.database().ref(`pjs/${this.user}/carrito/`);
     ref.on("value", snapshot => {
       const carrito = snapshot.val();
       this.inventario = carrito;

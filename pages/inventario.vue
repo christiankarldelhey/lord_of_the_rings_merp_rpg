@@ -125,7 +125,7 @@ export default {
         }
         firebase
           .database()
-          .ref(`/${this.user}/habilidades`)
+          .ref(`pjs/${this.user}/habilidades`)
           .set(info);
       }
     },
@@ -143,7 +143,7 @@ export default {
         //Copy to firebase
         firebase
           .database()
-          .ref(`/${user}/inventario`)
+          .ref(`pjs/${user}/inventario`)
           .set(this.inventario);
         console.log("DATA WRITTEN");
 
@@ -200,7 +200,7 @@ export default {
             newObject[itemFound[0].habilidad] = habilidad.total;
             firebase
               .database()
-              .ref(`/${user}/armadura/`)
+              .ref(`pjs/${user}/armadura/`)
               .set(newObject);
           }
           if (slot.id != 10 && originalPosition == 10) {
@@ -211,7 +211,7 @@ export default {
             newObject["Sin Armadura (sa)"] = habilidad.total;
             firebase
               .database()
-              .ref(`/${user}/armadura/`)
+              .ref(`pjs/${user}/armadura/`)
               .set(newObject);
           }
         }
@@ -221,7 +221,7 @@ export default {
           slot.id === "8" ? (side = "der") : (side = "izq");
           firebase
             .database()
-            .ref(`/${user}/enMano/${side}`)
+            .ref(`pjs/${user}/enMano/${side}`)
             .set(itemFound[0]);
         }
         if (originalPosition == "8" || originalPosition == "11") {
@@ -230,7 +230,7 @@ export default {
           originalPosition == "8" ? (side = "der") : (side = "izq");
           firebase
             .database()
-            .ref(`/${user}/enMano/${side}`)
+            .ref(`pjs/${user}/enMano/${side}`)
             .set({ name: "Mano vacía" });
         }
       }
@@ -240,7 +240,7 @@ export default {
       //Cuando el modal se cierra vuelvo el modo de edicion a none
       firebase
         .database()
-        .ref(`/${user}/itemEditMode`)
+        .ref(`pjs/${user}/itemEditMode`)
         .set("none");
     },
     handleModal(mode) {
@@ -254,7 +254,7 @@ export default {
       let user = this.user;
       firebase
         .database()
-        .ref(`/${user}/itemEditMode`)
+        .ref(`pjs/${user}/itemEditMode`)
         .set("create");
       this.currentEmptySlotId = idSlot;
       this.handleModal("show");
@@ -276,16 +276,16 @@ export default {
         this.inventario = newState;
         firebase
           .database()
-          .ref(`/${user}/inventario`)
+          .ref(`pjs/${user}/inventario`)
           .set(newState);
         firebase
           .database()
-          .ref(`/${user}/itemSelected`)
+          .ref(`pjs/${user}/itemSelected`)
           .set("");
       }
       firebase
         .database()
-        .ref(`/${user}/itemEditMode`)
+        .ref(`pjs/${user}/itemEditMode`)
         .set("none");
     },
     getWeight(type) {
@@ -308,7 +308,7 @@ export default {
         if (type === "equipo") {
           firebase
             .database()
-            .ref(`/${user}/pesoEquipo`)
+            .ref(`pjs/${user}/pesoEquipo`)
             .set(total);
           this.getPenalization(total);
         }
@@ -331,7 +331,7 @@ export default {
           // console.log(rango[keys])
           firebase
             .database()
-            .ref(`/${user}/penPorCarga`)
+            .ref(`pjs/${user}/penPorCarga`)
             .set(rango[keys]);
           // console.log('DATA WRITTEN')
         }
@@ -354,7 +354,7 @@ export default {
   },
   created() {
     this.user = this.$store.getters.getPj;
-    let ref = firebase.database().ref(`/${this.$store.getters.getPj}`);
+    let ref = firebase.database().ref(`pjs/${this.$store.getters.getPj}`);
     ref.on("value", snapshot => {
       const pj = snapshot.val();
       this.mode = pj.itemEditMode;

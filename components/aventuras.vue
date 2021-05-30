@@ -426,6 +426,9 @@ canvas {
 .Noche-oscura .layer {
   filter: brightness(55%) !important;
 }
+.Noche-luminosa .layer {
+  filter: brightness(75%) !important;
+}
 .Atardecer-amanecer canvas {
   background: rgba(245, 55, 55, 0.08) !important;
 }

@@ -115,14 +115,14 @@ export default {
         //Escribo item seleccionado a firebase
         firebase
           .database()
-          .ref(`/${user}/itemSelected`)
+          .ref(`pjs/${user}/itemSelected`)
           .set(this.itemInfo);
         // this.$store.commit('selectItem', this.itemInfo)
       } else {
         this.itemInfo = "";
         firebase
           .database()
-          .ref(`/${user}/itemSelected`)
+          .ref(`pjs/${user}/itemSelected`)
           .set(this.itemInfo);
         if (this.from === "pnjInventario") {
           return;
@@ -140,7 +140,7 @@ export default {
       e.preventDefault();
     },
     async getInventarioPJ() {
-      let ref = await firebase.database().ref(`/${this.toPj}`);
+      let ref = await firebase.database().ref(`pjs/${this.toPj}`);
       ref.on("value", snapshot => {
         const invPj = snapshot.val();
         this.inventarioPj = invPj.inventario;
@@ -159,11 +159,11 @@ export default {
         this.inventario.splice(indexItem, 1);
         firebase
           .database()
-          .ref(`/${user}/inventario`)
+          .ref(`pjs/${user}/inventario`)
           .set(this.inventario);
         firebase
           .database()
-          .ref(`/${user}/itemSelected`)
+          .ref(`pjs/${user}/itemSelected`)
           .set("");
       }
       //Cambio de lugar el item
@@ -173,7 +173,7 @@ export default {
       item.id = this.idNewObject + 1;
       firebase
         .database()
-        .ref(`/${this.toPj}/id`)
+        .ref(`pjs/${this.toPj}/id`)
         .set(item.id);
       newState.push(item);
       //Le digo al item que tome la posicion 0 en el inventario del compañero
@@ -181,7 +181,7 @@ export default {
       console.log(newState);
       firebase
         .database()
-        .ref(`/${this.toPj}/inventario`)
+        .ref(`pjs/${this.toPj}/inventario`)
         .set(newState);
       console.log("DATA WRITTEN");
       item.slotid = originalSlotid;

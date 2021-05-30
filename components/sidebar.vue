@@ -118,7 +118,7 @@ export default {
     openKart() {
       firebase
         .database()
-        .ref(`/${this.user}/carrito/`)
+        .ref(`pjs/${this.user}/carrito/`)
         .set(this.carrito);
       this.$bvModal.show("puntoVentaPj");
     },

@@ -81,8 +81,21 @@
         <button type="button" class="btn btn-danger" @click="deleteMap(item)">
           Borrar mapa
         </button>
-        <button type="button" class="btn btn-primary" @click="uploadMap">
+        <button
+          v-if="this.modeMap != 'edit'"
+          type="button"
+          class="btn btn-primary"
+          @click="uploadMap"
+        >
           Subir mapa
+        </button>
+        <button
+          v-if="this.modeMap === 'edit'"
+          type="button"
+          class="btn btn-primary"
+          @click="editMap"
+        >
+          Aceptar cambios
         </button>
       </footer>
     </form>
@@ -100,8 +113,9 @@ export default {
     return {
       uploadValue: 0,
       item: {},
-      pnjs: [],
-      totalPnjs: []
+      pnjs: "",
+      totalPnjs: [],
+      oldMapName: ""
     };
   },
   props: ["mapas", "mapInfo", "handleModal", "modeMap"],
@@ -158,6 +172,11 @@ export default {
     },
     uploadMap() {
       console.log(this.item);
+      if (this.validateName(this.item.name)) {
+        alert("Ese nombre ya esta en uso, favor cambialo por otro");
+        this.item.name = this.oldMapName;
+        return;
+      }
       this.item.pnjs = [];
       firebase
         .database()
@@ -166,6 +185,50 @@ export default {
         )
         .set(this.item);
       this.handleModal("sidebar-location", "hide");
+    },
+    editMap() {
+      console.log(this.item);
+      //Si le cambiamos el nombre al mapa
+      if (this.item.name != this.oldMapName) {
+        if (this.validateName(this.item.name)) {
+          alert("Ese nombre ya esta en uso, favor cambialo por otro");
+          return;
+        }
+        //Reasignamos el nuevo nombre cada Pnj del mapa (si tiene)
+        let mapPnjs = this.item.pnjs;
+        let pnjs = this.pnjs;
+        let newMapName = this.item.name;
+        if (this.item.pnjs) {
+          mapPnjs.forEach(function(mapPnj, index) {
+            pnjs[mapPnj].mapa = newMapName;
+          });
+        }
+        firebase
+          .database()
+          .ref(`/Aventuras/${this.$store.getters.getAventura}/Pnjs/`)
+          .set(pnjs);
+        //Borramos el viejo mapa con nombre viejo
+        let maps = this.mapas;
+        delete maps[this.oldMapName];
+        firebase
+          .database()
+          .ref(`/Aventuras/${this.$store.getters.getAventura}/mapas/`)
+          .set(maps);
+        firebase
+          .database()
+          .ref(`/Aventuras/${this.$store.getters.getAventura}/currentMap/`)
+          .set(this.item.name);
+      }
+      firebase
+        .database()
+        .ref(
+          `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.item.name}`
+        )
+        .set(this.item);
+      this.handleModal("sidebar-location", "hide");
+    },
+    validateName(name) {
+      return Object.keys(this.mapas).some(j => j === name);
     }
   },
   created() {
@@ -176,17 +239,14 @@ export default {
     ref.on("value", snapshot => {
       const aventura = snapshot.val();
       this.totalPnjs = Object.keys(aventura.Pnjs);
+      this.pnjs = aventura.Pnjs;
+      this.mapas = aventura.mapas;
     });
     if (this.modeMap === "edit") {
       console.log(this.modeMap);
       this.item = this.mapInfo;
       console.log(this.mapas);
-    }
-  },
-
-  watch: {
-    pnjs(newValue, oldValue) {
-      this.$set(this.item, "pnjs", newValue);
+      this.oldMapName = this.mapInfo.name;
     }
   }
 };

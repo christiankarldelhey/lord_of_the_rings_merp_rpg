@@ -2,7 +2,22 @@
   <div class="modal-body">
     <form class="">
       <div class="form-group">
-        <label for="examplePassword" class="">Subi la imagen</label>
+        <label class="">Selecciona una imagen para el punto</label>
+        <div class="col-12">
+          <img
+            v-for="(img, i) in imagesPoints"
+            :key="i"
+            width="45"
+            :src="img"
+            alt=""
+            class="mx-1"
+            style="cursor: pointer;"
+            @click="selectImg(img)"
+          />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="examplePassword" class="">O subi una imagen nueva</label>
         <input
           name="file"
           id="exampleFile"
@@ -168,8 +183,21 @@
         >
           Cancel
         </button>
-        <button type="button" class="btn btn-primary" @click="uploadPoint">
+        <button
+          v-if="modePoint != 'edit'"
+          type="button"
+          class="btn btn-primary"
+          @click="uploadPoint"
+        >
           Subir mapa
+        </button>
+        <button
+          v-if="modePoint === 'edit'"
+          type="button"
+          class="btn btn-primary"
+          @click="editPoint"
+        >
+          Aceptar cambios
         </button>
       </footer>
     </form>
@@ -181,6 +209,7 @@ import * as firebase from "firebase/app";
 import "firebase/storage";
 import "firebase/database";
 import Multiselect from "vue-multiselect";
+import ImagesPoints from "~/store/imagesPoints.json";
 
 export default {
   data() {
@@ -188,7 +217,10 @@ export default {
       currentMap: "",
       uploadValue: 0,
       aventura: "",
-      item: {},
+      item: {
+        url:
+          "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/Maps%2Fplain-circle%20(1).png?alt=media&token=4c105f89-205b-4173-b565-27cdf6c73047"
+      },
       currentSound: "Default",
       currentImage: "Default",
       soundList: {},
@@ -196,11 +228,17 @@ export default {
       newSoundName: "",
       newSoundUrl: "",
       newImgName: "",
-      newImgUrl: ""
+      newImgUrl: "",
+      imagesPoints: ImagesPoints,
+      oldPointName: "",
+      points: ""
     };
   },
   props: ["point", "handleModal", "modePoint"],
   methods: {
+    selectImg(src) {
+      this.item.url = src;
+    },
     uploadNewSound() {
       if (this.newSoundName != "" && this.newSoundUrl != "") {
         let list = this.soundList;
@@ -264,10 +302,19 @@ export default {
         }
       );
     },
+    validateName(name) {
+      return Object.keys(this.aventura.currentPercentagePos).some(
+        j => j === name
+      );
+    },
     uploadPoint() {
       this.item.currentSound = this.currentSound;
       this.item.currentImage = this.currentImage;
       console.log(this.item);
+      if (this.validateName(this.item.nombre)) {
+        alert("Ese nombre ya esta en uso, favor cambialo por otro");
+        return;
+      }
       firebase
         .database()
         .ref(
@@ -285,6 +332,57 @@ export default {
           .set([50, 50]);
       }
       this.handleModal("sidebar-point", "hide");
+    },
+
+    editPoint() {
+      console.log(this.item);
+      //Si le han cambiado el nombre
+      if (this.item.nombre != this.oldPointName) {
+        if (this.validateName(this.item.nombre)) {
+          alert("Ese nombre ya esta en uso, favor cambialo por otro");
+          return;
+        }
+        let points = this.points;
+        //Borro el punto con nombre viejo
+        delete points[this.oldPointName];
+        console.log("cambio");
+        firebase
+          .database()
+          .ref(
+            `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/puntos/`
+          )
+          .set(points);
+        //Borro antigua posicion con nombre viejo y se la adjudico al nuevo
+        let position = this.aventura.currentPosition;
+        let pointPosition = this.aventura.currentPosition[this.oldPointName];
+        delete position[this.oldPointName];
+        position[this.item.nombre] = pointPosition;
+        firebase
+          .database()
+          .ref(`/Aventuras/${this.$store.getters.getAventura}/currentPosition/`)
+          .set(position);
+        //Borro antigua posicion porcentual con nombre viejo y se la adjudico al nuevo
+        let percPosition = this.aventura.currentPercentagePos;
+        let pointPercPosition = this.aventura.currentPercentagePos[
+          this.oldPointName
+        ];
+        delete percPosition[this.oldPointName];
+        percPosition[this.item.nombre] = pointPercPosition;
+        firebase
+          .database()
+          .ref(
+            `/Aventuras/${this.$store.getters.getAventura}/currentPercentagePos/`
+          )
+          .set(percPosition);
+      }
+      //Subo el punto con el nombre cambiado
+      firebase
+        .database()
+        .ref(
+          `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/puntos/${this.item.nombre}`
+        )
+        .set(this.item);
+      this.handleModal("sidebar-point", "hide");
     }
   },
   created() {
@@ -295,6 +393,9 @@ export default {
     ref.on("value", snapshot => {
       const aventura = snapshot.val();
       this.aventura = aventura;
+      if (aventura.mapas[aventura.currentMap].puntos) {
+        this.points = aventura.mapas[aventura.currentMap].puntos;
+      }
       this.totalPnjs = Object.keys(aventura.Pnjs);
       this.currentMap = aventura.currentMap;
     });
@@ -309,6 +410,7 @@ export default {
     if (this.modePoint === "edit") {
       console.log(this.modePoint);
       this.item = this.point;
+      this.oldPointName = this.point.nombre;
       this.item.currentSound
         ? (this.currentSound = this.item.currentSound)
         : (this.currentSound = "Default");

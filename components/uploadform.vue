@@ -623,11 +623,11 @@ export default {
         this.inventario = newState;
         firebase
           .database()
-          .ref(`/${this.user}/inventario`)
+          .ref(`pjs/${this.user}/inventario`)
           .set(newState);
         firebase
           .database()
-          .ref(`/${this.user}/itemSelected`)
+          .ref(`pjs/${this.user}/itemSelected`)
           .set(newItem);
         this.handleModal("hide");
         //Create new item
@@ -637,11 +637,11 @@ export default {
         this.inventario = newState;
         firebase
           .database()
-          .ref(`/${this.user}/inventario`)
+          .ref(`pjs/${this.user}/inventario`)
           .set(newState);
         firebase
           .database()
-          .ref(`/${this.user}/itemSelected`)
+          .ref(`pjs/${this.user}/itemSelected`)
           .set(newItem);
         this.handleModal("hide");
         console.log("DATA WRITTEN");
@@ -653,7 +653,7 @@ export default {
       // this.toggle()
       firebase
         .database()
-        .ref(`/${this.user}/itemEditMode`)
+        .ref(`pjs/${this.user}/itemEditMode`)
         .set("none");
     }
   },

@@ -195,7 +195,7 @@ export default {
         let inventario = this.currentPoints[this.venta].inventario;
         firebase
           .database()
-          .ref(`/${this.user}/carrito/`)
+          .ref(`pjs/${this.user}/carrito/`)
           .set(inventario);
       }
       this.kartToggle = true;

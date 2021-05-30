@@ -98,14 +98,14 @@
           <div class="col-2 pl-0">
             <button
               @click="buyItems"
-              v-if="this.modal"
+              v-if="this.modal && this.user != 'Dj'"
               class="btn btn-merp px-4 mt-4"
             >
               Comprar
             </button>
             <button
               @click="resetCarrito"
-              v-if="this.modal"
+              v-if="this.modal && this.user != 'Dj'"
               class="btn btn-merp px-4 mt-4"
             >
               Reiniciar
@@ -262,7 +262,7 @@ export default {
         //Subo el nuevo inventario
         firebase
           .database()
-          .ref(`/${this.user}/inventario`)
+          .ref(`pjs/${this.user}/inventario`)
           .set(newState);
         this.resetCarrito();
       }
@@ -275,7 +275,7 @@ export default {
       let user = this.user;
       firebase
         .database()
-        .ref(`/${user}/itemEditMode`)
+        .ref(`pjs/${user}/itemEditMode`)
         .set(mode);
     },
     changeMoney(e, moneda) {
@@ -285,7 +285,7 @@ export default {
       this.item[moneda] = newValue;
       firebase
         .database()
-        .ref(`/${this.user}/itemSelected`)
+        .ref(`pjs/${this.user}/itemSelected`)
         .set(this.item);
       //Modifico el inventario general
       let newState = this.inventory;
@@ -295,13 +295,13 @@ export default {
       this.inventory = newState;
       firebase
         .database()
-        .ref(`/${this.user}/inventario`)
+        .ref(`pjs/${this.user}/inventario`)
         .set(newState);
     }
   },
   created() {
     this.user = this.$store.getters.getPj;
-    let ref = firebase.database().ref(`/${this.$store.getters.getPj}`);
+    let ref = firebase.database().ref(`pjs/${this.$store.getters.getPj}`);
     ref.on("value", snapshot => {
       const pj = snapshot.val();
       this.item = pj.itemSelected;

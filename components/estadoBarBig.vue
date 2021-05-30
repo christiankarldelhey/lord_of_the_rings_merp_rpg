@@ -481,7 +481,7 @@ export default {
       if (this.isPj(pjName)) {
         firebase
           .database()
-          .ref(`${pjName}`)
+          .ref(`pjs/${pjName}`)
           .set(this.tempInfo);
         this.getTotalEstado(pjName);
       } else {
@@ -505,7 +505,7 @@ export default {
       if (this.isPj(pj)) {
         firebase
           .database()
-          .ref(`/${pj}/estado/Actividad/total`)
+          .ref(`pjs/${pj}/estado/Actividad/total`)
           .set(newTotal);
       } else {
         firebase

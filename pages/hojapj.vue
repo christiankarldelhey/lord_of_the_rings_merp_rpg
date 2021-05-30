@@ -398,7 +398,7 @@ export default {
   },
   async created() {
     this.user = this.$store.getters.getPj;
-    let ref = await firebase.database().ref(`/${this.$store.getters.getPj}`);
+    let ref = await firebase.database().ref(`pjs/${this.$store.getters.getPj}`);
     ref.on("value", snapshot => {
       const pj = snapshot.val();
       this.currentPv = pj.currentPv;

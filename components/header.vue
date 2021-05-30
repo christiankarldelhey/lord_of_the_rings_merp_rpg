@@ -16,7 +16,7 @@
           />
         </a>
       </router-link>
-      <div style="max-width:150px">
+      <div style="max-width:120px">
         <p class="pt-3" style="font-weight: 500; font-size:15px;">
           {{ this.$store.getters.getAventura }}
           <small class="aventura-text"> - {{ this.aventura.currentMap }}</small>
@@ -107,7 +107,7 @@ export default {
       const aventura = snapshot.val();
       this.aventura = aventura;
     });
-    let ref2 = firebase.database().ref(`/${this.$store.getters.getPj}/`);
+    let ref2 = firebase.database().ref(`pjs/${this.$store.getters.getPj}/`);
     ref2.on("value", snapshot => {
       const pj = snapshot.val();
       this.min = pj.min;
