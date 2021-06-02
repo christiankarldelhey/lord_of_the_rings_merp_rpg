@@ -6,6 +6,9 @@
           <img src="@/static/img/tom2.png" height="50" alt="" />
         </a>
       </router-link>
+      <!-- <a href="https://merp-vue.firebaseio.com/.json" target="_blank"
+        >Download</a
+      > -->
       <router-link v-if="user !== 'Dj'" to="/aventuras">
         <a class="navbar-brand navbar-brand wrapper-img-inventario">
           <img

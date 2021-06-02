@@ -14,6 +14,17 @@
       class="background-stone"
       style="height:calc(100vh - 56px);"
     >
+      <p>
+        Soma
+        <br />
+        {{ mapPosition }} <br />
+        X:
+        {{ (aventura.currentPercentagePos["Soma"][0] * windowWidth) / 100 }} Y:
+        {{ (aventura.currentPercentagePos["Soma"][1] * windowHeight) / 100 }}
+        <br />
+        %
+        {{ aventura.currentPercentagePos["Soma"] }}
+      </p>
       <panZoom
         style="width: 100%; height: 100%; border: solid 0px silver;"
         ref="panZoomItem"
@@ -113,6 +124,7 @@ export default {
         shadowOffset: 10,
         shadowOpacity: 0.5
       },
+      mapPosition: "",
       position: null,
       mapas: null,
       currentMap: "",
@@ -233,12 +245,6 @@ export default {
     handleDragStart(e) {
       this.isDragging = true;
       this.$refs["panZoomItem"].$panZoomInstance.pause();
-      // instance.isPaused(); //  returns false
-      // instance.pause(); //  Pauses event handling
-      // instance.isPaused(); //  returns true now
-      // instance.resume(); //  Resume panzoom
-      // instance.isPaused(); //  returns false again
-
       this.currentPlayer = e.target.attrs.image.id;
       //console.log(e.target.attrs.image.id)
       firebase
@@ -252,6 +258,7 @@ export default {
       this.isDragging = false;
       this.$refs["panZoomItem"].$panZoomInstance.resume();
       let position = [e.target.x(), e.target.y()];
+      this.mapPosition = position;
       firebase
         .database()
         .ref(
@@ -405,19 +412,8 @@ canvas img {
   width: 100% !important;
   height: 100% !important;
   overflow: hidden;
-  /* ATARDECER */
-  /* filter: brightness(80%) grayscale(20%) !important; */
-  /* NUBLADO */
-
-  /* NOCHE */
-  /* filter: brightness(55%) !important; */
 }
 canvas {
-  /* pointer-events: all!important; */
-  /* ATARDECER */
-  /* background: rgba(245, 55, 55, 0.07) !important; */
-  /* NOCHE */
-  /* background: rgba(0, 0, 120, 0.317) !important; */
 }
 .Noche-oscura canvas,
 .Noche-luminosa canvas {
@@ -425,9 +421,6 @@ canvas {
 }
 .Noche-oscura .layer {
   filter: brightness(55%) !important;
-}
-.Noche-luminosa .layer {
-  filter: brightness(75%) !important;
 }
 .Atardecer-amanecer canvas {
   background: rgba(245, 55, 55, 0.08) !important;
