@@ -1,7 +1,7 @@
 <template>
   <div :class="luz" v-if="aventura !== null" class="aventuras">
     <div
-      v-if="isLoading === true"
+      v-if="isLoading === true && windowHeight === 0 && windowWidth === 0"
       class="background-stone"
       style="height:100vh"
     >
@@ -14,26 +14,6 @@
       class="background-stone"
       style="height:calc(100vh - 56px);"
     >
-      <p>
-        BD:
-        <br />
-        -->: {{ parseInt(BdPosition[0]) }}/1422 V:
-        {{ parseInt(BdPosition[1]) }}/740
-        <br />
-        -->:
-        {{
-          parseInt(
-            (aventura.currentPercentagePos["Soma"][0] * windowWidth) / 100
-          )
-        }}/{{ windowWidth }}
-        {{ parseInt(aventura.currentPercentagePos["Soma"][0]) }}% V:
-        {{
-          parseInt(
-            (aventura.currentPercentagePos["Soma"][1] * windowHeight) / 100
-          )
-        }}/{{ windowHeight }}
-        {{ parseInt(aventura.currentPercentagePos["Soma"][1]) }}%
-      </p>
       <panZoom
         style="width: 100%; height: 100%; border: solid 0px silver;"
         ref="panZoomItem"
@@ -41,9 +21,11 @@
         <v-stage
           ref="stage"
           :config="stageSize"
-          class="layer"
+          class="layer pedo"
           :style="{
-            backgroundImage: `url(${aventura.mapas[aventura.currentMap].url})`
+            backgroundImage: `url(${aventura.mapas[aventura.currentMap].url})`,
+            width: `${windowWidth}px`,
+            height: `${windowHeight}px`
           }"
         >
           <v-layer ref="layer">
@@ -110,8 +92,8 @@ import VueZoomer from "vue-zoomer";
 import VueKonva from "vue-konva";
 import panZoom from "vue-panzoom";
 
-const width = 1418;
-const height = 797;
+// const width = 1418;
+// const height = 797;
 
 export default {
   data() {
@@ -133,21 +115,20 @@ export default {
         shadowOffset: 10,
         shadowOpacity: 0.5
       },
-      BdPosition: "",
       position: null,
       mapas: null,
       currentMap: "",
       percentagePos: null,
-      windowWidth: width,
-      windowHeight: height,
+      windowWidth: 0,
+      windowHeight: 0,
       aventura: null,
       isLoading: true,
       user: "",
       currentPlayer: "",
       focusOnPlayer: "",
       stageSize: {
-        width: width,
-        height: height
+        width: 0,
+        height: 0
       },
       pnjs: {},
       pjs: {},
@@ -279,6 +260,18 @@ export default {
     isAPoint(param) {
       return this.pointNames.some(j => j === param);
     },
+    getMapSize() {
+      let img = new Image();
+      img.onload = () => {
+        console.log(`the image dimensions are ${img.width}x${img.height}`);
+        this.stageSize.width = img.width;
+        this.stageSize.height = img.height;
+        this.windowWidth = img.width;
+        this.windowHeight = img.height;
+      };
+      img.src = this.aventura.mapas[this.currentMap].url;
+      console.log(img.src);
+    },
     //Calculo el tamaño en porcentaje y lo mando a firebase
     getPercentage(position) {
       let porcentajeWidth = (position[0] * 100) / this.windowWidth;
@@ -303,13 +296,14 @@ export default {
       this.$forceUpdate;
     }
   },
-  // computed: {
-  //   userStyle() {
-  //     return {
-  //       "--user-zoom-translate": this.position
-  //     };
-  //   }
-  // },
+  computed: {
+    cssVars() {
+      return {
+        "--width": this.windowWidth,
+        "--height": this.windowHeight
+      };
+    }
+  },
   created() {
     // console.log("created!!!!");
     this.user = this.$store.getters.getPj;
@@ -321,7 +315,6 @@ export default {
       const aventura = snapshot.val();
       this.aventura = aventura;
       this.currentMap = aventura.currentMap;
-      this.BdPosition = aventura.currentPosition.Soma;
       //CARGO LOS PNJS
       let pnjs = this.aventura.Pnjs;
       let pnjNames = [];
@@ -370,8 +363,8 @@ export default {
         image.src = srcs[index];
         image.id = player;
         image.ref = player;
-        image.width = this.isAPoint(player) ? 22 : 27;
-        image.height = this.isAPoint(player) ? 22 : 27;
+        image.width = this.isAPoint(player) ? 38 : 42;
+        image.height = this.isAPoint(player) ? 38 : 42;
         image.onload = () => {
           imageLoaded++;
           // console.log(imageLoaded, jugadores.length, jugadores);
@@ -395,6 +388,7 @@ export default {
       const luz = snapshot.val();
       this.luz = luz;
     });
+    this.getMapSize();
   },
   //DETECTO EL CAMBIO DE TAMAÑO
   mounted() {
@@ -421,8 +415,8 @@ canvas img {
   /* background-position: center; */
   /* width: 100% !important;
   height: 100% !important; */
-  width: 1418px;
-  height: 797px;
+  /* width: var(--width) !important;
+  height: var(--height) !important; */
   overflow: hidden;
 }
 canvas {
