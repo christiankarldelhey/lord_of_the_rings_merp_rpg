@@ -281,8 +281,8 @@ export default {
     },
     //Calculo el tamaño en porcentaje y lo mando a firebase
     getPercentage(position) {
-      let porcentajeWidth = (position[0] * 100) / windowWidth;
-      let porcentajeHeight = (position[1] * 100) / windowHeight;
+      let porcentajeWidth = (position[0] * 100) / this.windowWidth;
+      let porcentajeHeight = (position[1] * 100) / this.windowHeight;
       this.percentagePos = [porcentajeWidth, porcentajeHeight];
       firebase
         .database()
