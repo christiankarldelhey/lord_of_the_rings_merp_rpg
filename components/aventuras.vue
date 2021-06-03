@@ -110,8 +110,8 @@ import VueZoomer from "vue-zoomer";
 import VueKonva from "vue-konva";
 import panZoom from "vue-panzoom";
 
-const width = 1418;
-const height = 797;
+const width = window.innerWidth;
+const height = window.innerHeight;
 
 export default {
   data() {
@@ -162,8 +162,8 @@ export default {
   methods: {
     //Recibe el width y height cuando cambias el tamaño y lleva al data
     onResize() {
-      // this.windowHeight = window.innerHeight;
-      // this.windowWidth = window.innerWidth;
+      this.windowHeight = window.innerHeight;
+      this.windowWidth = window.innerWidth;
     },
     //Reconoce el click en los PJ y lo pasa a firebase
     clickPj(e) {
@@ -419,10 +419,10 @@ canvas img {
   background-size: contain !important;
   background-repeat: no-repeat !important;
   /* background-position: center; */
-  /* width: 100% !important;
-  height: 100% !important; */
-  width: 1418px;
-  height: 797px;
+  width: 100% !important;
+  height: 100% !important;
+  /* width: 1440px;
+  height: 798px; */
   overflow: hidden;
 }
 canvas {
