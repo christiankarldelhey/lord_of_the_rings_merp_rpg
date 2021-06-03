@@ -15,15 +15,24 @@
       style="height:calc(100vh - 56px);"
     >
       <p>
-        Soma
+        BD:
         <br />
-        {{ mapPosition }} <br />
-        X:
-        {{ (aventura.currentPercentagePos["Soma"][0] * windowWidth) / 100 }} Y:
-        {{ (aventura.currentPercentagePos["Soma"][1] * windowHeight) / 100 }}
+        -->: {{ parseInt(BdPosition[0]) }}/1422 V:
+        {{ parseInt(BdPosition[1]) }}/740
         <br />
-        %
-        {{ aventura.currentPercentagePos["Soma"] }}
+        -->:
+        {{
+          parseInt(
+            (aventura.currentPercentagePos["Soma"][0] * windowWidth) / 100
+          )
+        }}/{{ windowWidth }}
+        {{ parseInt(aventura.currentPercentagePos["Soma"][0]) }}% V:
+        {{
+          parseInt(
+            (aventura.currentPercentagePos["Soma"][1] * windowHeight) / 100
+          )
+        }}/{{ windowHeight }}
+        {{ parseInt(aventura.currentPercentagePos["Soma"][1]) }}%
       </p>
       <panZoom
         style="width: 100%; height: 100%; border: solid 0px silver;"
@@ -101,8 +110,8 @@ import VueZoomer from "vue-zoomer";
 import VueKonva from "vue-konva";
 import panZoom from "vue-panzoom";
 
-const width = window.innerWidth;
-const height = window.innerHeight;
+const width = 1418;
+const height = 797;
 
 export default {
   data() {
@@ -124,7 +133,7 @@ export default {
         shadowOffset: 10,
         shadowOpacity: 0.5
       },
-      mapPosition: "",
+      BdPosition: "",
       position: null,
       mapas: null,
       currentMap: "",
@@ -153,8 +162,8 @@ export default {
   methods: {
     //Recibe el width y height cuando cambias el tamaño y lleva al data
     onResize() {
-      this.windowHeight = window.innerHeight;
-      this.windowWidth = window.innerWidth;
+      // this.windowHeight = window.innerHeight;
+      // this.windowWidth = window.innerWidth;
     },
     //Reconoce el click en los PJ y lo pasa a firebase
     clickPj(e) {
@@ -272,8 +281,8 @@ export default {
     },
     //Calculo el tamaño en porcentaje y lo mando a firebase
     getPercentage(position) {
-      let porcentajeWidth = (position[0] * 100) / innerWidth;
-      let porcentajeHeight = (position[1] * 100) / innerHeight;
+      let porcentajeWidth = (position[0] * 100) / windowWidth;
+      let porcentajeHeight = (position[1] * 100) / windowHeight;
       this.percentagePos = [porcentajeWidth, porcentajeHeight];
       firebase
         .database()
@@ -312,6 +321,7 @@ export default {
       const aventura = snapshot.val();
       this.aventura = aventura;
       this.currentMap = aventura.currentMap;
+      this.BdPosition = aventura.currentPosition.Soma;
       //CARGO LOS PNJS
       let pnjs = this.aventura.Pnjs;
       let pnjNames = [];
@@ -409,8 +419,10 @@ canvas img {
   background-size: contain !important;
   background-repeat: no-repeat !important;
   /* background-position: center; */
-  width: 100% !important;
-  height: 100% !important;
+  /* width: 100% !important;
+  height: 100% !important; */
+  width: 1418px;
+  height: 797px;
   overflow: hidden;
 }
 canvas {
