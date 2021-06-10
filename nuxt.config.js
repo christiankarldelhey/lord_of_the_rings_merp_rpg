@@ -95,7 +95,8 @@ export default {
       }
     ],
     'nuxt-vue-multiselect',
-    'cookie-universal-nuxt'
+    'cookie-universal-nuxt',
+    '@nuxtjs/axios'
   ],
   /*
    ** Build configuration

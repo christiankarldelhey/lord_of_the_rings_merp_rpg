@@ -355,7 +355,7 @@ export default {
           duracion: 0
         },
         Visible: {
-          status: true
+          status: false
         },
         salud: "saludable",
         Aturdido: {

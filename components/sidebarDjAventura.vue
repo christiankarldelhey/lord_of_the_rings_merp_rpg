@@ -70,9 +70,11 @@
         id="accordion-8"
         accordion="my-accordion"
         role="tabpanel"
+        
       >
           <b-list-group 
           class="pnj-cards maps-list"
+          style="max-height: 240px !important; overflow:scroll;"
           flush>
             <b-list-group-item
             @click="changeMap(location.name)"
@@ -116,10 +118,10 @@
             </upload-location>
           </b-modal>
     </b-card> 
-    <div v-if="this.mapas[this.currentMap]">
-      
+    <div class="col-12" v-if="this.mapas[this.currentMap]">
+      <div class="row">
       <p v-if="this.mapas[this.currentMap].description" class="px-2 mt-3">Descripción: <br>{{this.mapas[this.currentMap].description}}</p>
-      <div class="form-group col-8">
+      <div class="form-group mt-3 col-12">
         <label for="luz" class="">Luz del mapa</label>
         <select
           v-model="luz"
@@ -136,8 +138,15 @@
           <option>Atardecer-amanecer</option>
         </select>
       </div>
-      <div class="col-4">
-        
+      <div class="form-group col-12">
+        <label for="pjsSize" class="">Tamaño Pjs</label>
+        <b-input-group>
+    <b-form-input type="number" v-model="pjsSize"></b-form-input>
+    <b-input-group-append>
+      <b-button text="Button" style="border-color:transparent;" @click="changeSize" class="btn-merp ml-0">Aceptar</b-button>
+    </b-input-group-append>
+  </b-input-group>
+      </div>
       </div>
     </div>
 
@@ -159,6 +168,7 @@
   :currentMap = this.currentMap
   :modePoint = this.modePoint
   :pointCat = this.pointCat
+  :aventuraTitle = this.aventura.title
   >
 
   </sidebar-dj-puntos>
@@ -252,17 +262,22 @@ import 'firebase/database';
         currentMap: '',
         mapas: {},
         pnjs: {},
+        pjs: "",
         pnjsMapa: null,
         hojaPnjCat: 'descripcion',
         pointCat: 'descripcion',
         focusOnPlayer: "",
         luz:"Dia-despejado",
+        pjsSize: 45,
       }
     },
     methods: {
       changeLight(e){
         console.log(e.target.value)
         firebase.database().ref(`/Clima/luz`).set(e.target.value);
+      },
+      changeSize(){
+        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/pjsSize`).set(this.pjsSize);
       },
       editPoint(mode){
         this.modePoint = mode;
@@ -287,6 +302,16 @@ import 'firebase/database';
         console.log(this.currentMap)
         firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentMap`).set(param);
         firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentPlayer`).set('Soma');
+        let configName = 'Config ' + param;
+        if(this.aventura.currentPercentagePos[configName]){
+          let newState = this.aventura.currentPercentagePos;
+          let initialPos = newState[configName];
+          let pjs = this.pjs;
+          pjs.forEach(function(player, index) {
+            newState[player] = initialPos;
+          });
+          firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentPercentagePos`).set(newState);
+        }
         return
         }else{
           alert("No se puede cambiar de mapa en el medio de un asalto!");
@@ -373,6 +398,9 @@ import 'firebase/database';
         this.pnjsMapa = aventura.mapas[aventura.currentMap].pnjs;
         this.mapas = aventura.mapas;
         this.currentMap = aventura.currentMap;
+        if (aventura.mapas[aventura.currentMap].pjsSize) {
+        this.pjsSize = aventura.mapas[aventura.currentMap].pjsSize;
+      }
         this.currentPj = aventura.currentPlayer;
         this.puntos = aventura.mapas[aventura.currentMap].puntos;
         this.playerTurn = aventura.playerTurn
@@ -382,6 +410,11 @@ import 'firebase/database';
         ref2.on('value', snapshot => {
         const luz = snapshot.val();
         this.luz = luz;
+        });
+        let ref4 = firebase.database().ref(`/`);
+        ref4.on('value', snapshot => {
+        const game = snapshot.val();
+        this.pjs = Object.keys(game.pjs);
         });
     },
     

@@ -22,7 +22,10 @@
                 style="height:45px; width:45px;"
               />
               <span class="pl-2">
-                {{ punto.nombre }} ({{ punto.type }})
+                {{ punto.nombre }}
+                <span v-if="punto.type != 'Configuracion'"
+                  >({{ punto.type }})</span
+                >
                 <span>
                   <i
                     aria-hidden="true"
@@ -106,17 +109,28 @@
                 <li>
                   {{ this.currentPoint.nombre }} ({{ this.currentPoint.type }})
                 </li>
-                <li>{{ this.currentPoint.movilidad }}</li>
+                <li>
+                  <b-form-checkbox
+                    id="checkbox-1"
+                    v-model="currentPoint.movilidad"
+                    name="checkbox-1"
+                    value="Inmovil"
+                    unchecked-value="Movil"
+                    @change="uploadToDb"
+                  >
+                    {{ this.currentPoint.movilidad }}
+                  </b-form-checkbox>
+                </li>
               </ul>
-              <div class="btn-merp btn mb-2" @click="editPoint('edit')">
-                Editar punto
-              </div>
+              <button class="btn-merp btn" @click="editPoint('edit')">
+                Editar
+              </button>
               <button
                 :disabled="btnDisabled"
                 class="btn-merp btn"
                 @click="ambientPoint"
               >
-                Ambientar este punto
+                Ambientar
               </button>
             </div>
           </div>
@@ -164,9 +178,19 @@ export default {
     "mapas",
     "currentMap",
     "modePoint",
-    "pointCat"
+    "pointCat",
+    "aventuraTitle"
   ],
   methods: {
+    uploadToDb() {
+      console.log("holas");
+      firebase
+        .database()
+        .ref(
+          `/Aventuras/${this.aventuraTitle}/mapas/${this.currentMap}/puntos/${this.currentPoint.nombre}/movilidad`
+        )
+        .set(this.currentPoint.movilidad);
+    },
     ambientPoint() {
       if (this.currentPoint.currentSound) {
         firebase

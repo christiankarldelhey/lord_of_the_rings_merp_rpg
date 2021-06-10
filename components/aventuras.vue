@@ -21,18 +21,19 @@
         <v-stage
           ref="stage"
           :config="stageSize"
-          class="layer pedo"
+          :class="['layer', lantern ? 'lantern' : 'normal']"
           :style="{
             backgroundImage: `url(${aventura.mapas[aventura.currentMap].url})`,
             width: `${windowWidth}px`,
-            height: `${windowHeight}px`
+            height: `${windowHeight}px`,
+            '--userX': `${mapPosition[0]}px`,
+            '--userY': `${mapPosition[1]}px`
           }"
         >
           <v-layer ref="layer">
             <v-image
               v-for="(pj, i) in Object.keys(pjs)"
               :key="i"
-              id="hola"
               @click="clickPj($event, i)"
               @dblclick="dblClick($event)"
               @mouseover="showTag($event, i)"
@@ -50,7 +51,7 @@
                 stroke: 'white',
                 tension: 1,
                 strokeWidth: 0.2,
-                shadowOffsetX: 0,
+                shadowOffsetX: 1,
                 shadowOffsetY: 0,
                 shadowBlur: 10,
                 shadowColor: pj === aventura.playerTurn ? 'yellow' : 'black',
@@ -59,6 +60,25 @@
                 rotation: 0
               }"
             />
+            <!-- <v-shape
+              :config="{
+                sceneFunc: function(context, shape) {
+                  context.beginPath();
+                  context.moveTo(20, 90);
+                  context.lineTo(220, 80);
+                  context.quadraticCurveTo(150, 300, 260, 170);
+                  context.closePath();
+
+                  // special Konva.js method
+                  context.fillStrokeShape(shape);
+                },
+                fill: '#00D2FF',
+                stroke: 'black',
+                strokeWidth: 4,
+                draggable: true
+              }"
+            /> -->
+
             <v-label
               v-if="showPointTag && this.user === 'Dj'"
               :config="{
@@ -98,7 +118,10 @@ import panZoom from "vue-panzoom";
 export default {
   data() {
     return {
+      lantern: false,
+      allPlayers: [],
       showPointTag: false,
+      pjsSize: 45,
       tagText: "texto inicial",
       tagPosition: {
         x: 170,
@@ -115,7 +138,7 @@ export default {
         shadowOffset: 10,
         shadowOpacity: 0.5
       },
-      position: null,
+      mapPosition: [50, 50],
       mapas: null,
       currentMap: "",
       percentagePos: null,
@@ -260,18 +283,6 @@ export default {
     isAPoint(param) {
       return this.pointNames.some(j => j === param);
     },
-    getMapSize() {
-      let img = new Image();
-      img.onload = () => {
-        console.log(`the image dimensions are ${img.width}x${img.height}`);
-        this.stageSize.width = img.width;
-        this.stageSize.height = img.height;
-        this.windowWidth = img.width;
-        this.windowHeight = img.height;
-      };
-      img.src = this.aventura.mapas[this.currentMap].url;
-      console.log(img.src);
-    },
     //Calculo el tamaño en porcentaje y lo mando a firebase
     getPercentage(position) {
       let porcentajeWidth = (position[0] * 100) / this.windowWidth;
@@ -294,14 +305,19 @@ export default {
     },
     currentMap(newWidth, oldWidth) {
       this.$forceUpdate;
-    }
-  },
-  computed: {
-    cssVars() {
-      return {
-        "--width": this.windowWidth,
-        "--height": this.windowHeight
-      };
+    },
+    focusOnPlayer() {
+      if (
+        this.user === "Dj" &&
+        !this.aventura.mapas[this.aventura.currentMap].revealAll
+      ) {
+        if (this.allPlayers.some(name => name === this.focusOnPlayer)) {
+          this.mapPosition = this.aventura.currentPosition[this.focusOnPlayer];
+          this.lantern = true;
+        } else {
+          this.lantern = false;
+        }
+      }
     }
   },
   created() {
@@ -315,6 +331,9 @@ export default {
       const aventura = snapshot.val();
       this.aventura = aventura;
       this.currentMap = aventura.currentMap;
+      if (aventura.mapas[aventura.currentMap].pjsSize) {
+        this.pjsSize = aventura.mapas[aventura.currentMap].pjsSize;
+      }
       //CARGO LOS PNJS
       let pnjs = this.aventura.Pnjs;
       let pnjNames = [];
@@ -348,6 +367,14 @@ export default {
         "Icaro",
         ...pnjNames
       ];
+      this.allPlayers = [
+        "Biriuk",
+        "Soma",
+        "Baader",
+        "Lolindir",
+        "Icaro",
+        ...pnjNames
+      ];
       let srcs = [
         ...pointUrls,
         "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fcircle-cropped%20(12).png?alt=media&token=0c94f67c-0966-4eb1-a979-896b0f6b372d",
@@ -358,13 +385,23 @@ export default {
         ...pnjUrls
       ];
       // console.log(pnjNames, pnjUrls)
+      this.stageSize.width = this.aventura.mapas[
+        this.aventura.currentMap
+      ].size[0];
+      this.stageSize.height = this.aventura.mapas[
+        this.aventura.currentMap
+      ].size[1];
+      this.windowWidth = this.aventura.mapas[this.aventura.currentMap].size[0];
+      this.windowHeight = this.aventura.mapas[this.aventura.currentMap].size[1];
       jugadores.forEach(function(player, index) {
         const image = new window.Image();
         image.src = srcs[index];
         image.id = player;
         image.ref = player;
-        image.width = this.isAPoint(player) ? 38 : 42;
-        image.height = this.isAPoint(player) ? 38 : 42;
+        image.width = this.isAPoint(player) ? this.pjsSize * 0.9 : this.pjsSize;
+        image.height = this.isAPoint(player)
+          ? this.pjsSize * 0.9
+          : this.pjsSize;
         image.onload = () => {
           imageLoaded++;
           // console.log(imageLoaded, jugadores.length, jugadores);
@@ -388,7 +425,18 @@ export default {
       const luz = snapshot.val();
       this.luz = luz;
     });
-    this.getMapSize();
+    if (
+      this.user != "Dj" &&
+      !this.aventura.mapas[this.aventura.currentMap].revealAll
+    ) {
+      this.mapPosition = [
+        (this.aventura.currentPercentagePos[this.user][0] * this.windowWidth) /
+          100,
+        (this.aventura.currentPercentagePos[this.user][1] * this.windowHeight) /
+          100
+      ];
+      this.lantern = true;
+    }
   },
   //DETECTO EL CAMBIO DE TAMAÑO
   mounted() {
@@ -409,18 +457,12 @@ canvas img {
 }
 
 .layer {
-  /* background-image: url("https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fposada.jpg?alt=media&token=55b4fc43-b0a0-40f4-b1ec-2e750c4536ed")!important; */
   background-size: contain !important;
   background-repeat: no-repeat !important;
-  /* background-position: center; */
-  /* width: 100% !important;
-  height: 100% !important; */
-  /* width: var(--width) !important;
-  height: var(--height) !important; */
   overflow: hidden;
 }
-canvas {
-}
+
+/* LUZ */
 .Noche-oscura canvas,
 .Noche-luminosa canvas {
   background: rgba(0, 0, 120, 0.317) !important;
@@ -435,9 +477,31 @@ canvas {
   filter: brightness(80%) grayscale(20%) !important;
 }
 .Dia-nublado canvas {
-  background: rgba(92, 92, 92, 0.06) !important;
+  background: rgba(92, 92, 92, 0.03) !important;
 }
 .Dia-nublado .layer {
-  filter: brightness(70%) grayscale(50%) !important;
+  filter: brightness(80%) grayscale(40%) !important;
+}
+
+/* Flashlight Overlay */
+.lantern {
+  cursor: none;
+}
+.lantern:before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 25vmax at var(--userX) var(--userY),
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.5) 80%,
+    rgba(0, 0, 0, 0.95) 100%
+  );
+  /* background: 
+    linear-gradient(to bottom, transparent 50%, black 50%),
+    radial-gradient(circle closest-side, #00bffb, black); */
 }
 </style>

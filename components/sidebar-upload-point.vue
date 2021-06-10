@@ -54,6 +54,7 @@
           <option>Venta</option>
           <option>Objeto contenedor</option>
           <option>Punto</option>
+          <option>Configuracion</option>
         </select>
       </div>
       <div class="form-group">
@@ -190,6 +191,9 @@
           @click="uploadPoint"
         >
           Subir mapa
+        </button>
+        <button type="button" class="btn btn-danger" @click="deletePoint">
+          Borrar punto
         </button>
         <button
           v-if="modePoint === 'edit'"
@@ -333,8 +337,37 @@ export default {
       }
       this.handleModal("sidebar-point", "hide");
     },
-
+    deletePoint() {
+      let points = this.points;
+      //Borro el punto con nombre viejo
+      delete points[this.item.nombre];
+      firebase
+        .database()
+        .ref(
+          `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/puntos/`
+        )
+        .set(points);
+      //Borro antigua posicion con nombre viejo y se la adjudico al nuevo
+      let position = this.aventura.currentPosition;
+      delete position[this.item.nombre];
+      firebase
+        .database()
+        .ref(`/Aventuras/${this.$store.getters.getAventura}/currentPosition/`)
+        .set(position);
+      //Borro antigua posicion porcentual con nombre viejo y se la adjudico al nuevo
+      let percPosition = this.aventura.currentPercentagePos;
+      delete percPosition[this.item.nombre];
+      firebase
+        .database()
+        .ref(
+          `/Aventuras/${this.$store.getters.getAventura}/currentPercentagePos/`
+        )
+        .set(percPosition);
+      this.handleModal("sidebar-point", "hide");
+    },
     editPoint() {
+      this.item.currentSound = this.currentSound;
+      this.item.currentImage = this.currentImage;
       console.log(this.item);
       //Si le han cambiado el nombre
       if (this.item.nombre != this.oldPointName) {

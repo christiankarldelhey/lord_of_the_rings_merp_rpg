@@ -1,11 +1,13 @@
 <template>
   <header class="header-wrapper">
     <nav class="header px-4 navbar navbar-expand-md">
-      <router-link v-if="user === 'Dj'" to="/inventario-general">
-        <a class="navbar-brand navbar-brand wrapper-img-inventario">
-          <img src="@/static/img/tom2.png" height="50" alt="" />
-        </a>
-      </router-link>
+      <div
+        v-if="this.user === 'Dj'"
+        @click="downloadItem"
+        class="navbar-brand navbar-brand wrapper-img-inventario"
+      >
+        <img src="@/static/img/tom2.png" height="50" alt="" />
+      </div>
       <!-- <a href="https://merp-vue.firebaseio.com/.json" target="_blank"
         >Download</a
       > -->
@@ -43,7 +45,7 @@
         <ul class="ml-auto navbar-nav">
           <li v-if="user !== 'Dj'" class="pt-1 float-left nav-item">
             <a class="nav-link">
-              <router-link to="/hojapj">Hoja de Pj</router-link>
+              <router-link to="/hojapj">Hoja Pj</router-link>
             </a>
           </li>
           <li v-if="user !== 'Dj'" class="pt-1 float-left nav-item">
@@ -68,7 +70,7 @@
           </li>
           <li class="pt-1 mr-3 float-left nav-item">
             <a class="nav-link">
-              <router-link to="/mapa">Tierra Media</router-link>
+              <router-link to="/mapa">Mapa</router-link>
             </a>
           </li>
           <weather :user="this.user"> </weather>
@@ -82,6 +84,7 @@
 import Weather from "~/components/header-weather.vue";
 import SurvivalTab from "~/components/header-survival-tab.vue";
 import VuePlyr from "vue-plyr";
+import FileSaver from "file-saver";
 import * as firebase from "firebase/app";
 import "firebase/storage";
 import "firebase/database";
@@ -121,6 +124,30 @@ export default {
       this.currentSound = amb.currentSound;
       this.soundList = amb.soundList;
     });
+  },
+  methods: {
+    downloadItem() {
+      let gameData;
+      let date = new Date().toLocaleString().replace(",", "");
+      // console.log(date);
+      let fileName =
+        this.$store.getters.getAventura +
+        "_" +
+        this.aventura.currentMap +
+        "_" +
+        date;
+      let ref4 = firebase.database().ref(`/`);
+      ref4.on("value", snapshot => {
+        const game = snapshot.val();
+        gameData = game;
+        // console.log(gameData);
+      });
+      gameData = JSON.stringify(gameData);
+      var blob = new Blob([gameData], {
+        type: "application/json; charset=utf-8"
+      });
+      FileSaver.saveAs(blob, fileName + ".json");
+    }
   }
 };
 </script>

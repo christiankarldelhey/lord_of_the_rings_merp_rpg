@@ -43,6 +43,15 @@
           <option>Negocio</option>
         </select>
       </div>
+      <div class="form-group">
+        <label for="type" class=""
+          >Revelar totalidad del mapa a los jugadores?</label
+        >
+        <select name="type" id="type" class="form-control" v-model="revealAll">
+          <option>Niebla de Guerra</option>
+          <option>Mapa revelado</option>
+        </select>
+      </div>
       <div>
         <!-- <label class="typo__label">Personajes no jugadores del mapa</label>
         <multiselect
@@ -112,14 +121,55 @@ export default {
   data() {
     return {
       uploadValue: 0,
+      revealAll: "Mapa revelado",
       item: {},
       pnjs: "",
       totalPnjs: [],
-      oldMapName: ""
+      oldMapName: "",
+      configTemplate: {
+        currentImage: "Default",
+        currentSound: "Default",
+        movilidad: "Movil",
+        nombre: "",
+        desc:
+          "Este punto es para configurar el mapa. Le podes agregar sonido e imagen para ambientarlo. La posicion en la que lo dejes va ser en la que empiecen los jugadores al entrar al mapa. Tambien podes agregarle un inventario si se trata de un negocio",
+        type: "Configuracion",
+        url:
+          "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/Maps%2Fgear-hammer.png?alt=media&token=bb4aec37-c881-4f1d-a448-14896bbcdc74"
+      }
     };
   },
   props: ["mapas", "mapInfo", "handleModal", "modeMap"],
   methods: {
+    getMapSize() {
+      // debugger;
+      let img = new Image();
+      img.src = this.item.url;
+      console.log(img.src);
+      img.onload = () => {
+        console.log(`the image dimensions are ${img.width}x${img.height}`);
+        let imgWidth = img.width;
+        let imgHeight = img.height;
+        if (img.width > 1400 || img.height > 1400) {
+          if (img.width > img.height) {
+            imgWidth = 1400;
+            imgHeight = (1400 * img.height) / img.width;
+            console.log("mas ancho que alto", imgWidth, imgHeight);
+          }
+          if (img.height > img.width) {
+            imgHeight = 1400;
+            imgWidth = (1400 * img.width) / img.height;
+            console.log("mas alto que ancho", imgWidth, imgHeight);
+          }
+          if (img.height === img.width) {
+            imgHeight = 1400;
+            imgWidth = 1400;
+            console.log("iguales", imgWidth, imgHeight);
+          }
+        }
+        this.item.size = [imgWidth, imgHeight];
+      };
+    },
     deleteMap(map) {
       if (
         window.confirm(
@@ -178,17 +228,35 @@ export default {
         return;
       }
       this.item.pnjs = [];
+      this.getMapSize();
+      let configName = "Config " + this.item.name;
+      this.configTemplate.nombre = configName;
+      this.revealAll === "Mapa revelado"
+        ? (this.item.revealAll = true)
+        : (this.item.revealAll = false);
+      this.item.puntos = {};
+      this.item.puntos[configName] = this.configTemplate;
       firebase
         .database()
         .ref(
           `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.item.name}`
         )
         .set(this.item);
+      firebase
+        .database()
+        .ref(
+          `/Aventuras/${this.$store.getters.getAventura}/currentPercentagePos/${configName}`
+        )
+        .set([50, 50]);
       this.handleModal("sidebar-location", "hide");
     },
     editMap() {
       console.log(this.item);
       //Si le cambiamos el nombre al mapa
+      this.getMapSize();
+      this.revealAll === "Mapa revelado"
+        ? (this.item.revealAll = true)
+        : (this.item.revealAll = false);
       if (this.item.name != this.oldMapName) {
         if (this.validateName(this.item.name)) {
           alert("Ese nombre ya esta en uso, favor cambialo por otro");

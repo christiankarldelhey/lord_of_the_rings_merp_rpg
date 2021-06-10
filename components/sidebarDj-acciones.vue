@@ -796,7 +796,7 @@ export default {
   },
   props: ["pjName", "playerTurn"],
   created() {
-    console.log("created");
+    // console.log("created");
     //Aca hay que hacer el selector
     //debugger;
     let jugadores = ["Soma", "Biriuk", "Lolindir", "Baader", "Icaro"];
@@ -806,7 +806,7 @@ export default {
       //Traigo los jugadores
       let players = {};
       jugadores.forEach(function(player, index) {
-        players[player] = game[player];
+        players[player] = game.pjs[player];
       });
 
       //Traeme la partida solo si esta en curso
@@ -883,7 +883,7 @@ export default {
     resetPjs() {
       let date = this.testDate;
       this.jugadores.forEach(function(pj, index) {
-        console.log(pj);
+        // console.log(pj);
         let newState = {
           Actividad: {
             cansancio: 0,
@@ -984,16 +984,16 @@ export default {
       }
       if (this.testDate > this.partida.date) {
         this.hoursOfDifference = (this.testDate - this.partida.date) / 3600000;
-        console.log(this.hoursOfDifference);
+        // console.log(this.hoursOfDifference);
         return;
       }
       if (this.testDate < this.partida.date) {
         this.hoursOfDifference = (this.partida.date - this.testDate) / 3600000;
-        console.log(this.hoursOfDifference);
+        // console.log(this.hoursOfDifference);
         return;
       } else {
         this.hoursOfDifference = 0;
-        console.log(this.hoursOfDifference);
+        // console.log(this.hoursOfDifference);
         return;
       }
     },
@@ -1075,22 +1075,22 @@ export default {
     },
     getTotalEstado(pj) {
       // debugger;
-      console.log(
-        "getTotalEstado en final de accion",
-        this.pnjs[pj].estado.Actividad.cansancio +
-          this.pnjs[pj].estado.Actividad.value +
-          this.pnjs[pj].estado.Actividad.sed +
-          this.pnjs[pj].estado.Actividad.hambre
-      );
+      // console.log(
+      //   "getTotalEstado en final de accion",
+      //   this.pnjs[pj].estado.Actividad.cansancio +
+      //     this.pnjs[pj].estado.Actividad.value +
+      //     this.pnjs[pj].estado.Actividad.sed +
+      //     this.pnjs[pj].estado.Actividad.hambre
+      // );
+      let total =
+        parseInt(this.pnjs[pj].estado.Actividad.cansancio) +
+        parseInt(this.pnjs[pj].estado.Actividad.value) +
+        parseInt(this.pnjs[pj].estado.Actividad.sed) +
+        parseInt(this.pnjs[pj].estado.Actividad.hambre);
       firebase
         .database()
         .ref(`pjs/${pj}/estado/Actividad/total`)
-        .set(
-          this.pnjs[pj].estado.Actividad.cansancio +
-            this.pnjs[pj].estado.Actividad.value +
-            this.pnjs[pj].estado.Actividad.sed +
-            this.pnjs[pj].estado.Actividad.hambre
-        );
+        .set(total);
     },
     getHab(e) {
       //Cuando cambio la accion
@@ -1157,7 +1157,7 @@ export default {
       return "";
     },
     getBonsOfHability() {
-      console.log("cambio habilidad", this.habilidad);
+      // console.log("cambio habilidad", this.habilidad);
       // debugger;
       if (this.pj.criatura) {
         this.valores.bon = this.pj.bo;
@@ -1197,7 +1197,7 @@ export default {
       this.criticosYpifias = false;
     },
     getTableResult(tableType) {
-      // debugger;
+      debugger;
       //Busca en la tabla y da un resultado
       let result = Game[tableType].filter(
         r => r.min <= this.valores.total && r.max >= this.valores.total
@@ -1205,9 +1205,7 @@ export default {
       // console.log("result", result);
       //Armadura del blanco
       if (this.blanco != "Sin blanco") {
-        result = this.pnjs[this.blanco].criatura
-          ? result[this.pnjs[this.blanco].armadura]
-          : result[Object.keys(this.pnjs[this.blanco].armadura)];
+        result = result[Object.keys(this.pnjs[this.blanco].armadura)];
       } else {
         let armadura = Object.keys(this.pj.armadura)[0];
         // console.log("armadura", armadura);
@@ -1639,13 +1637,13 @@ export default {
           .database()
           .ref(`pjs/${this.playerTurn}/estado/Actividad/cansancio`)
           .set(this.pj.estado.Actividad.cansancio);
-        this.getTotalEstado(this.playerTurn);
         //Subo el objeto de cansancio
         firebase
           .database()
           .ref(`pjs/${this.playerTurn}/estado/cansancio`)
           .set(newObj);
         console.log("3", this.pj.estado.Actividad.cansancio);
+        this.getTotalEstado(this.playerTurn);
       }
       //Si come o bebe
       if (this.accion === "K. Comer/Beber") {
@@ -1733,6 +1731,7 @@ export default {
     pjTurnChanges(pj) {
       // console.log("pjTurnChanges");
       //Si esta aturdido
+      console.log("pj", pj);
       if (
         this.pnjs[pj].estado.Aturdido.status &&
         this.pnjs[pj].estado.Aturdido.duracion != 0
@@ -1864,7 +1863,6 @@ export default {
               .database()
               .ref(`pjs/${pj}/estado/Actividad/value`)
               .set(0);
-            this.getTotalEstado(pj);
           }
         } else {
           firebase
@@ -1880,7 +1878,6 @@ export default {
                 `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado/Actividad/value`
               )
               .set(0);
-            this.getTotalEstado(pj);
           }
         }
       }
@@ -1916,7 +1913,6 @@ export default {
             .database()
             .ref(`pjs/${pj}/estado/Actividad/cansancio`)
             .set(newValue);
-          this.getTotalEstado(pj);
         }
       }
       //Calculo penalizacion por comida o bebida
@@ -1938,7 +1934,6 @@ export default {
             .database()
             .ref(`pjs/${pj}/estado/Actividad/hambre`)
             .set(newValue);
-          this.getTotalEstado(pj);
         }
         let horasSinBeber = this.getHoursOfDifference(
           this.pnjs[pj].estado.consumos.ultimaBebida,
@@ -1957,9 +1952,10 @@ export default {
             .database()
             .ref(`pjs/${pj}/estado/Actividad/sed`)
             .set(newValue);
-          this.getTotalEstado(pj);
         }
       }
+      console.log("llegaste");
+      this.getTotalEstado(pj);
     }
   },
   watch: {

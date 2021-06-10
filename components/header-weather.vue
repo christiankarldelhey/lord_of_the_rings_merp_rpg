@@ -56,28 +56,34 @@
         right
         class="pb-0 mb-0 reino-text"
       >
-        <b-dropdown-item
-          v-for="(reino, i) in Object.keys(this.locations[0])"
-          :key="i"
-          href="#"
-          :name="reino"
-          @click="handleSelect($event, 'reino')"
-          >{{ reino }}
-        </b-dropdown-item>
+        <template v-if="this.user === 'Dj'">
+          <b-dropdown-item
+            v-for="(reino, i) in Object.keys(this.locations[0])"
+            :key="i"
+            href="#"
+            :name="reino"
+            @click="handleSelect($event, 'reino')"
+            >{{ reino }}
+          </b-dropdown-item>
+        </template>
       </b-nav-item-dropdown>
       <b-nav-item-dropdown
         :text="this.actualLocation"
         right
         class="pb-0 mb-0 location-text"
       >
-        <b-dropdown-item
-          v-for="(location, i) in Object.keys(this.locations[0][this.reino][0])"
-          :key="i"
-          href="#"
-          :name="location"
-          @click="handleSelect($event, 'location')"
-          >{{ location }}</b-dropdown-item
-        >
+        <template v-if="this.user === 'Dj'">
+          <b-dropdown-item
+            v-for="(location, i) in Object.keys(
+              this.locations[0][this.reino][0]
+            )"
+            :key="i"
+            href="#"
+            :name="location"
+            @click="handleSelect($event, 'location')"
+            >{{ location }}</b-dropdown-item
+          >
+        </template>
       </b-nav-item-dropdown>
     </template>
   </ul>
