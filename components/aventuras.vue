@@ -20,6 +20,7 @@
       >
         <v-stage
           ref="stage"
+          @click="getCoordinates($event)"
           :config="stageSize"
           :class="['layer', lantern ? 'lantern' : 'normal']"
           :style="{
@@ -31,6 +32,20 @@
           }"
         >
           <v-layer ref="layer">
+            <template v-if="shapes">
+              <v-shape
+                v-for="(formName, i) in Object.keys(shapes)"
+                :key="i"
+                :config="{
+                  sceneFunc: function(context, shape) {
+                    getShape(context, shape, shapes[formName], i);
+                  },
+                  fill: 'rgba(0, 0, 0, 0.98)',
+                  stroke: 'black',
+                  strokeWidth: 0
+                }"
+              />
+            </template>
             <v-image
               v-for="(pj, i) in Object.keys(pjs)"
               :key="i"
@@ -60,26 +75,8 @@
                 rotation: 0
               }"
             />
-            <!-- <v-shape
-              :config="{
-                sceneFunc: function(context, shape) {
-                  context.beginPath();
-                  context.moveTo(20, 90);
-                  context.lineTo(220, 80);
-                  context.quadraticCurveTo(150, 300, 260, 170);
-                  context.closePath();
 
-                  // special Konva.js method
-                  context.fillStrokeShape(shape);
-                },
-                fill: '#00D2FF',
-                stroke: 'black',
-                strokeWidth: 4,
-                draggable: true
-              }"
-            /> -->
-
-            <v-label
+            <!-- <v-label
               v-if="showPointTag && this.user === 'Dj'"
               :config="{
                 x: tagPosition.x,
@@ -96,7 +93,7 @@
                   fill: 'white'
                 }"
               />
-            </v-label>
+            </v-label> -->
           </v-layer>
         </v-stage>
       </panZoom>
@@ -112,12 +109,12 @@ import VueZoomer from "vue-zoomer";
 import VueKonva from "vue-konva";
 import panZoom from "vue-panzoom";
 
-// const width = 1418;
-// const height = 797;
-
 export default {
   data() {
     return {
+      stop: false,
+      shapes: {},
+      drawMode: false,
       lantern: false,
       allPlayers: [],
       showPointTag: false,
@@ -135,7 +132,6 @@ export default {
         lineJoin: "round",
         shadowColor: "black",
         shadowBlur: 10,
-        shadowOffset: 10,
         shadowOpacity: 0.5
       },
       mapPosition: [50, 50],
@@ -164,10 +160,69 @@ export default {
     };
   },
   methods: {
-    //Recibe el width y height cuando cambias el tamaño y lleva al data
-    onResize() {
-      // this.windowHeight = window.innerHeight;
-      // this.windowWidth = window.innerWidth;
+    getShape(context, shape, form, i) {
+      console.log("form", i, form, form.name);
+      context.beginPath();
+      if (i === 1) {
+        //Hago un cuadrado de todo el tamaño solo una vez
+        context.moveTo(0, 0);
+        context.lineTo(this.windowWidth, 0);
+        context.lineTo(this.windowWidth, this.windowHeight);
+        context.lineTo(0, this.windowHeight);
+        context.lineTo(0, 0);
+      }
+      //Hago los agujeros de las habitaciones
+
+      Object.keys(form.coors).forEach(function(point, index) {
+        console.log(point, index);
+        if (index === 0) {
+          context.moveTo(form.coors[point][0], form.coors[point][1]);
+        } else {
+          context.lineTo(form.coors[point][0], form.coors[point][1]);
+        }
+      });
+
+      // context.closePath();
+      // special Konva.js method
+      context.fillStrokeShape(shape);
+      // listening: false;
+    },
+    exportShape() {
+      // console.log("exportt");
+      firebase
+        .database()
+        .ref(
+          `Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/formas`
+        )
+        .set(this.shapes);
+      firebase
+        .database()
+        .ref(`Aventuras/${this.$store.getters.getAventura}/currentShape`)
+        .set(false);
+    },
+    getCoordinates(e) {
+      let stage = this.$refs.stage.getStage();
+      // console.log(e.target.attrs.image.id, stage.getPointerPosition());
+      let pos = stage.getPointerPosition();
+      // console.log(pos);
+      if (this.drawMode) {
+        // debugger;
+        if (!this.shapes[this.drawMode]) {
+          this.shapes[this.drawMode] = {
+            name: this.drawMode,
+            closed: true,
+            coors: {
+              "1": [pos.x, pos.y]
+            }
+          };
+          // console.log("shapes", this.shapes);
+        }
+        if (this.shapes[this.drawMode]) {
+          let keyName =
+            Object.keys(this.shapes[this.drawMode].coors).length + 1;
+          this.shapes[this.drawMode].coors[keyName] = [pos.x, pos.y];
+        }
+      }
     },
     //Reconoce el click en los PJ y lo pasa a firebase
     clickPj(e) {
@@ -297,14 +352,10 @@ export default {
     }
   },
   watch: {
-    windowHeight(newHeight, oldHeight) {
-      this.stageSize.height = newHeight;
-    },
-    windowWidth(newWidth, oldWidth) {
-      this.stageSize.width = newWidth;
-    },
-    currentMap(newWidth, oldWidth) {
-      this.$forceUpdate;
+    drawMode(newValue, oldValue) {
+      if (newValue === "finished") {
+        this.exportShape();
+      }
     },
     focusOnPlayer() {
       if (
@@ -331,6 +382,13 @@ export default {
       const aventura = snapshot.val();
       this.aventura = aventura;
       this.currentMap = aventura.currentMap;
+      this.drawMode = aventura.currentShape;
+      if (
+        aventura.mapas[aventura.currentMap].formas &&
+        !aventura.currentShape
+      ) {
+        this.shapes = aventura.mapas[aventura.currentMap].formas;
+      }
       if (aventura.mapas[aventura.currentMap].pjsSize) {
         this.pjsSize = aventura.mapas[aventura.currentMap].pjsSize;
       }
@@ -438,14 +496,8 @@ export default {
       this.lantern = true;
     }
   },
-  //DETECTO EL CAMBIO DE TAMAÑO
-  mounted() {
-    // console.log("mounted");
-    window.addEventListener("resize", this.onResize);
-    // console.log('montado: ', this.pjs);
-  },
+
   beforeDestroy() {
-    window.removeEventListener("resize", this.onResize);
     $nuxt.$emit("lookPj", this.user);
     // console.log("me fui");
   }
@@ -488,19 +540,19 @@ canvas img {
   cursor: none;
 }
 .lantern:before {
+  background: radial-gradient(
+    circle 25vmax at var(--userX) var(--userY),
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.5) 80%,
+    rgba(0, 0, 0, 0.98) 100%
+  );
   content: "";
   display: block;
   width: 100%;
   height: 100%;
   position: fixed;
   pointer-events: none;
-  background: radial-gradient(
-    circle 25vmax at var(--userX) var(--userY),
-    rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0.5) 80%,
-    rgba(0, 0, 0, 0.95) 100%
-  );
-  /* background: 
+  /* background:
     linear-gradient(to bottom, transparent 50%, black 50%),
     radial-gradient(circle closest-side, #00bffb, black); */
 }

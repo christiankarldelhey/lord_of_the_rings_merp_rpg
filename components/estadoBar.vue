@@ -378,7 +378,10 @@
         >
           <i
             v-if="this.pj.estado.Actividad.cansancio != 0"
-            class="fa fa-moon-o glow-red"
+            class="fa fa-moon-o"
+            :class="
+              this.pj.estado.Actividad.cansancio < 0 ? 'glow-red' : 'glow-green'
+            "
             id="actividad"
             aria-hidden="true"
             style=" font-size: 20px; opacity:0.9;"
@@ -393,7 +396,10 @@
         >
           <i
             v-if="this.pj.estado.Actividad.hambre != 0"
-            class="ra ra-apple glow-red"
+            class="ra ra-apple"
+            :class="
+              this.pj.estado.Actividad.hambre < 0 ? 'glow-red' : 'glow-green'
+            "
             id="actividad"
             aria-hidden="true"
             style=" font-size: 20px; opacity:0.9;"
@@ -407,7 +413,10 @@
         >
           <i
             v-if="this.pj.estado.Actividad.sed != 0"
-            class="ra ra-heart-bottle glow-red"
+            class="ra ra-heart-bottle"
+            :class="
+              this.pj.estado.Actividad.sed < 0 ? 'glow-red' : 'glow-green'
+            "
             id="actividad"
             aria-hidden="true"
             style=" font-size: 20px; opacity:0.9;"

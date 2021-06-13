@@ -144,9 +144,20 @@
     <b-form-input type="number" v-model="pjsSize"></b-form-input>
     <b-input-group-append>
       <b-button text="Button" style="border-color:transparent;" @click="changeSize" class="btn-merp ml-0">Aceptar</b-button>
-    </b-input-group-append>
-  </b-input-group>
+      </b-input-group-append>
+    </b-input-group>
       </div>
+      <div class="form-group col-12">
+        <label for="newShape" class="">Crear habitacion cerrada</label>
+        <b-input-group>
+        <b-form-input type="text" v-model="newShape"></b-form-input>
+        <b-input-group-append>
+          <b-button text="Button" style="border-color:transparent;" @click="createNewShape" class="btn-merp ml-0">Dibujar</b-button>
+          </b-input-group-append>
+        </b-input-group>
+        <button class="btn btn-merp mt-2" @click="endDrawing">Terminar dibujo</button>
+      </div>
+      
       </div>
     </div>
 
@@ -250,6 +261,7 @@ import 'firebase/database';
       return {
         puntos: {},
         aventura: null,
+        newShape: "",
         playerTurn: '',
         currentPj: 'Baader',
         currentElement: 'mapa',
@@ -272,6 +284,12 @@ import 'firebase/database';
       }
     },
     methods: {
+      endDrawing(){
+        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentShape`).set('finished');
+      },
+      createNewShape(){
+        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentShape`).set(this.newShape);
+      },
       changeLight(e){
         console.log(e.target.value)
         firebase.database().ref(`/Clima/luz`).set(e.target.value);
