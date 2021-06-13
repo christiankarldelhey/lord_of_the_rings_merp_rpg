@@ -1,7 +1,7 @@
 <template>
   <div :class="luz" v-if="aventura !== null" class="aventuras">
     <div
-      v-if="isLoading === true && windowHeight === 0 && windowWidth === 0"
+      v-if="isPjLoading && isMapLoading"
       class="background-stone"
       style="height:100vh"
     >
@@ -9,7 +9,7 @@
     </div>
 
     <div
-      v-if="isLoading === false && aventura !== null"
+      v-if="!isPjLoading && !isMapLoading && aventura !== null"
       ref="zoomer"
       class="background-stone"
       style="height:calc(100vh - 56px);"
@@ -34,11 +34,9 @@
           <v-layer ref="layer">
             <template v-if="shapes">
               <v-shape
-                v-for="(formName, i) in Object.keys(shapes)"
-                :key="i"
                 :config="{
                   sceneFunc: function(context, shape) {
-                    getShape(context, shape, shapes[formName], i);
+                    getShape(context, shape, shapes);
                   },
                   fill: 'rgba(0, 0, 0, 0.98)',
                   stroke: 'black',
@@ -141,7 +139,8 @@ export default {
       windowWidth: 0,
       windowHeight: 0,
       aventura: null,
-      isLoading: true,
+      isPjLoading: true,
+      isMapLoading: true,
       user: "",
       currentPlayer: "",
       focusOnPlayer: "",
@@ -160,29 +159,36 @@ export default {
     };
   },
   methods: {
-    getShape(context, shape, form, i) {
-      console.log("form", i, form, form.name);
+    getShape(context, shape, shapes) {
+      let openShapes = Object.keys(shapes).filter(
+        shapeName => shapes[shapeName].closed === false
+      );
+      // console.log("open", openShapes);
       context.beginPath();
-      if (i === 1) {
-        //Hago un cuadrado de todo el tamaño solo una vez
-        context.moveTo(0, 0);
-        context.lineTo(this.windowWidth, 0);
-        context.lineTo(this.windowWidth, this.windowHeight);
-        context.lineTo(0, this.windowHeight);
-        context.lineTo(0, 0);
-      }
+      //Hago un cuadrado de todo el tamaño solo una vez
+      context.moveTo(0, 0);
+      context.lineTo(this.windowWidth, 0);
+      context.lineTo(this.windowWidth, this.windowHeight);
+      context.lineTo(0, this.windowHeight);
+      context.lineTo(0, 0);
       //Hago los agujeros de las habitaciones
-
-      Object.keys(form.coors).forEach(function(point, index) {
-        console.log(point, index);
-        if (index === 0) {
-          context.moveTo(form.coors[point][0], form.coors[point][1]);
-        } else {
-          context.lineTo(form.coors[point][0], form.coors[point][1]);
-        }
+      openShapes.forEach(function(formName, i) {
+        Object.keys(shapes[formName].coors).forEach(function(point, index) {
+          // console.log(point, index);
+          if (index === 0) {
+            context.moveTo(
+              shapes[formName].coors[point][0],
+              shapes[formName].coors[point][1]
+            );
+          } else {
+            context.lineTo(
+              shapes[formName].coors[point][0],
+              shapes[formName].coors[point][1]
+            );
+          }
+        });
       });
-
-      // context.closePath();
+      context.closePath();
       // special Konva.js method
       context.fillStrokeShape(shape);
       // listening: false;
@@ -192,7 +198,7 @@ export default {
       firebase
         .database()
         .ref(
-          `Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/formas`
+          `Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/shapes[formName]as`
         )
         .set(this.shapes);
       firebase
@@ -465,7 +471,7 @@ export default {
           // console.log(imageLoaded, jugadores.length, jugadores);
           if (imageLoaded === jugadores.length) {
             // console.log("Done !");
-            this.isLoading = false;
+            this.isPjLoading = false;
           }
           this.pjs[player] = image;
           this.$nextTick(() => {
@@ -495,6 +501,7 @@ export default {
       ];
       this.lantern = true;
     }
+    this.isMapLoading = false;
   },
 
   beforeDestroy() {
