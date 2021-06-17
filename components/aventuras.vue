@@ -32,15 +32,31 @@
           }"
         >
           <v-layer ref="layer">
-            <template v-if="shapes">
-              <v-shape
+            <v-shape
+              v-if="Object.entries(shapes).length !== 0"
+              :config="{
+                sceneFunc: function(context, shape) {
+                  getShape(context, shape, shapes);
+                },
+                fill: showDjVision
+                  ? 'rgba(0, 0, 0, 0.3)'
+                  : 'rgba(0, 0, 0, 0.98)',
+                stroke: 'black',
+                strokeWidth: 0
+              }"
+            />
+            <template v-if="drawMode && shapes[drawMode]">
+              <v-circle
+                v-for="(point, i) in shapes[drawMode].coors"
+                :key="i"
+                @dragstart="handlePointDragStart($event, i)"
+                @dragend="handlePointDragEnd($event, i)"
                 :config="{
-                  sceneFunc: function(context, shape) {
-                    getShape(context, shape, shapes);
-                  },
-                  fill: 'rgba(0, 0, 0, 0.98)',
-                  stroke: 'black',
-                  strokeWidth: 0
+                  draggable: true,
+                  x: point[0],
+                  y: point[1],
+                  radius: 5,
+                  fill: 'red'
                 }"
               />
             </template>
@@ -74,7 +90,7 @@
               }"
             />
 
-            <!-- <v-label
+            <v-label
               v-if="showPointTag && this.user === 'Dj'"
               :config="{
                 x: tagPosition.x,
@@ -91,7 +107,7 @@
                   fill: 'white'
                 }"
               />
-            </v-label> -->
+            </v-label>
           </v-layer>
         </v-stage>
       </panZoom>
@@ -114,6 +130,7 @@ export default {
       shapes: {},
       drawMode: false,
       lantern: false,
+      showDjVision: true,
       allPlayers: [],
       showPointTag: false,
       pjsSize: 45,
@@ -160,10 +177,11 @@ export default {
   },
   methods: {
     getShape(context, shape, shapes) {
+      // debugger;
       let openShapes = Object.keys(shapes).filter(
         shapeName => shapes[shapeName].closed === false
       );
-      // console.log("open", openShapes);
+      console.log("open", openShapes);
       context.beginPath();
       //Hago un cuadrado de todo el tamaño solo una vez
       context.moveTo(0, 0);
@@ -191,37 +209,34 @@ export default {
       context.closePath();
       // special Konva.js method
       context.fillStrokeShape(shape);
-      // listening: false;
+      listening: false;
     },
     exportShape() {
-      // console.log("exportt");
+      console.log("escribo la base", this.shapes);
       firebase
         .database()
         .ref(
-          `Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/shapes[formName]as`
+          `Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/formas/`
         )
         .set(this.shapes);
+      this.drawMode = false;
       firebase
         .database()
         .ref(`Aventuras/${this.$store.getters.getAventura}/currentShape`)
-        .set(false);
+        .set(this.drawMode);
     },
     getCoordinates(e) {
       let stage = this.$refs.stage.getStage();
-      // console.log(e.target.attrs.image.id, stage.getPointerPosition());
       let pos = stage.getPointerPosition();
-      // console.log(pos);
       if (this.drawMode) {
-        // debugger;
         if (!this.shapes[this.drawMode]) {
           this.shapes[this.drawMode] = {
             name: this.drawMode,
-            closed: true,
+            closed: false,
             coors: {
               "1": [pos.x, pos.y]
             }
           };
-          // console.log("shapes", this.shapes);
         }
         if (this.shapes[this.drawMode]) {
           let keyName =
@@ -341,6 +356,15 @@ export default {
         .set(position);
       this.getPercentage(position);
     },
+    handlePointDragStart(e, i) {
+      console.log(i);
+      this.$refs["panZoomItem"].$panZoomInstance.pause();
+    },
+    handlePointDragEnd(e, i) {
+      console.log(i);
+      this.$refs["panZoomItem"].$panZoomInstance.resume();
+      let position = [e.target.x(), e.target.y()];
+    },
     isAPoint(param) {
       return this.pointNames.some(j => j === param);
     },
@@ -360,19 +384,29 @@ export default {
   watch: {
     drawMode(newValue, oldValue) {
       if (newValue === "finished") {
+        console.log("exportShape desde el watch");
         this.exportShape();
       }
     },
     focusOnPlayer() {
-      if (
-        this.user === "Dj" &&
-        !this.aventura.mapas[this.aventura.currentMap].revealAll
-      ) {
+      if (this.user === "Dj") {
+        //Si clickeo en un jugador y esta el revealAll: mostrame lo que ve en su habitacion
         if (this.allPlayers.some(name => name === this.focusOnPlayer)) {
-          this.mapPosition = this.aventura.currentPosition[this.focusOnPlayer];
-          this.lantern = true;
+          if (this.aventura.mapas[this.aventura.currentMap].revealAll) {
+            this.showDjVision = false;
+          }
+          //Si clickeo en un jugador y no esta el revealAll: mostrame lo que ve en su habitacion y activa la vision linterna
+          if (!this.aventura.mapas[this.aventura.currentMap].revealAll) {
+            this.mapPosition = this.aventura.currentPosition[
+              this.focusOnPlayer
+            ];
+            this.lantern = true;
+            this.showDjVision = false;
+          }
+          //Si hago foco en otra cosa sacame la linterna y la vision de solo la habitacion
         } else {
           this.lantern = false;
+          this.showDjVision = true;
         }
       }
     }
@@ -380,6 +414,9 @@ export default {
   created() {
     // console.log("created!!!!");
     this.user = this.$store.getters.getPj;
+    if (this.user != "Dj") {
+      this.showDjVision = false;
+    }
     //CARGO DE LA API
     let ref = firebase
       .database()
@@ -389,10 +426,12 @@ export default {
       this.aventura = aventura;
       this.currentMap = aventura.currentMap;
       this.drawMode = aventura.currentShape;
-      if (
-        aventura.mapas[aventura.currentMap].formas &&
-        !aventura.currentShape
-      ) {
+      //Cargo las formas de la bbdd solo si tiene y si el drawMode esta sacado
+      if (aventura.mapas[aventura.currentMap].formas && !this.drawMode) {
+        console.log(
+          "traigo desde la bbdd las shapes",
+          aventura.mapas[aventura.currentMap].formas
+        );
         this.shapes = aventura.mapas[aventura.currentMap].formas;
       }
       if (aventura.mapas[aventura.currentMap].pjsSize) {
@@ -503,10 +542,13 @@ export default {
     }
     this.isMapLoading = false;
   },
-
   beforeDestroy() {
+    console.log("me fui");
     $nuxt.$emit("lookPj", this.user);
-    // console.log("me fui");
+    firebase
+      .database()
+      .ref(`/Aventuras/${this.$store.getters.getAventura}/currentShape`)
+      .set(false);
   }
 };
 </script>
@@ -548,7 +590,7 @@ canvas img {
 }
 .lantern:before {
   background: radial-gradient(
-    circle 25vmax at var(--userX) var(--userY),
+    circle 30vmax at var(--userX) var(--userY),
     rgba(0, 0, 0, 0) 0%,
     rgba(0, 0, 0, 0.5) 80%,
     rgba(0, 0, 0, 0.98) 100%

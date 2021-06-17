@@ -285,10 +285,15 @@ import 'firebase/database';
     },
     methods: {
       endDrawing(){
+        console.log("terminar dibujo drawMode=finished", )
+        this.newShape = "";
         firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentShape`).set('finished');
+        console.log("WRITE BBDD")
       },
       createNewShape(){
+        console.log("nuevo dibujo drawMode=", this.newShape)
         firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentShape`).set(this.newShape);
+        console.log("WRITE BBDD")
       },
       changeLight(e){
         console.log(e.target.value)
