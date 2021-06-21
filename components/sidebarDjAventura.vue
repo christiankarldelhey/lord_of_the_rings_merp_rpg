@@ -77,7 +77,7 @@
           style="max-height: 240px !important; overflow:scroll;"
           flush>
             <b-list-group-item
-            @click="changeMap(location.name)"
+            @click="openDecisionModal(location.name)"
             v-for="(location, i) in mapas"
             :id="location.name"
             :key="i"
@@ -120,7 +120,7 @@
     </b-card> 
     <div class="col-12" v-if="this.mapas[this.currentMap]">
       <div class="row">
-      <p v-if="this.mapas[this.currentMap].description" class="px-2 mt-3">Descripción: <br>{{this.mapas[this.currentMap].description}}</p>
+      <!-- <p v-if="this.mapas[this.currentMap].description" class="px-2 mt-3">Descripción: <br>{{this.mapas[this.currentMap].description}}</p> -->
       <div class="form-group mt-3 col-12">
         <label for="luz" class="">Luz del mapa</label>
         <select
@@ -147,17 +147,45 @@
       </b-input-group-append>
     </b-input-group>
       </div>
+      <div class="form-group mt-3 col-12">
+        <label for="luz" class="">Editar o crear nueva habitacion</label>
+        <select
+          name="forma"
+          id="forma"
+          size="sm"
+          class="form-control"
+          @change="handleSelectHab($event)"
+        >
+          <option>Ninguna</option>
+          <template v-if="formas">
+            <option v-for="(hab, i) in Object.keys(formas)" :key="i">{{hab}}</option>
+          </template>
+          <option>Nueva habitacion</option>
+        </select>
+      </div>
       <div class="form-group col-12">
-        <label for="newShape" class="">Crear habitacion cerrada</label>
+        <label for="newShape" class="">Nombre de habitacion</label>
         <b-input-group>
         <b-form-input type="text" v-model="newShape"></b-form-input>
         <b-input-group-append>
-          <b-button text="Button" style="border-color:transparent;" @click="createNewShape" class="btn-merp ml-0">Dibujar</b-button>
+          <b-button :disabled="newShape === ''" text="Button" style="border-color:transparent;" @click="createNewShape" class="btn-merp ml-0">Dibujar</b-button>
           </b-input-group-append>
         </b-input-group>
-        <button class="btn btn-merp mt-2" @click="endDrawing">Terminar dibujo</button>
       </div>
-      
+      <div class="col-12">
+        <button :disabled="!currentShape.coors" class="ml-0 btn btn-merp mt-2" @click="endDrawing">Terminar</button>
+        <button class="ml-0 btn btn-merp mt-2" @click="cancelDrawing">Cancelar</button>
+        <button :disabled="!currentShape.coors" class="ml-0 btn btn-merp-alert mt-2" @click="deleteDrawing">Borrar Dibujo</button>
+      </div>
+      <div v-if="currentShape" class="form-group col-12 mt-4">
+        <label>Apreta para <span v-if="currentShape.closed">abrir</span><span v-else>cerrar</span> habitacion a los jugadores</label>
+        <b-form-checkbox
+          @change="toggleDoor"
+          name="check-button"
+          switch
+        >
+        </b-form-checkbox>
+      </div>
       </div>
     </div>
 
@@ -241,6 +269,31 @@
     </sidebar-dj-acciones>
 
  </div>
+  <b-modal 
+    id="decision" 
+    class="background-stone"
+    title=""
+    hide-footer
+    >
+    <div>
+      <div class="modal-body">
+        <h5>Queres entrar al mapa sin los jugadores o con los jugadores?</h5>
+        <p>Si entras sin los jugadores podes editar el mapa antes de jugar con ellos</p>
+      <footer id="my-modal___BV_modal_footer_" class="modal-footer">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          @click="changeMap(false)"
+        >
+          Entrar sin Pjs
+        </button>
+        <button @click="changeMap(true)" type="button" class="btn btn-secondary">
+          Entrar con Pjs
+        </button>
+      </footer>
+  </div>
+    </div>
+  </b-modal>
 
   </div>
 </template>
@@ -259,6 +312,7 @@ import 'firebase/database';
   export default {
     data() {
       return {
+        newMap: "",
         puntos: {},
         aventura: null,
         newShape: "",
@@ -281,19 +335,63 @@ import 'firebase/database';
         focusOnPlayer: "",
         luz:"Dia-despejado",
         pjsSize: 45,
+        currentShape: false,
+        formas: false,
       }
     },
     methods: {
+      handleSelectHab(e){
+        let value = e.target.value;
+        if(value === 'Nueva habitacion'){
+          this.newShape = "";
+          this.createNewShape();
+          return
+        }
+        if(value === "Ninguna"){
+          this.newShape = "";
+          this.cancelDrawing();
+          return
+        }else{
+          console.log("entraste?", value)
+          this.newShape = value;
+          this.currentShape = this.formas[value];
+          this.currentShape.status = false;
+          firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentShape/`).set(this.currentShape);
+          return
+        }
+      },
+      toggleDoor(){
+        this.currentShape.closed = !this.currentShape.closed
+        console.log("TRolo", this.currentShape.closed)
+        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/formas/${this.currentShape.name}/closed`).set(this.currentShape.closed);
+      },
       endDrawing(){
         console.log("terminar dibujo drawMode=finished", )
         this.newShape = "";
-        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentShape`).set('finished');
-        console.log("WRITE BBDD")
+        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentShape/status`).set('finished');
+      },
+      cancelDrawing(){
+        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentShape`).set(false);
+      },
+      deleteDrawing(){
+        if(window.confirm("¿Estas seguro que querés eliminar " + this.newShape + " ?")){
+          if(this.formas[this.newShape]){
+          let newFormas = this.formas;
+          delete newFormas[this.newShape];
+          this.formas = newFormas;
+          this.newShape = "";
+          firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/formas`).set(newFormas);
+        }
+        this.cancelDrawing();
+        }
       },
       createNewShape(){
-        console.log("nuevo dibujo drawMode=", this.newShape)
-        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentShape`).set(this.newShape);
-        console.log("WRITE BBDD")
+        console.log("createNewShape")
+        let shapeObj= {
+            name: this.newShape,
+            closed: false
+          }
+        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentShape`).set(shapeObj);
       },
       changeLight(e){
         console.log(e.target.value)
@@ -319,21 +417,35 @@ import 'firebase/database';
         let elementSelected = document.getElementById(this.currentElement)
         elementSelected.classList.add("active");
         },
-      changeMap(param){
+      openDecisionModal(newMap){
+        this.newMap = newMap;
+        this.$bvModal.show('decision');
+      },
+      changeMap(withPjs){
+        this.$bvModal.hide('decision');
         if(this.aventura.partida.status === false){
-          this.currentMap = param;
+        this.currentMap = this.newMap;
         console.log(this.currentMap)
-        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentMap`).set(param);
-        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentPlayer`).set('Soma');
-        let configName = 'Config ' + param;
+        if(withPjs){
+          firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentDjMap`).set(false);
+          firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentMap`).set(this.newMap);
+          let configName = 'Config ' + this.newMap;
+        //Get intial position for PJS
         if(this.aventura.currentPercentagePos[configName]){
           let newState = this.aventura.currentPercentagePos;
           let initialPos = newState[configName];
           let pjs = this.pjs;
+          let separation = 0;
           pjs.forEach(function(player, index) {
+            // separation = separation + 3;
+            // newState[player] = [initialPos[0] + separation, initialPos[1]];
             newState[player] = initialPos;
           });
           firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentPercentagePos`).set(newState);
+          firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentPlayer`).set('Soma');
+        }
+        } else {
+          firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentDjMap`).set(this.newMap);
         }
         return
         }else{
@@ -342,6 +454,7 @@ import 'firebase/database';
         }
       },
       editMap(mode){
+        this.$bvModal.hide('decision');
         this.modeMap = mode;
         this.$bvModal.show('sidebar-location');
       },
@@ -401,8 +514,8 @@ import 'firebase/database';
       this.currentPnj = this.pnjs[newValue];
       return
       }
-      if(this.aventura.mapas[this.aventura.currentMap].puntos && Object.keys(this.aventura.mapas[this.aventura.currentMap].puntos).some(j => j === newValue)){
-        this.currentPoint = this.aventura.mapas[this.aventura.currentMap].puntos[newValue]
+      if(this.aventura.mapas[this.currentMap].puntos && Object.keys(this.aventura.mapas[this.currentMap].puntos).some(j => j === newValue)){
+        this.currentPoint = this.aventura.mapas[this.currentMap].puntos[newValue]
         this.handleSelected("noEvent", "punto")
       return
       }
@@ -410,22 +523,44 @@ import 'firebase/database';
         this.handleSelected("noEvent", "pjs")
         return
       }
-      
-    }},
+    },
+    currentShape(newValue, oldValue){
+      console.log("watch")
+      if(newValue){
+        if(newValue.closed != oldValue.closed){
+        console.log("watch", newValue.closed)
+        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/formas/${newValue.name}/closed`).set(newValue.closed);
+        // aventura.mapas[aventura.currentMap].formas;
+      }
+      }
+    }
+    
+    },
     created () {
       let ref = firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/`);
         ref.on('value', snapshot => {
         const aventura = snapshot.val();
         this.pnjs = aventura.Pnjs;
         this.aventura = aventura;
-        this.pnjsMapa = aventura.mapas[aventura.currentMap].pnjs;
+        if (aventura.currentDjMap && this.$store.getters.getPj === "Dj") {
+        this.currentMap = aventura.currentDjMap;
+        // this.editMode = true;
+        } else {
+          this.currentMap = aventura.currentMap;
+          // this.editMode = false;
+        }
+        // this.currentMap = aventura.currentMap;
+        this.currentShape = aventura.currentShape;
+        this.newShape = aventura.currentShape.name || "";
+        this.formas = aventura.mapas[this.currentMap].formas;
+        this.pnjsMapa = aventura.mapas[this.currentMap].pnjs;
         this.mapas = aventura.mapas;
-        this.currentMap = aventura.currentMap;
-        if (aventura.mapas[aventura.currentMap].pjsSize) {
-        this.pjsSize = aventura.mapas[aventura.currentMap].pjsSize;
+        
+        if (aventura.mapas[this.currentMap].pjsSize) {
+        this.pjsSize = aventura.mapas[this.currentMap].pjsSize;
       }
         this.currentPj = aventura.currentPlayer;
-        this.puntos = aventura.mapas[aventura.currentMap].puntos;
+        this.puntos = aventura.mapas[this.currentMap].puntos;
         this.playerTurn = aventura.playerTurn
         this.focusOnPlayer = aventura.focusOnPlayer;
         });

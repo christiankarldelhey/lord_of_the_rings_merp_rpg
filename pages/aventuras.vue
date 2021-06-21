@@ -23,7 +23,12 @@ export default {
       .ref(`/Aventuras/${this.$store.getters.getAventura}/`);
     ref.on("value", snapshot => {
       const aventura = snapshot.val();
-      this.reload = aventura.currentMap;
+      if (aventura.currentDjMap && this.$store.getters.getPj === "Dj") {
+        this.reload = aventura.currentDjMap;
+      } else {
+        this.reload = aventura.currentMap;
+      }
+      // this.reload = aventura.currentMap;
     });
   }
 };
