@@ -184,7 +184,7 @@ export default {
           .set(maps);
         firebase
           .database()
-          .ref(`/Aventuras/${this.$store.getters.getAventura}/currentMap/`)
+          .ref(`/Aventuras/${this.$store.getters.getAventura}/`)
           .set("");
         this.handleModal("sidebar-location", "hide");
       }
@@ -228,6 +228,7 @@ export default {
         return;
       }
       this.item.pnjs = [];
+      this.item.invertedVision = false;
       this.getMapSize();
       let configName = "Config " + this.item.name;
       this.configTemplate.nombre = configName;
@@ -284,7 +285,7 @@ export default {
           .set(maps);
         firebase
           .database()
-          .ref(`/Aventuras/${this.$store.getters.getAventura}/currentMap/`)
+          .ref(`/Aventuras/${this.$store.getters.getAventura}/`)
           .set(this.item.name);
       }
       firebase

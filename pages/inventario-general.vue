@@ -1,7 +1,11 @@
 <template>
   <div class="inventory pt-2">
-    <div v-if="isLoading" class="background-stone" style="height:100vh">
-      <p>Cargando...</p>
+    <div
+      v-if="isLoading"
+      class="background-stone"
+      style="padding-left: 35vw; padding-top: 40vh; height:100vh"
+    >
+      <merp-spinner> </merp-spinner>
     </div>
     <template v-if="!isLoading">
       <inventario-filtro
@@ -45,6 +49,7 @@ import SlotInv from "~/components/slot.vue";
 import UploadForm from "~/components/uploadform.vue";
 import penporcarga from "~/store/penalizacion-carga.json";
 import InventarioFiltro from "~/components/inventarioFiltro.vue";
+import merpSpinner from "~/components/merpSpinner.vue";
 import * as firebase from "firebase/app";
 import "firebase/storage";
 import "firebase/database";
@@ -64,7 +69,8 @@ export default {
   },
   components: {
     SlotInv,
-    UploadForm
+    UploadForm,
+    merpSpinner
   },
   methods: {
     //Cambio de lugar un item

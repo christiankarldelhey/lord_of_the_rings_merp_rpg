@@ -68,7 +68,7 @@
       </b-card-header>
       <b-collapse
         id="accordion-8"
-        accordion="my-accordion"
+        accordion="accordion-8"
         role="tabpanel"
         
       >
@@ -120,8 +120,13 @@
     </b-card> 
     <div class="col-12" v-if="this.mapas[this.currentMap]">
       <div class="row">
+        <div v-if="currentDjMap" class="mt-3 col-12">
+          <button @click="changeMap(true)" class="ml-0 btn btn-merp">Entrar al mapa con los jugadores</button>
+        </div>
+        
       <!-- <p v-if="this.mapas[this.currentMap].description" class="px-2 mt-3">Descripción: <br>{{this.mapas[this.currentMap].description}}</p> -->
       <div class="form-group mt-3 col-12">
+        
         <label for="luz" class="">Luz del mapa</label>
         <select
           v-model="luz"
@@ -146,6 +151,16 @@
       <b-button text="Button" style="border-color:transparent;" @click="changeSize" class="btn-merp ml-0">Aceptar</b-button>
       </b-input-group-append>
     </b-input-group>
+      </div>
+      <div class="form-group col-12 mt-2">
+        <label>Habilitar vista <span v-if="invertedVision">interior</span> <span v-else>exterior</span> de las habitaciones</label>
+        <b-form-checkbox
+          @change="toggleView"
+          name="check-button"
+          :value="invertedVision"
+          switch
+        >
+        </b-form-checkbox>
       </div>
       <div class="form-group mt-3 col-12">
         <label for="luz" class="">Editar o crear nueva habitacion</label>
@@ -172,20 +187,22 @@
           </b-input-group-append>
         </b-input-group>
       </div>
+      <div v-if="currentShape" class="form-group col-12 mt-2">
+        <label>Apreta para <span v-if="currentShape.closed">abrir</span><span v-else>cerrar</span> habitacion a los jugadores</label>
+        <b-form-checkbox
+          @change="toggleDoor"
+          name="check-button"
+          :value="currentShape.closed"
+          switch
+        >
+        </b-form-checkbox>
+      </div>
       <div class="col-12">
         <button :disabled="!currentShape.coors" class="ml-0 btn btn-merp mt-2" @click="endDrawing">Terminar</button>
         <button class="ml-0 btn btn-merp mt-2" @click="cancelDrawing">Cancelar</button>
         <button :disabled="!currentShape.coors" class="ml-0 btn btn-merp-alert mt-2" @click="deleteDrawing">Borrar Dibujo</button>
       </div>
-      <div v-if="currentShape" class="form-group col-12 mt-4">
-        <label>Apreta para <span v-if="currentShape.closed">abrir</span><span v-else>cerrar</span> habitacion a los jugadores</label>
-        <b-form-checkbox
-          @change="toggleDoor"
-          name="check-button"
-          switch
-        >
-        </b-form-checkbox>
-      </div>
+      
       </div>
     </div>
 
@@ -326,6 +343,7 @@ import 'firebase/database';
         selectedPnj: 'newPnj',
         text: '',
         currentMap: '',
+        currentDjMap: false,
         mapas: {},
         pnjs: {},
         pjs: "",
@@ -336,6 +354,7 @@ import 'firebase/database';
         luz:"Dia-despejado",
         pjsSize: 45,
         currentShape: false,
+        invertedVision: false,
         formas: false,
       }
     },
@@ -361,9 +380,14 @@ import 'firebase/database';
         }
       },
       toggleDoor(){
-        this.currentShape.closed = !this.currentShape.closed
-        console.log("TRolo", this.currentShape.closed)
-        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/formas/${this.currentShape.name}/closed`).set(this.currentShape.closed);
+        // debugger
+        let newBool = !this.currentShape.closed;
+        this.currentShape.closed = newBool;
+        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentShape/closed`).set(newBool);
+      },
+      toggleView(){
+        this.invertedVision = !this.invertedVision;
+        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/invertedVision`).set(this.invertedVision);
       },
       endDrawing(){
         console.log("terminar dibujo drawMode=finished", )
@@ -418,36 +442,45 @@ import 'firebase/database';
         elementSelected.classList.add("active");
         },
       openDecisionModal(newMap){
-        this.newMap = newMap;
-        this.$bvModal.show('decision');
+        if(newMap != this.currentMap){
+          this.newMap = newMap;
+          this.$bvModal.show('decision');
+        }
       },
       changeMap(withPjs){
+        // debugger
+        //Cierro el modal de eleccion
         this.$bvModal.hide('decision');
+        //Me fijo si hay una partida iniciada, si es asi no dejo pasar
         if(this.aventura.partida.status === false){
-        this.currentMap = this.newMap;
-        console.log(this.currentMap)
+        //Si es con jugadores
         if(withPjs){
-          firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentDjMap`).set(false);
+          // debugger
+          if(this.currentDjMap){this.newMap = this.currentDjMap}
+          this.currentMap = this.newMap;
           firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentMap`).set(this.newMap);
+          //Get initial position for PJS
           let configName = 'Config ' + this.newMap;
-        //Get intial position for PJS
         if(this.aventura.currentPercentagePos[configName]){
           let newState = this.aventura.currentPercentagePos;
           let initialPos = newState[configName];
           let pjs = this.pjs;
           let separation = 0;
           pjs.forEach(function(player, index) {
-            // separation = separation + 3;
-            // newState[player] = [initialPos[0] + separation, initialPos[1]];
             newState[player] = initialPos;
           });
+          //Escribo los datos
           firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentPercentagePos`).set(newState);
           firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentPlayer`).set('Soma');
-        }
-        } else {
-          firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentDjMap`).set(this.newMap);
+          firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentDjMap`).set(false);
         }
         return
+        //Si es sin jugadores
+        } if(!withPjs) {
+          this.currentMap = this.newMap;
+          firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentDjMap`).set(this.newMap);
+        return
+        }
         }else{
           alert("No se puede cambiar de mapa en el medio de un asalto!");
           return
@@ -542,14 +575,13 @@ import 'firebase/database';
         const aventura = snapshot.val();
         this.pnjs = aventura.Pnjs;
         this.aventura = aventura;
+        this.currentDjMap = aventura.currentDjMap;
         if (aventura.currentDjMap && this.$store.getters.getPj === "Dj") {
         this.currentMap = aventura.currentDjMap;
-        // this.editMode = true;
         } else {
           this.currentMap = aventura.currentMap;
-          // this.editMode = false;
         }
-        // this.currentMap = aventura.currentMap;
+        this.invertedVision = aventura.mapas[this.currentMap].invertedVision;
         this.currentShape = aventura.currentShape;
         this.newShape = aventura.currentShape.name || "";
         this.formas = aventura.mapas[this.currentMap].formas;

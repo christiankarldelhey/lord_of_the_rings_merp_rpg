@@ -1,11 +1,18 @@
 <template>
   <div :class="luz" v-if="aventura !== null" class="aventuras">
     <div
-      v-if="isPjLoading && isMapLoading"
+      v-if="isPjLoading"
+      style="padding-left: 35vw; padding-top: 40vh; height:100vh"
       class="background-stone"
-      style="height:100vh"
     >
-      <p>Cargando...</p>
+      <merp-spinner> </merp-spinner>
+    </div>
+    <div
+      v-if="isMapLoading"
+      style="padding-left: 35vw; padding-top: 40vh; height:100vh"
+      class="background-stone"
+    >
+      <merp-spinner> </merp-spinner>
     </div>
 
     <div
@@ -23,7 +30,6 @@
           @dblclick="createShape($event)"
           @contextmenu.native.prevent="rightClick()"
           :config="stageSize"
-          :key="currentMap"
           :class="['layer', lantern ? 'lantern' : 'normal']"
           :style="{
             backgroundImage: `url(${aventura.mapas[this.currentMap].url})`,
@@ -76,7 +82,7 @@
             </template>
             <v-image
               v-for="(pj, i) in Object.keys(pjs)"
-              :key="i"
+              :key="i + currentDjMap ? 100 : 300"
               @click="clickPj($event, i)"
               @dblclick="dblClick($event)"
               @mouseover="showTag($event, i)"
@@ -147,6 +153,7 @@ import _ from "lodash";
 import VueZoomer from "vue-zoomer";
 import VueKonva from "vue-konva";
 import panZoom from "vue-panzoom";
+import merpSpinner from "~/components/merpSpinner.vue";
 
 export default {
   data() {
@@ -182,6 +189,7 @@ export default {
       mapPosition: [50, 50],
       mapas: null,
       currentMap: "",
+      currentDjMap: "",
       percentagePos: null,
       windowWidth: 0,
       windowHeight: 0,
@@ -204,6 +212,9 @@ export default {
       pointNames: [],
       luz: ""
     };
+  },
+  components: {
+    merpSpinner
   },
   methods: {
     getShape(context, shape, shapes) {
@@ -503,7 +514,10 @@ export default {
     }
   },
   created() {
-    // console.log("created!!!!");
+    debugger;
+    console.log("created!!!!");
+    this.isPjLoading = true;
+    this.isMapLoading = true;
     this.user = this.$store.getters.getPj;
     if (this.user != "Dj") {
       this.showDjVision = false;
@@ -515,6 +529,8 @@ export default {
     ref.on("value", snapshot => {
       const aventura = snapshot.val();
       this.aventura = aventura;
+      this.currentDjMap = aventura.currentDjMap;
+      //Si existe un mapa en edicion y sos el Dj
       if (aventura.currentDjMap && this.user === "Dj") {
         this.currentMap = aventura.currentDjMap;
         this.editMode = true;
@@ -545,6 +561,15 @@ export default {
       let pjsNames = [];
       let pjsUrls = [];
       if (this.aventura.mapas[this.currentMap].pnjs != undefined) {
+        // debugger;
+        console.log(
+          "aventura bbdd",
+          aventura,
+          "this aventura",
+          this.aventura,
+          "this currentMap",
+          this.currentMap
+        );
         pnjNames = this.aventura.mapas[this.currentMap].pnjs;
         pnjNames = pnjNames.filter(e => e);
         pnjUrls = pnjNames.map(function(key, index) {
