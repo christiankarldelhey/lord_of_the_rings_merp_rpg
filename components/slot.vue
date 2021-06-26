@@ -113,17 +113,31 @@ export default {
       let user = this.user;
       if (this.hasItem === true) {
         //Escribo item seleccionado a firebase
-        firebase
-          .database()
-          .ref(`pjs/${user}/itemSelected`)
-          .set(this.itemInfo);
+        if (this.user === "Dj") {
+          firebase
+            .database()
+            .ref(`Dj/itemSelected`)
+            .set(this.itemInfo);
+        } else {
+          firebase
+            .database()
+            .ref(`pjs/${user}/itemSelected`)
+            .set(this.itemInfo);
+        }
         // this.$store.commit('selectItem', this.itemInfo)
       } else {
         this.itemInfo = "";
-        firebase
-          .database()
-          .ref(`pjs/${user}/itemSelected`)
-          .set(this.itemInfo);
+        if (this.user === "Dj") {
+          firebase
+            .database()
+            .ref(`Dj/itemSelected`)
+            .set(this.itemInfo);
+        } else {
+          firebase
+            .database()
+            .ref(`pjs/${user}/itemSelected`)
+            .set(this.itemInfo);
+        }
         if (this.from === "pnjInventario") {
           return;
         }

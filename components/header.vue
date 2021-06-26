@@ -113,11 +113,13 @@ export default {
       const aventura = snapshot.val();
       this.aventura = aventura;
     });
-    let ref2 = firebase.database().ref(`pjs/${this.$store.getters.getPj}/`);
-    ref2.on("value", snapshot => {
-      const pj = snapshot.val();
-      this.min = pj.min;
-    });
+    if (this.user !== "Dj") {
+      let ref2 = firebase.database().ref(`pjs/${this.$store.getters.getPj}/`);
+      ref2.on("value", snapshot => {
+        const pj = snapshot.val();
+        this.min = pj.min;
+      });
+    }
     let ref3 = firebase.database().ref(`/Ambient`);
     ref3.on("value", snapshot => {
       const amb = snapshot.val();

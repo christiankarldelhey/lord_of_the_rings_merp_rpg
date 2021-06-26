@@ -1,13 +1,13 @@
 <template>
   <div class="inventory pt-2">
-    <div
+    <!-- <div
       v-if="isLoading"
       class="background-stone"
       style="padding-left: 35vw; padding-top: 40vh; height:100vh"
     >
       <merp-spinner> </merp-spinner>
-    </div>
-    <template v-if="!isLoading">
+    </div> -->
+    <template>
       <inventario-filtro
         :key="this.mode"
         v-if="this.$route.path === '/inventario-general'"
@@ -15,7 +15,10 @@
       </inventario-filtro>
       <div class="row">
         <div class="col-12">
-          <template>
+          <template v-if="!this.filtered">
+            <h4 class="ml-4 mt-3">No hay resultados para esta búsqueda.</h4>
+          </template>
+          <template v-else>
             <slot-inv
               v-for="(n, i) in this.filtered.length + 1"
               :user="'Dj'"

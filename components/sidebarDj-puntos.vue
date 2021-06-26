@@ -130,7 +130,7 @@
                 class="btn-merp btn"
                 @click="ambientPoint"
               >
-                Ambientar
+                Activar punto
               </button>
             </div>
           </div>
@@ -204,6 +204,7 @@ export default {
           .ref(`/Ambient/currentImage`)
           .set(this.currentPoint.currentImage);
       }
+      console.log(this.carrito);
       firebase
         .database()
         .ref(`/Dj/carrito`)
@@ -212,7 +213,7 @@ export default {
         .database()
         .ref(`/Ambient/currentSale`)
         .set(this.currentPoint.nombre);
-      this.btnDisabled = true;
+      // this.btnDisabled = true;
     }
   },
   watch: {
@@ -225,7 +226,12 @@ export default {
     SidebarInventario
   },
   created() {
-    let ref = firebase.database().ref(`/Dj/carrito`);
+    this.btnDisabled = false;
+    let ref = firebase
+      .database()
+      .ref(
+        `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/puntos/${this.currentPoint.nombre}/inventario`
+      );
     ref.on("value", snapshot => {
       const carrito = snapshot.val();
       this.carrito = carrito;

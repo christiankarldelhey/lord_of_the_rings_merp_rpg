@@ -1,19 +1,5 @@
 <template>
   <div>
-    <!-- <vue-plyr
-      :key="currentSound"
-      :options="{
-        hideControls: false
-      }"
-      ref="player"
-    >
-      <div
-        class="yt-player"
-        data-plyr-provider="youtube"
-        :data-plyr-embed-id="soundList[currentSound]"
-      ></div>
-    </vue-plyr> -->
-
     <div class="row">
       <div class="col-12 px-3">
         <div>
@@ -110,7 +96,7 @@
                 Aceptar y subir Imagen
               </div>
             </b-collapse>
-            <div v-if="this.currentPoints" class="form-group">
+            <!-- <div v-if="this.currentPoints" class="form-group">
               <label for="categoria" class="">Venta</label>
               <select
                 v-model="venta"
@@ -126,17 +112,9 @@
                   >{{ point }}</option
                 >
               </select>
-            </div>
-            <template v-if="this.currentPoints">
+            </div> -->
+            <!-- <template v-if="this.currentPoints">
               <div>
-                <button
-                  @click="updateKart"
-                  v-if="venta != 'Sin venta'"
-                  class="btn btn-merp ml-0"
-                  :disabled="kartToggle"
-                >
-                  Actualizar venta a Pjs
-                </button>
                 <button
                   @click="openModal"
                   v-if="venta != 'Sin venta'"
@@ -145,7 +123,7 @@
                   Abrir modal de venta
                 </button>
               </div>
-            </template>
+            </template> -->
           </div>
         </div>
       </div>
@@ -189,20 +167,24 @@ export default {
     };
   },
   methods: {
-    calculateTotal() {},
-    updateKart() {
-      if (this.venta != "Sin venta") {
-        let inventario = this.currentPoints[this.venta].inventario;
-        firebase
-          .database()
-          .ref(`pjs/${this.user}/carrito/`)
-          .set(inventario);
-      }
-      this.kartToggle = true;
-    },
-    openModal() {
-      this.$bvModal.show("puntoVenta");
-    },
+    // updateKart() {
+    //   if (this.venta != "Sin venta") {
+    //     let inventario = this.currentPoints[this.venta].inventario || [];
+    //     firebase
+    //       .database()
+    //       .ref(`Dj/carrito/`)
+    //       .set(inventario);
+    //     firebase
+    //       .database()
+    //       .ref(`Dj/currentVenta/`)
+    //       .set(this.venta);
+    //   }
+    //   this.kartToggle = true;
+    // },
+    // openModal() {
+    //   this.updateKart();
+    //   this.$bvModal.show("puntoVenta");
+    // },
     // updateVideo() {
     //   this.player.play();
     //   console.log("hola");
@@ -251,12 +233,6 @@ export default {
         .set(this.currentImage);
     }
   },
-  mounted() {
-    // this.player = this.$refs.player.player;
-    // Store in data
-    // this.player = new VuePlyr(".yt-player");
-    // this.updateVideo();
-  },
   created() {
     this.user = this.$store.getters.getPj;
     let ref = firebase.database().ref(`/Ambient/`);
@@ -289,12 +265,6 @@ export default {
     venta(newValue, oldValue) {
       this.kartToggle = false;
     }
-    // currentImage(newValue, oldValue) {
-    //   firebase
-    //     .database()
-    //     .ref(`/Ambient/currentImage`)
-    //     .set(newValue);
-    // }
   }
 };
 </script>

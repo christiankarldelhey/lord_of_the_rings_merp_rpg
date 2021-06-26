@@ -514,7 +514,7 @@ export default {
     }
   },
   created() {
-    debugger;
+    // debugger;
     console.log("created!!!!");
     this.isPjLoading = true;
     this.isMapLoading = true;
@@ -702,7 +702,7 @@ canvas img {
 /* LUZ */
 .Noche-oscura canvas,
 .Noche-luminosa canvas {
-  background: rgba(0, 0, 120, 0.317) !important;
+  background: rgba(0, 0, 120, 0.2) !important;
 }
 .Noche-oscura .layer {
   filter: brightness(55%) !important;
@@ -711,7 +711,7 @@ canvas img {
   background: rgba(245, 55, 55, 0.08) !important;
 }
 .Atardecer-amanecer .layer {
-  filter: brightness(80%) grayscale(20%) !important;
+  filter: brightness(75%) grayscale(20%) !important;
 }
 .Dia-nublado canvas {
   background: rgba(92, 92, 92, 0.03) !important;

@@ -260,10 +260,17 @@ export default {
         newState[index].mc = this.getCoinType(4);
         newState[index].me = this.getCoinType(5);
         //Subo el nuevo inventario
-        firebase
-          .database()
-          .ref(`pjs/${this.user}/inventario`)
-          .set(newState);
+        if (this.user === "Dj") {
+          firebase
+            .database()
+            .ref(`Dj/inventario`)
+            .set(newState);
+        } else {
+          firebase
+            .database()
+            .ref(`pjs/${this.user}/inventario`)
+            .set(newState);
+        }
         this.resetCarrito();
       }
     },
@@ -272,41 +279,72 @@ export default {
       return decimalsOnly.toString().substr(pos, 1);
     },
     editItem(mode) {
+      console.log("edits", mode);
       let user = this.user;
-      firebase
-        .database()
-        .ref(`pjs/${user}/itemEditMode`)
-        .set(mode);
+      if (user === "Dj") {
+        firebase
+          .database()
+          .ref(`Dj/itemEditMode`)
+          .set(mode);
+      } else {
+        firebase
+          .database()
+          .ref(`pjs/${user}/itemEditMode`)
+          .set(mode);
+      }
     },
     changeMoney(e, moneda) {
       console.log("newValue", e.target.value);
       //Cambio los valores del item y del selecteditem
       let newValue = e.target.value;
       this.item[moneda] = newValue;
-      firebase
-        .database()
-        .ref(`pjs/${this.user}/itemSelected`)
-        .set(this.item);
+      if (this.user === "Dj") {
+        firebase
+          .database()
+          .ref(`Dj/itemSelected`)
+          .set(this.item);
+      } else {
+        firebase
+          .database()
+          .ref(`pjs/${this.user}/itemSelected`)
+          .set(this.item);
+      }
       //Modifico el inventario general
       let newState = this.inventory;
       let item = newState.filter(item => item.categoria === "Dinero");
       let indexItem = this.inventory.indexOf(item[0]);
       newState[indexItem][moneda] = newValue;
       this.inventory = newState;
-      firebase
-        .database()
-        .ref(`pjs/${this.user}/inventario`)
-        .set(newState);
+      if (this.user === "Dj") {
+        firebase
+          .database()
+          .ref(`Dj/inventario`)
+          .set(newState);
+      } else {
+        firebase
+          .database()
+          .ref(`pjs/${this.user}/inventario`)
+          .set(newState);
+      }
     }
   },
   created() {
     this.user = this.$store.getters.getPj;
-    let ref = firebase.database().ref(`pjs/${this.$store.getters.getPj}`);
-    ref.on("value", snapshot => {
-      const pj = snapshot.val();
-      this.item = pj.itemSelected;
-      this.inventory = pj.inventario;
-    });
+    if (this.user === "Dj") {
+      let ref = firebase.database().ref(`Dj/`);
+      ref.on("value", snapshot => {
+        const pj = snapshot.val();
+        this.item = pj.itemSelected;
+        this.inventory = pj.inventario;
+      });
+    } else {
+      let ref2 = firebase.database().ref(`pjs/${this.$store.getters.getPj}`);
+      ref2.on("value", snapshot => {
+        const pj = snapshot.val();
+        this.item = pj.itemSelected;
+        this.inventory = pj.inventario;
+      });
+    }
   }
 };
 </script>

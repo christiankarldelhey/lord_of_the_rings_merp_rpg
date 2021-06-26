@@ -68,17 +68,17 @@ export default {
         //Si estamos trayendo algo de otro inventario
         let originalPosition;
         if (movInterno === false) {
-          console.log("gral", this.inventarioGeneral, itemId);
+          // console.log("gral", this.inventarioGeneral, itemId);
           let itemFound = this.inventarioGeneral.filter(
             item => item.id == itemId
           );
           originalPosition = itemFound[0].slotid;
           //Busco el index del item en el general
           let indexItem = this.inventarioGeneral.indexOf(itemFound[0]);
-          console.log(this.inventarioGeneral[indexItem]);
+          // console.log(this.inventarioGeneral[indexItem]);
           //Modifico el data con la nueva posicion
           newState[this.inventario.length] = this.inventarioGeneral[indexItem];
-          console.log(newState[this.inventario.length - 1]);
+          // console.log(newState[this.inventario.length - 1]);
           //Asigno un id unico con timestamps
           newState[this.inventario.length - 1].id = Math.floor(
             new Date().getTime() + Math.random()

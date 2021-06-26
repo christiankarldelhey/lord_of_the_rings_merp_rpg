@@ -214,6 +214,7 @@
   <div v-if="currentElement === 'punto'">
 
   <sidebar-dj-puntos
+  :key = this.currentPoint.nombre
   :selectCategory = this.selectCategory
   :selectElement = this.selectElement
   :editPoint = this.editPoint
@@ -258,7 +259,7 @@
 <div 
   v-if="currentElement === 'pjs'">
     <sidebar-dj-pj
-    :key = this.currentPnj.nombre
+    :key = this.reRenderSidebarPuntos
     :handleModal = this.handleModal
     :currentMap = this.currentMap
     :currentPnj = this.currentPnj
@@ -356,6 +357,11 @@ import 'firebase/database';
         currentShape: false,
         invertedVision: false,
         formas: false,
+      }
+    },
+    computed: {
+      reRenderSidebarPuntos() {
+        return this.currentPoint.inventario.length || -1; 
       }
     },
     methods: {
@@ -540,6 +546,9 @@ import 'firebase/database';
     },
     },
     watch: {
+    currentPoint(newValue, oldValue) {
+      console.log('cambie el point')
+    },
     focusOnPlayer(newValue, oldValue) {
       // debugger
       if(this.isPnj(newValue)){

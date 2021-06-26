@@ -29,6 +29,31 @@
     </div>
     <div class="col-4">
       <div class="form-group">
+        <label for="categoria" class="">Negocio</label>
+        <select
+          v-model="tienda"
+          name="tienda"
+          id="tienda"
+          size="sm"
+          class="form-control"
+        >
+          <option>ramos generales</option>
+          <option>mercado</option>
+          <option>herreria</option>
+          <option>flecheria</option>
+          <option>orfebreria</option>
+          <option>curtidor</option>
+          <option>herboristeria</option>
+          <option>carpinteria</option>
+          <option>establo</option>
+          <option>biblioteca</option>
+          <option>textiles</option>
+          <option>silvestre</option>
+        </select>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="form-group">
         <label for="region" class="">Región</label>
         <select
           size="sm"
@@ -63,6 +88,7 @@ export default {
     return {
       user: "",
       region: "todas",
+      tienda: "",
       categoria: "",
       filtered: "",
       inventario: ""
@@ -70,14 +96,14 @@ export default {
   },
   watch: {
     categoria(newValue, oldValue) {
-      console.log("filtro");
+      // console.log("filtro");
       let itemsFound;
       if (newValue === "Todas las categorias") {
         itemsFound = this.inventario;
       } else {
         // encuentra los items que responden a la query y les asigna slotids en orden
         itemsFound = this.inventario.filter(r => r.categoria == newValue);
-        console.log(itemsFound);
+        // console.log(itemsFound);
         itemsFound.forEach((el, i) => (el.slotid = i));
         firebase
           .database()
@@ -89,8 +115,24 @@ export default {
           .set(["categoria", newValue]);
       }
     },
+    tienda(newValue, oldValue) {
+      // console.log("filtro");
+      this.categoria = "Todas las categorias";
+      let itemsFound = this.inventario
+        .filter(r => r.hasOwnProperty("tienda"))
+        .filter(r => r.tienda.search(newValue) !== -1);
+      itemsFound.forEach((el, i) => (el.slotid = i));
+      firebase
+        .database()
+        .ref(`/Dj/inventarioFiltered`)
+        .set(itemsFound);
+      firebase
+        .database()
+        .ref(`/Dj/filterBy`)
+        .set(["tienda", newValue]);
+    },
     region(newValue, oldValue) {
-      console.log("filtro");
+      // console.log("filtro");
       this.categoria = "Todas las categorias";
       let itemsFound = this.inventario
         .filter(r => r.hasOwnProperty("region"))
@@ -113,7 +155,6 @@ export default {
     // let ref = firebase.database().ref(`/Dj/inventario`);
     let ref = firebase.database().ref(`/Dj/`);
     ref.on("value", snapshot => {
-      console.log("refon");
       const dj = snapshot.val();
       this.inventario = dj.inventario;
       this.filtered = dj.inventarioFiltered;
