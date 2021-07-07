@@ -58,14 +58,14 @@ a:hover {
 }
 
 .login-wrapper {
-  background-image: url("img/stone3-bkg.png");
+  background-image: url("img/stone3-bkg.jpg");
   background-repeat: none;
   background-size: cover;
   height: 100vh;
 }
 
 .login {
-  background-image: url("img/moria.png"), url("img/stone3-bkg.png");
+  background-image: url("img/moria.png"), url("img/stone3-bkg.jpg");
   background-position: left bottom, right bottom;
   /* background-repeat: no-repeat, repeat; */
   padding: 15px;
@@ -112,7 +112,7 @@ a:hover {
   overflow: scroll;
   padding-top: 35px;
   padding-bottom: 50px;
-  background-image: url("img/stone3-bkg.png");
+  background-image: url("img/stone3-bkg.jpg");
 }
 
 .bg-success {
@@ -129,7 +129,7 @@ a:hover {
   overflow: scroll;
   padding-top: 30px;
   padding-bottom: 50px;
-  background-image: url("img/stone3-bkg.png");
+  background-image: url("img/stone3-bkg.jpg");
   background-size: cover;
 }
 
@@ -147,13 +147,13 @@ a:hover {
 
 .footer-wrapper,
 .background-stone {
-  background-image: url("img/stone3-bkg.png") !important;
+  background-image: url("img/stone3-bkg.jpg") !important;
   background-size: cover;
 }
 
 #puntoVenta___BV_modal_content_,
 #puntoVentaPj___BV_modal_content_ {
-  background-image: url("img/stone3-bkg.png") !important;
+  background-image: url("img/stone3-bkg.jpg") !important;
   background-size: cover;
 
 }
@@ -172,7 +172,7 @@ a:hover {
 }
 
 .header-wrapper {
-  background-image: url("img/stone3-bkg.png");
+  background-image: url("img/stone3-bkg.jpg");
   background-size: cover;
   z-index: 2 !important;
 }
@@ -182,7 +182,7 @@ a:hover {
 }
 
 .pj-sidebar-wrapper {
-  background-image: url("img/stone3-bkg.png");
+  background-image: url("img/stone3-bkg.jpg");
   background-size: cover;
   height: calc(100vh - 56px);
   overflow-y: scroll;
@@ -652,7 +652,7 @@ p.monedas {
 
 .modal-content {
   background-color: #212121;
-  /* background-image: url("img/stone3-bkg.png") !important; */
+  /* background-image: url("img/stone3-bkg.jpg") !important; */
   /* background-size: cover; */
   color: #d0d0d0;
 }
@@ -699,7 +699,7 @@ p.monedas {
 /* POPOVERS */
 
 .popover {
-  background-image: url("img/stone3-bkg.png");
+  background-image: url("img/stone3-bkg.jpg");
   background-repeat: none;
   background-size: cover;
   color: #d0d0d0 !important;
@@ -707,13 +707,13 @@ p.monedas {
 
 .bs-popover-right>.arrow::after,
 .bs-popover-bottom>.arrow::after {
-  background-image: url("img/stone3-bkg.png");
+  background-image: url("img/stone3-bkg.jpg");
   background-repeat: none;
   background-size: cover;
 }
 
 .popover-header {
-  background-image: url("img/stone3-bkg.png");
+  background-image: url("img/stone3-bkg.jpg");
   background-repeat: none;
   background-size: cover;
   color: #d0d0d0 !important;
@@ -793,12 +793,12 @@ canvas {
 }
 
 .sidebar-dj .card.pnj-card {
-  background-image: url("img/stone3-bkg.png");
+  background-image: url("img/stone3-bkg.jpg");
   background-size: cover;
 }
 
 .sidebar-dj .card-header button {
-  /* background-image: url('img/stone3-bkg.png'); */
+  /* background-image: url('img/stone3-bkg.jpg'); */
   background-color: rgba(6, 6, 6, 0.4) !important;
   background-size: cover;
   border: 2.5px solid rgba(6, 6, 6, 0.6) !important;
@@ -808,7 +808,7 @@ canvas {
 }
 
 .sidebar-dj .list-group {
-  background-image: url("img/stone3-bkg.png");
+  background-image: url("img/stone3-bkg.jpg");
   background-size: cover;
 }
 
@@ -818,7 +818,7 @@ canvas {
   background-size: cover;
   background-repeat: no-repeat;
   cursor: pointer;
-  /* background-image: url('img/stone3-bkg.png');  */
+  /* background-image: url('img/stone3-bkg.jpg');  */
   background-color: rgba(255, 255, 255, 0.1) !important;
   padding-left: 10px;
   padding-right: 0px;
@@ -986,13 +986,13 @@ canvas {
 }
 
 .sidebar-dj .card.aventuras-card {
-  background-image: url("img/stone3-bkg.png") !important;
+  background-image: url("img/stone3-bkg.jpg") !important;
   background-size: cover;
   border: 1px solid rgba(0, 0, 0, 0.5) !important;
 }
 
 .bck-stone {
-  background-image: url("img/stone3-bkg.png") !important;
+  background-image: url("img/stone3-bkg.jpg") !important;
 }
 
 .success .progress-bar {
