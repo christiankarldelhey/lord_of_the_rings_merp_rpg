@@ -175,9 +175,9 @@
                     <div class="col-9">
                       <img
                         :src="min"
-                        class="mt-4"
+                        class="mt-5"
                         style="filter: brightness(70%) grayscale(90%); opacity:0.4;"
-                        height="140"
+                        height="160"
                         alt=""
                       />
                     </div>
