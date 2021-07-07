@@ -19,6 +19,14 @@
             >
               &nbsp;{{ item.noconsumidas }}/{{ item.raciones }} raciones
             </span>
+            <span
+              style="font-size:16px; font-style: italic;"
+              v-if="this.currentInventario[0] !== 'Inventario general'"
+            >
+              - {{ this.currentInventario[1] }} ({{
+                this.currentInventario[0]
+              }})
+            </span>
             <template v-if="!this.modal">
               <button
                 type="button"
@@ -40,6 +48,13 @@
           </h5>
         </div>
         <div class="col-2">
+          <div
+            v-if="showFooter && user === 'Dj'"
+            @click="closeFooter"
+            class="text-right"
+          >
+            <i style="font-size: 28px" class="fa fa-chevron-down pt-2"></i>
+          </div>
           <div v-if="this.modal">
             <span v-if="Math.trunc(this.precio) != 0"
               >{{ Math.trunc(this.precio) }}mo</span
@@ -62,18 +77,21 @@
               Ítem sin descripción.
             </p>
           </div>
-          <div class="col-3">
+          <div class="col-3 px-0">
             <ul>
               <li>
                 Precio: {{ item.cantMonedas }} {{ item.moneda }}
                 <small v-if="this.user === 'Dj'"
-                  >({{ (item.precio * 4000).toFixed(2) }} e)</small
+                  >({{ (item.precio * 4000).toFixed(0) }} e)</small
                 >
               </li>
               <li>Peso: {{ item.kg }} kg</li>
               <!-- <li>Es Muy facil de conseguir</li> -->
               <li v-if="item.region === true || item.region !== 'todas'">
                 Origen: {{ item.region }}
+              </li>
+              <li v-if="item.disponibilidad">
+                Disponibilidad: {{ item.disponibilidad }}
               </li>
             </ul>
           </div>
@@ -207,6 +225,23 @@
         </template>
       </div>
     </div>
+    <b-modal
+      :title="
+        `${this.item.name ? this.item.name : 'Nuevo item'} de ${
+          this.currentInventario[1]
+        }`
+      "
+      id="my-modal"
+      hide-footer
+    >
+      <upload-form
+        :user="user"
+        :mode="this.mode"
+        :selectedItem="this.item"
+        :handleModal="handleModal"
+      >
+      </upload-form>
+    </b-modal>
   </div>
 </template>
 
@@ -214,17 +249,39 @@
 import * as firebase from "firebase/app";
 import "firebase/storage";
 import "firebase/database";
+import UploadForm from "~/components/uploadform.vue";
 
 export default {
   data() {
     return {
+      showFooter: true,
+      currentInventario: ["Inventario general", "Inventario general"],
       user: "",
       item: "",
-      inventory: ""
+      inventory: "",
+      mode: ""
     };
+  },
+  components: {
+    UploadForm
   },
   props: ["modal", "precio", "carrito", "resetCarrito"],
   methods: {
+    //Le dice al modal que se abra o cierra
+    handleModal(mode) {
+      if (mode === "show") {
+        this.$bvModal.show("my-modal");
+      } else {
+        this.$bvModal.hide("my-modal");
+      }
+    },
+    closeFooter() {
+      this.showFooter = false;
+      firebase
+        .database()
+        .ref(`Dj/showFooter`)
+        .set(false);
+    },
     buyItems() {
       let carrito = this.carrito;
       if (this.carrito) {
@@ -292,6 +349,7 @@ export default {
           .ref(`pjs/${user}/itemEditMode`)
           .set(mode);
       }
+      this.handleModal("show");
     },
     changeMoney(e, moneda) {
       console.log("newValue", e.target.value);
@@ -328,20 +386,32 @@ export default {
       }
     }
   },
+  watch: {
+    //Se es un item nuevo
+    mode: function(newValue, oldValue) {
+      if (!isNaN(parseInt(newValue))) {
+        this.editItem(newValue);
+      }
+    }
+  },
   created() {
     this.user = this.$store.getters.getPj;
     if (this.user === "Dj") {
       let ref = firebase.database().ref(`Dj/`);
       ref.on("value", snapshot => {
         const pj = snapshot.val();
+        this.currentInventario = pj.currentInventario;
+        this.mode = pj.itemEditMode;
         this.item = pj.itemSelected;
         this.inventory = pj.inventario;
+        this.showFooter = pj.showFooter;
       });
     } else {
       let ref2 = firebase.database().ref(`pjs/${this.$store.getters.getPj}`);
       ref2.on("value", snapshot => {
         const pj = snapshot.val();
         this.item = pj.itemSelected;
+        this.mode = pj.itemEditMode;
         this.inventory = pj.inventario;
       });
     }

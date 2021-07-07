@@ -19,7 +19,9 @@
       v-if="!isPjLoading && !isMapLoading && aventura !== null"
       ref="zoomer"
       class="background-stone"
-      style="height:calc(100vh - 56px);"
+      :class="
+        showFooter && user === 'Dj' ? 'height-with-footer' : 'height-no-footer'
+      "
     >
       <panZoom
         style="width: 100%; height: 100%; border: solid 0px silver;"
@@ -67,7 +69,7 @@
               />
               <v-circle
                 v-for="(point, i) in currentShape.coors"
-                :key="i + 10"
+                :key="parseInt(i) + 10"
                 @click="clickPoint"
                 @dragstart="handlePointDragStart($event, i)"
                 @dragend="handlePointDragEnd($event, i)"
@@ -82,7 +84,7 @@
             </template>
             <v-image
               v-for="(pj, i) in Object.keys(pjs)"
-              :key="i + currentDjMap ? 100 : 300"
+              :key="currentDjMap ? 100 + i : 300 + i"
               @click="clickPj($event, i)"
               @dblclick="dblClick($event)"
               @mouseover="showTag($event, i)"
@@ -110,16 +112,27 @@
               }"
             />
             <!-- Pointer pos -->
-            <v-circle
-              v-if="showPointer"
-              :config="{
-                draggable: false,
-                x: pointerPos.x,
-                y: pointerPos.y,
-                radius: 15,
-                fill: 'black'
-              }"
-            />
+            <template v-if="showPointer">
+              <v-circle
+                :config="{
+                  draggable: false,
+                  x: pointerPos.x,
+                  y: pointerPos.y,
+                  radius: 20,
+                  fill: '#212121'
+                }"
+              />
+              <v-text
+                v-if="distanceInMts != 0"
+                :config="{
+                  text: distanceInMts,
+                  x: pointerPos.x - 10,
+                  y: pointerPos.y - 8,
+                  fontSize: 18,
+                  fill: 'white'
+                }"
+              />
+            </template>
             <v-label
               v-if="showPointTag && this.user === 'Dj'"
               :config="{
@@ -158,6 +171,7 @@ import merpSpinner from "~/components/merpSpinner.vue";
 export default {
   data() {
     return {
+      showFooter: false,
       pointerPos: false,
       showPointer: false,
       editMode: false,
@@ -171,6 +185,7 @@ export default {
       allPlayers: [],
       showPointTag: false,
       pjsSize: 45,
+      distanceInMts: 0,
       tagText: "texto inicial",
       tagPosition: {
         x: 170,
@@ -359,6 +374,30 @@ export default {
         .database()
         .ref(`Aventuras/pointerPos`)
         .set(pos);
+      if (
+        !this.currentDjMap ||
+        (this.aventura.mapas[this.currentMap].squaresPerWidth &&
+          this.aventura.mapas[this.currentMap].squareWidth)
+      ) {
+        let user;
+        this.user === "Dj" ? (user = this.focusOnPlayer) : (user = this.user);
+        let xPos =
+          (this.aventura.currentPercentagePos[user][0] * this.windowWidth) /
+          100;
+        let yPos =
+          (this.aventura.currentPercentagePos[user][1] * this.windowHeight) /
+          100;
+        let a = pos.x - xPos;
+        let b = pos.y - yPos;
+        let distance = Math.sqrt(a * a + b * b);
+        // console.log("DISTANCIA", distance);
+        let squaresPerWidth = this.aventura.mapas[this.currentMap]
+          .squaresPerWidth;
+        let squareWidth = this.aventura.mapas[this.currentMap].squareWidth;
+        this.distanceInMts = parseInt(
+          (distance * (squaresPerWidth * squareWidth)) / this.windowWidth
+        );
+      }
     },
     showTag(e) {
       let stage = this.$refs.stage.getStage();
@@ -474,7 +513,7 @@ export default {
       console.log("oldValue", oldValue);
       if (oldValue) {
         if (newValue.x !== oldValue.x || newValue.y !== oldValue.y) {
-          console.log(oldValue.x, newValue.x, oldValue.y, newValue.y);
+          // console.log(oldValue.x, newValue.x, oldValue.y, newValue.y);
           this.showPointer = true;
           setTimeout(() => {
             this.showPointer = false;
@@ -538,7 +577,10 @@ export default {
         this.currentMap = aventura.currentMap;
         this.editMode = false;
       }
+      this.focusOnPlayer = aventura.focusOnPlayer;
+      this.currentPlayer = aventura.currentPlayer;
       this.invertedVision = aventura.mapas[this.currentMap].invertedVision;
+      this.userVision = aventura.mapas[this.currentMap].pjVisibility;
       this.currentShape = aventura.currentShape;
       //Cargo las formas de la bbdd solo si tiene y si el currentShape esta sacado
       if (aventura.mapas[this.currentMap].formas && !this.currentShape) {
@@ -665,6 +707,7 @@ export default {
       const game = snapshot.val();
       this.pointerPos = game.Aventuras.pointerPos;
       this.luz = game.Clima.luz;
+      this.showFooter = game.Dj.showFooter;
     });
     // debugger;
     if (this.user != "Dj" && !this.aventura.mapas[this.currentMap].revealAll) {
@@ -685,10 +728,22 @@ export default {
       .database()
       .ref(`/Aventuras/${this.$store.getters.getAventura}/currentShape`)
       .set(false);
+    firebase
+      .database()
+      .ref(`Dj/showFooter`)
+      .set(false);
   }
 };
 </script>
 <style>
+.height-no-footer {
+  height: calc(100vh - 56px);
+}
+.height-with-footer {
+  height: calc(74vh - 56px);
+  overflow: hidden !important;
+}
+
 canvas img {
   background: radial-gradient(rgb(255, 255, 255, 0.6), transparent) !important;
 }

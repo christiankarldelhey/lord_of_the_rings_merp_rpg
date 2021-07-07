@@ -135,8 +135,7 @@
       :title="venta"
       hide-footer
     >
-      <inventario-modal :venta="this.currentPoints[this.venta]">
-      </inventario-modal>
+      <inventario-modal> </inventario-modal>
     </b-modal>
   </div>
 </template>

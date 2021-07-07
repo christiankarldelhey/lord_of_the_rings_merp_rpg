@@ -132,6 +132,15 @@
               >
                 Activar punto
               </button>
+              <!-- <div>
+                <button @click="priceCounter('resta')" class="btn-merp btn">
+                  -
+                </button>
+                {{ this.percPrice }}%
+                <button @click="priceCounter('suma')" class="btn-merp btn">
+                  +
+                </button>
+              </div> -->
             </div>
           </div>
           <div v-if="pointCat === 'descripcion'">
@@ -165,7 +174,8 @@ export default {
   data() {
     return {
       btnDisabled: false,
-      carrito: ""
+      carrito: "",
+      percPrice: 0
     };
   },
   props: [
@@ -182,6 +192,30 @@ export default {
     "aventuraTitle"
   ],
   methods: {
+    priceCounter(param) {
+      if (param === "suma" && this.percPrice !== 100) {
+        this.percPrice = this.percPrice + 10;
+      }
+      if (param === "resta" && this.percPrice !== -90) {
+        this.percPrice = this.percPrice - 10;
+      }
+    },
+    editPrice(value) {
+      if (this.carrito) {
+        let carrito = this.carrito;
+        let multiplicador = 1;
+        if (value > 0) {
+          multiplicador = value / 100 + 1;
+        }
+        if (value < 0) {
+          multiplicador = Math.abs(value) / 100;
+        }
+        carrito.forEach(function(el, index) {
+          el.precio * multiplicador;
+        });
+        this.carrito = carrito;
+      }
+    },
     uploadToDb() {
       console.log("holas");
       firebase
@@ -204,6 +238,7 @@ export default {
           .ref(`/Ambient/currentImage`)
           .set(this.currentPoint.currentImage);
       }
+      this.editPrice(this.percPrice);
       console.log(this.carrito);
       firebase
         .database()

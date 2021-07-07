@@ -61,7 +61,7 @@ export default {
           .database()
           .ref(`pjs/${user}/itemSelected`)
           .set(this.itemInfo);
-        this.newItem(this.idSlot);
+        // this.newItem(this.idSlot);
       }
     },
     drop(e) {

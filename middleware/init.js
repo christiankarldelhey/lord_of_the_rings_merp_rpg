@@ -14,9 +14,9 @@ export default function ({
 
   //Get pj cookie
   const pjCookie = app.$cookies.get("pj");
-  console.log('pjCookie', pjCookie)
+  // console.log('pjCookie', pjCookie)
   const aventuraCookie = app.$cookies.get("aventura");
-  console.log('aventuraCookie', aventuraCookie)
+  // console.log('aventuraCookie', aventuraCookie)
   // Get pj from cookie, or set default
   // const pj = pjCookie;
 

@@ -28,7 +28,6 @@ export default {
       } else {
         this.reload = aventura.currentMap;
       }
-      // this.reload = aventura.currentMap;
     });
   }
 };

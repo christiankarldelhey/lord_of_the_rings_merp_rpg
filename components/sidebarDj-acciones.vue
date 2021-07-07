@@ -1197,7 +1197,7 @@ export default {
       this.criticosYpifias = false;
     },
     getTableResult(tableType) {
-      debugger;
+      // debugger;
       //Busca en la tabla y da un resultado
       let result = Game[tableType].filter(
         r => r.min <= this.valores.total && r.max >= this.valores.total

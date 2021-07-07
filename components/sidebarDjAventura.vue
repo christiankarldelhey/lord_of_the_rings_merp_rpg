@@ -43,6 +43,7 @@
         </i>
       </div>
       <div
+      v-if="!this.currentDjMap"
       name="aventura" 
       class="col-2 mt-2 celda-categoria mb-2"
       style="border-right: 0px;"
@@ -70,14 +71,13 @@
         id="accordion-8"
         accordion="accordion-8"
         role="tabpanel"
-        
       >
           <b-list-group 
           class="pnj-cards maps-list"
-          style="max-height: 240px !important; overflow:scroll;"
           flush>
             <b-list-group-item
             @click="openDecisionModal(location.name)"
+            v-b-toggle.accordion-8
             v-for="(location, i) in mapas"
             :id="location.name"
             :key="i"
@@ -143,7 +143,7 @@
           <option>Atardecer-amanecer</option>
         </select>
       </div>
-      <div class="form-group col-12">
+      <div class="form-group col-6">
         <label for="pjsSize" class="">Tamaño Pjs</label>
         <b-input-group>
     <b-form-input type="number" v-model="pjsSize"></b-form-input>
@@ -151,6 +151,38 @@
       <b-button text="Button" style="border-color:transparent;" @click="changeSize" class="btn-merp ml-0">Aceptar</b-button>
       </b-input-group-append>
     </b-input-group>
+      </div>
+      <div class="form-group col-6">
+        <label for="pjsSize">Visibilidad en mapa</label>
+        <input
+          @change="handleInput($event)"
+          :value="pjVisibility"
+          id="pjVisibility"
+          type="number"
+          class="form-control"
+        />
+      </div>
+      <div class="form-group col-6">
+        <label for="pjsSize">Medida de un cuadrado</label>
+        <input
+          @change="handleInput($event)"
+          :value="squareWidth"
+          id="squareWidth"
+          placeholder="En metros"
+          type="number"
+          class="form-control"
+        />
+      </div>
+      <div class="form-group col-6">
+        <label for="asd">Cuadros por ancho</label>
+        <input
+          @change="handleInput($event)"
+          :value="squaresPerWidth"
+          id="squaresPerWidth"
+          placeholder="En cantidad"
+          type="number"
+          class="form-control"
+        />
       </div>
       <div class="form-group col-12 mt-2">
         <label>Habilitar vista <span v-if="invertedVision">interior</span> <span v-else>exterior</span> de las habitaciones</label>
@@ -163,7 +195,7 @@
         </b-form-checkbox>
       </div>
       <div class="form-group mt-3 col-12">
-        <label for="luz" class="">Editar o crear nueva habitacion</label>
+        <label class="">Editar o crear nueva habitacion</label>
         <select
           name="forma"
           id="forma"
@@ -178,7 +210,8 @@
           <option>Nueva habitacion</option>
         </select>
       </div>
-      <div class="form-group col-12">
+      <template v-if="currentShape" >
+        <div class="form-group col-12">
         <label for="newShape" class="">Nombre de habitacion</label>
         <b-input-group>
         <b-form-input type="text" v-model="newShape"></b-form-input>
@@ -187,7 +220,7 @@
           </b-input-group-append>
         </b-input-group>
       </div>
-      <div v-if="currentShape" class="form-group col-12 mt-2">
+      <div class="form-group col-12 mt-2">
         <label>Apreta para <span v-if="currentShape.closed">abrir</span><span v-else>cerrar</span> habitacion a los jugadores</label>
         <b-form-checkbox
           @change="toggleDoor"
@@ -202,6 +235,8 @@
         <button class="ml-0 btn btn-merp mt-2" @click="cancelDrawing">Cancelar</button>
         <button :disabled="!currentShape.coors" class="ml-0 btn btn-merp-alert mt-2" @click="deleteDrawing">Borrar Dibujo</button>
       </div>
+      </template>
+      
       
       </div>
     </div>
@@ -259,7 +294,6 @@
 <div 
   v-if="currentElement === 'pjs'">
     <sidebar-dj-pj
-    :key = this.reRenderSidebarPuntos
     :handleModal = this.handleModal
     :currentMap = this.currentMap
     :currentPnj = this.currentPnj
@@ -290,12 +324,12 @@
   <b-modal 
     id="decision" 
     class="background-stone"
-    title=""
+    :title="newMap"
     hide-footer
     >
     <div>
       <div class="modal-body">
-        <h5>Queres entrar al mapa sin los jugadores o con los jugadores?</h5>
+        <h5>Queres entrar a {{this.newMap}} sin los jugadores o con los jugadores?</h5>
         <p>Si entras sin los jugadores podes editar el mapa antes de jugar con ellos</p>
       <footer id="my-modal___BV_modal_footer_" class="modal-footer">
         <button
@@ -357,14 +391,23 @@ import 'firebase/database';
         currentShape: false,
         invertedVision: false,
         formas: false,
+        squaresPerWidth: 0,
+        squareWidth: 0,
+        pjVisibility: 0
       }
     },
-    computed: {
-      reRenderSidebarPuntos() {
-        return this.currentPoint.inventario.length || -1; 
-      }
-    },
+    // computed: {
+      // reRenderSidebarPuntos() {
+      //   return this.currentPoint.inventario.length || -1; 
+      // }
+    // },
     methods: {
+      handleInput(e){
+        console.log(e.target.id, e.target.value)
+        let res = parseFloat(e.target.value)
+        this[e.target.id] = res;
+        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/${e.target.id}`).set(res);
+      },
       handleSelectHab(e){
         let value = e.target.value;
         if(value === 'Nueva habitacion'){
@@ -459,6 +502,16 @@ import 'firebase/database';
         this.$bvModal.hide('decision');
         //Me fijo si hay una partida iniciada, si es asi no dejo pasar
         if(this.aventura.partida.status === false){
+        let configName = 'Config ' + this.newMap;
+        //Seteo todos para que apunten a la config que se que todos los mapas la tienen
+        firebase
+          .database()
+          .ref(`/Aventuras/${this.$store.getters.getAventura}/focusOnPlayer`)
+          .set(configName);
+        firebase
+          .database()
+          .ref(`/Aventuras/${this.$store.getters.getAventura}/currentPlayer`)
+          .set(configName);
         //Si es con jugadores
         if(withPjs){
           // debugger
@@ -466,7 +519,6 @@ import 'firebase/database';
           this.currentMap = this.newMap;
           firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentMap`).set(this.newMap);
           //Get initial position for PJS
-          let configName = 'Config ' + this.newMap;
         if(this.aventura.currentPercentagePos[configName]){
           let newState = this.aventura.currentPercentagePos;
           let initialPos = newState[configName];
@@ -591,6 +643,9 @@ import 'firebase/database';
           this.currentMap = aventura.currentMap;
         }
         this.invertedVision = aventura.mapas[this.currentMap].invertedVision;
+        this.squaresPerWidth = aventura.mapas[this.currentMap].squaresPerWidth || 0;
+        this.squareWidth = aventura.mapas[this.currentMap].squareWidth || 0;
+        this.pjVisibility = aventura.mapas[this.currentMap].pjVisibility || 0;
         this.currentShape = aventura.currentShape;
         this.newShape = aventura.currentShape.name || "";
         this.formas = aventura.mapas[this.currentMap].formas;

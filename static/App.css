@@ -78,6 +78,11 @@ a:hover {
   height: 100%;
 }
 
+.btn-secondary:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
 .btn-login {
   border: 1px solid #d0d0d0;
 }
@@ -110,6 +115,10 @@ a:hover {
   background-image: url("img/stone3-bkg.png");
 }
 
+.bg-success {
+  background-color: darkgreen !important;
+}
+
 .prueba {
   height: 100%;
   overflow: scroll;
@@ -126,11 +135,14 @@ a:hover {
 
 .hoja-pj {
   height: calc(100vh - 56px);
-  background-color: rgba(255, 255, 255, 0.1);
   width: 95%;
   height: 100%;
   margin-top: 8px;
   overflow: scroll;
+}
+
+.hoja-pj-inside {
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 .footer-wrapper,
@@ -408,7 +420,8 @@ p.monedas {
 
 .row-principales h5,
 .rows-tabla {
-  opacity: 0.8;
+  font-size: 17px;
+  /* opacity: 0.9; */
 }
 
 .rows-tabla .fa-pencil {
@@ -421,7 +434,7 @@ p.monedas {
 }
 
 .row-categorias {
-  border: 2px solid rgba(248, 248, 248, 0.2);
+  border: 1.5px solid rgba(248, 248, 248, 0.2);
 }
 
 .row-categorias i {
@@ -686,17 +699,23 @@ p.monedas {
 /* POPOVERS */
 
 .popover {
-  background-color: #424242 !important;
+  background-image: url("img/stone3-bkg.png");
+  background-repeat: none;
+  background-size: cover;
   color: #d0d0d0 !important;
 }
 
 .bs-popover-right>.arrow::after,
 .bs-popover-bottom>.arrow::after {
-  border-right-color: #424242 !important;
+  background-image: url("img/stone3-bkg.png");
+  background-repeat: none;
+  background-size: cover;
 }
 
 .popover-header {
-  background-color: #424242 !important;
+  background-image: url("img/stone3-bkg.png");
+  background-repeat: none;
+  background-size: cover;
   color: #d0d0d0 !important;
 }
 

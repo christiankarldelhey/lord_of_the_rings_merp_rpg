@@ -16,8 +16,7 @@
           :idSlot="String(i)"
           :inventario="inventario"
           :changeItemPlace="changeItemPlace"
-          :newItem="newItem"
-          from="pjInventario"
+          :from="['pjInventario', user]"
         >
         </slot-inv>
       </div>
@@ -33,28 +32,16 @@
           :idSlot="String(i + 24)"
           :inventario="inventario"
           :changeItemPlace="changeItemPlace"
-          :newItem="newItem"
+          :from="['pjInventario', user]"
         >
         </slot-inv>
       </div>
     </div>
-    <b-modal id="my-modal" hide-footer @hide="modeToNone">
-      <upload-form
-        :user="user"
-        :currentEmptySlotId="currentEmptySlotId"
-        :inventario="this.inventario"
-        :mode="this.mode"
-        :selectedItem="this.selectedItem"
-        :handleModal="handleModal"
-      >
-      </upload-form>
-    </b-modal>
   </div>
 </template>
 
 <script>
 import SlotInv from "~/components/slot.vue";
-import UploadForm from "~/components/uploadform.vue";
 import penporcarga from "~/store/penalizacion-carga.json";
 import * as firebase from "firebase/app";
 import "firebase/storage";
@@ -83,12 +70,11 @@ export default {
     };
   },
   components: {
-    SlotInv,
-    UploadForm
+    SlotInv
   },
   methods: {
     objectsHandler(item, operator, order) {
-      debugger;
+      // debugger;
       //Busco la habilidad a la que se relaciona el item en mis habilidades
       console.log("objectsHandler item", item);
       let info = this.informacion;
@@ -112,9 +98,12 @@ export default {
       }
       //Busco la habilidad del objeto relacionado
       let newInfo = info.filter(i => i.name === hab)[0];
+      console.log("habilidad del objeto relacionado", newInfo);
       if (hab) {
+        // debugger;
         //Encuentro el index de esa habilidad en mi data
         let indexInfo = info.indexOf(newInfo);
+        console.log("indexInfo", indexInfo);
         if (operator === "add") {
           info[indexInfo].obj = info[indexInfo].obj + bon;
           info[indexInfo].total = info[indexInfo].total + bon;
@@ -235,59 +224,6 @@ export default {
         }
       }
     },
-    modeToNone() {
-      let user = this.user;
-      //Cuando el modal se cierra vuelvo el modo de edicion a none
-      firebase
-        .database()
-        .ref(`pjs/${user}/itemEditMode`)
-        .set("none");
-    },
-    handleModal(mode) {
-      if (mode === "show") {
-        this.$bvModal.show("my-modal");
-      } else {
-        this.$bvModal.hide("my-modal");
-      }
-    },
-    newItem(idSlot) {
-      let user = this.user;
-      firebase
-        .database()
-        .ref(`pjs/${user}/itemEditMode`)
-        .set("create");
-      this.currentEmptySlotId = idSlot;
-      this.handleModal("show");
-    },
-    editItem(item) {
-      this.handleModal("show");
-    },
-    deleteItem(item) {
-      let user = this.user;
-      if (window.confirm("¿Seguro querés eliminar este item?")) {
-        //Capture actual inventory
-        let newState = this.inventario;
-        //Capture index of item to erase
-        let indexItem = this.inventario.indexOf(
-          this.inventario.filter(i => i.id === item.id)[0]
-        );
-        //Delete element in the index
-        newState.splice(indexItem, 1);
-        this.inventario = newState;
-        firebase
-          .database()
-          .ref(`pjs/${user}/inventario`)
-          .set(newState);
-        firebase
-          .database()
-          .ref(`pjs/${user}/itemSelected`)
-          .set("");
-      }
-      firebase
-        .database()
-        .ref(`pjs/${user}/itemEditMode`)
-        .set("none");
-    },
     getWeight(type) {
       let total = 0;
       let filtered;
@@ -336,20 +272,6 @@ export default {
           // console.log('DATA WRITTEN')
         }
       });
-    }
-  },
-  watch: {
-    //Se fija si se borra o edita
-    mode: function(newValue, oldValue) {
-      console.log(newValue, oldValue);
-      if (newValue === "edit") {
-        this.editItem(this.selectedItem);
-      }
-      if (newValue === "delete") {
-        this.deleteItem(this.selectedItem);
-      } else {
-        return;
-      }
     }
   },
   created() {

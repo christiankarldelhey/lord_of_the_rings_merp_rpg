@@ -10,7 +10,7 @@
             :idSlot="String(i)"
             :inventario="inventario"
             :changeItemPlace="changeItemPlace"
-            :newItem="newItem"
+            :from="['punto', user]"
           >
           </slot-inv>
         </template>
@@ -24,7 +24,7 @@
             :idSlot="String(i + 55)"
             :inventario="inventario"
             :changeItemPlace="changeItemPlace"
-            :newItem="newItem"
+            :from="['punto', user]"
           >
           </slot-inv>
         </template>
@@ -69,7 +69,7 @@ export default {
   components: {
     SlotInv
   },
-  props: ["venta"],
+  // props: ["venta"],
   methods: {
     calculateTotal() {
       console.log("calculateTotal");
@@ -123,59 +123,6 @@ export default {
           .set(this.inventario);
         // val.Aventuras[this.aventura].mapas[this.currentMap].puntos[this.venta.nombre].inventario;
         // console.log("DATA WRITTEN");
-      }
-    },
-    newItem(idSlot) {
-      firebase
-        .database()
-        .ref(`/Dj/itemEditMode`)
-        .set("create");
-      this.currentEmptySlotId = idSlot;
-      // this.handleModal("show");
-    },
-    editItem(item) {
-      // this.handleModal("show");
-    },
-    deleteItem(item) {
-      if (window.confirm("¿Seguro querés eliminar este item?")) {
-        firebase
-          .database()
-          .ref(`/Dj/itemEditMode`)
-          .set("delete");
-        //Capture actual inventory
-        let newState = this.inventario;
-        //Capture index of item to erase
-        let indexItem = this.inventario.indexOf(
-          this.inventario.filter(i => i.id === item.id)[0]
-        );
-        //Delete element in the index
-        newState.splice(indexItem, 1);
-        this.inventario = newState;
-        firebase
-          .database()
-          .ref(`/Dj/inventario`)
-          .set(newState);
-        firebase
-          .database()
-          .ref(`/Dj/itemSelected`)
-          .set("");
-      }
-      firebase
-        .database()
-        .ref(`/Dj/itemEditMode`)
-        .set("none");
-    }
-  },
-  watch: {
-    //Se fija si se borra o edita y activa la edicion o borrar item
-    mode: function(newValue, oldValue) {
-      if (newValue === "edit") {
-        this.editItem(this.selectedItem);
-      }
-      if (newValue === "delete") {
-        this.deleteItem(this.selectedItem);
-      } else {
-        return;
       }
     }
   },

@@ -47,7 +47,7 @@
     <div v-if="user !== 'Dj' && user !== lookPj">
       <img class="avatar" :src="getAvatar()" alt="" />
       <form class="mt-4">
-        <div class="form-group">
+        <div v-if="isPnj()" class="form-group">
           <textarea
             name="description"
             id="description"
@@ -55,6 +55,8 @@
             type="text"
             class="form-control"
             rows="6"
+            @change="writeAboutPnj($event)"
+            :value="pnjs[lookPj].notes ? pnjs[lookPj].notes : ''"
           >
           </textarea>
         </div>
@@ -84,7 +86,7 @@
 
     <!-- Si esta el mapa -->
     <sidebar-location v-if="this.inWhichPage('mapa', 'Dj')"> </sidebar-location>
-    <b-modal size="xl" id="puntoVentaPj" :title="venta" hide-footer>
+    <b-modal size="xl" id="puntoVentaPj" hide-footer>
       <inventario-modal> </inventario-modal>
     </b-modal>
   </div>
@@ -102,6 +104,7 @@ import "firebase/database";
 export default {
   data() {
     return {
+      pjInfo: "",
       user: "",
       pnjs: "",
       lookPj: "",
@@ -115,6 +118,21 @@ export default {
     sidebarAmb
   },
   methods: {
+    getPnjNotes() {
+      if (this.isPnj()) {
+      } else {
+        return "";
+      }
+    },
+    writeAboutPnj(e) {
+      // console.log(e.target.value);
+      let pnjs = this.pnjs;
+      pnjs[this.lookPj].notes = e.target.value;
+      firebase
+        .database()
+        .ref(`/Aventuras/${this.$store.getters.getAventura}/Pnjs/`)
+        .set(pnjs);
+    },
     openKart() {
       firebase
         .database()
@@ -123,17 +141,20 @@ export default {
       this.$bvModal.show("puntoVentaPj");
     },
     inWhichPage(page, user) {
-      console.log("currentPath?", $nuxt.$route.name);
-      console.log("que path quiero: ", page, "real path: ", $nuxt.$route.name);
+      // console.log("currentPath?", $nuxt.$route.name);
+      // console.log("que path quiero: ", page, "real path: ", $nuxt.$route.name);
       if ($nuxt.$route.name === page && this.$store.getters.getPj === user) {
-        console.log("entro!!", $nuxt.$route.name);
+        // console.log("entro!!", $nuxt.$route.name);
         return true;
       } else {
         return false;
       }
     },
+    isPnj() {
+      return Object.keys(this.pnjs).some(j => j === this.lookPj);
+    },
     getAvatar() {
-      if (Object.keys(this.pnjs).some(j => j === this.lookPj)) {
+      if (this.isPnj()) {
         return this.pnjs[this.lookPj].url;
       } else {
         return this.pjs[this.lookPj].url;
@@ -141,7 +162,7 @@ export default {
     }
   },
   created() {
-    console.log("created sidebar");
+    // console.log("created sidebar");
     this.user = this.$store.getters.getPj;
     this.lookPj = this.$store.getters.getPj;
     let ref = firebase.database().ref(`/`);

@@ -82,7 +82,6 @@
 
 <script>
 import Weather from "~/components/header-weather.vue";
-import SurvivalTab from "~/components/header-survival-tab.vue";
 import VuePlyr from "vue-plyr";
 import FileSaver from "file-saver";
 import * as firebase from "firebase/app";
@@ -101,8 +100,7 @@ export default {
     };
   },
   components: {
-    Weather,
-    SurvivalTab
+    Weather
   },
   created() {
     this.user = this.$store.getters.getPj;

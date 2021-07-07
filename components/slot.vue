@@ -12,15 +12,15 @@
     <div
       class="inv-logo"
       v-if="
-        (from === 'pnjInventario' && idSlot === '4') ||
-          (from === 'pnjInventario' && idSlot === '7') ||
-          (from === 'pjInventario' && idSlot === '8') ||
-          (from === 'pjInventario' && idSlot === '11')
+        (from[0] === 'pnj' && idSlot === '4') ||
+          (from[0] === 'pnj' && idSlot === '7') ||
+          (from[0] === 'pjInventario' && idSlot === '8') ||
+          (from[0] === 'pjInventario' && idSlot === '11')
       "
     >
       <img width="16" src="~/static/img/manoo.png" alt="" />
     </div>
-    <div class="inv-logo" v-if="from === 'pjInventario' && idSlot === '10'">
+    <div class="inv-logo" v-if="from[0] === 'pjInventario' && idSlot === '10'">
       <img
         width="16"
         style="opacity: 0.4;"
@@ -64,6 +64,7 @@
             Cancelar
           </button>
           <button
+            :disabled="!toPj"
             type="button"
             class="btn btn-primary"
             @click="pasarItem(itemInfo)"
@@ -83,7 +84,7 @@ import "firebase/storage";
 import "firebase/database";
 
 export default {
-  props: ["user", "idSlot", "inventario", "changeItemPlace", "newItem", "from"],
+  props: ["user", "idSlot", "inventario", "changeItemPlace", "from"],
   data: () => ({
     itemInfo: "",
     popoverShow: false,
@@ -93,6 +94,9 @@ export default {
   }),
   components: {
     Item
+  },
+  created() {
+    console.log("created");
   },
   methods: {
     //Nos fijamos si el slot esta vacio, sino lo populamos
@@ -111,6 +115,13 @@ export default {
     },
     selectItem() {
       let user = this.user;
+      //Muestro el footer en Aventuras
+      if (user === "Dj" && this.$route.path === "/aventuras") {
+        firebase
+          .database()
+          .ref(`Dj/showFooter`)
+          .set(true);
+      }
       if (this.hasItem === true) {
         //Escribo item seleccionado a firebase
         if (this.user === "Dj") {
@@ -124,7 +135,6 @@ export default {
             .ref(`pjs/${user}/itemSelected`)
             .set(this.itemInfo);
         }
-        // this.$store.commit('selectItem', this.itemInfo)
       } else {
         this.itemInfo = "";
         if (this.user === "Dj") {
@@ -132,16 +142,29 @@ export default {
             .database()
             .ref(`Dj/itemSelected`)
             .set(this.itemInfo);
+          firebase
+            .database()
+            .ref(`Dj/itemEditMode`)
+            .set(this.idSlot);
         } else {
           firebase
             .database()
             .ref(`pjs/${user}/itemSelected`)
             .set(this.itemInfo);
+          firebase
+            .database()
+            .ref(`pjs/${this.user}/itemEditMode`)
+            .set(this.idSlot);
         }
-        if (this.from === "pnjInventario") {
+        if (this.from[0] === "pnj") {
           return;
         }
-        this.newItem(this.idSlot);
+      }
+      if (this.from[0] != "pjInventario") {
+        firebase
+          .database()
+          .ref(`Dj/currentInventario`)
+          .set(this.from);
       }
     },
     openPopover(e) {
@@ -154,12 +177,14 @@ export default {
       e.preventDefault();
     },
     async getInventarioPJ() {
+      console.log("getInventarioPJ");
       let ref = await firebase.database().ref(`pjs/${this.toPj}`);
       ref.on("value", snapshot => {
         const invPj = snapshot.val();
         this.inventarioPj = invPj.inventario;
         this.idNewObject = invPj.id;
       });
+      console.log("fin getInventarioPJ");
     },
     pasarItem(item) {
       //Borro el item si es de un PJ a otro

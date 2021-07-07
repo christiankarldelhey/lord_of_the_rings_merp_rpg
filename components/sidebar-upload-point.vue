@@ -177,6 +177,9 @@
         </div>
       </b-collapse>
       <footer id="my-modal___BV_modal_footer_" class="modal-footer">
+        <button type="button" class="btn btn-danger" @click="deletePoint">
+          Borrar punto
+        </button>
         <button
           type="button"
           class="btn btn-secondary"
@@ -190,10 +193,7 @@
           class="btn btn-primary"
           @click="uploadPoint"
         >
-          Subir mapa
-        </button>
-        <button type="button" class="btn btn-danger" @click="deletePoint">
-          Borrar punto
+          Subir Punto
         </button>
         <button
           v-if="modePoint === 'edit'"

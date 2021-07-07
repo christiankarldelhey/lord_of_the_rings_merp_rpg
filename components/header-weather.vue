@@ -1,6 +1,6 @@
 <template>
   <ul class="ml-auto navbar-nav mt-1">
-    <li>
+    <li :class="user === 'Dj' ? 'normal' : 'pjs-dont-touch'">
       <VueCtkDateTimePicker
         class="pl-0 pr-0"
         v-model="startDate"
@@ -52,38 +52,34 @@
     </b-popover>
     <template v-if="this.locations && this.reino">
       <b-nav-item-dropdown
+        :class="user === 'Dj' ? 'normal' : 'pjs-dont-touch'"
         :text="this.reino"
         right
         class="pb-0 mb-0 reino-text"
       >
-        <template v-if="this.user === 'Dj'">
-          <b-dropdown-item
-            v-for="(reino, i) in Object.keys(this.locations[0])"
-            :key="i"
-            href="#"
-            :name="reino"
-            @click="handleSelect($event, 'reino')"
-            >{{ reino }}
-          </b-dropdown-item>
-        </template>
+        <b-dropdown-item
+          v-for="(reino, i) in Object.keys(this.locations[0])"
+          :key="i"
+          href="#"
+          :name="reino"
+          @click="handleSelect($event, 'reino')"
+          >{{ reino }}
+        </b-dropdown-item>
       </b-nav-item-dropdown>
       <b-nav-item-dropdown
         :text="this.actualLocation"
         right
         class="pb-0 mb-0 location-text"
+        :class="user === 'Dj' ? 'normal' : 'pjs-dont-touch'"
       >
-        <template v-if="this.user === 'Dj'">
-          <b-dropdown-item
-            v-for="(location, i) in Object.keys(
-              this.locations[0][this.reino][0]
-            )"
-            :key="i"
-            href="#"
-            :name="location"
-            @click="handleSelect($event, 'location')"
-            >{{ location }}</b-dropdown-item
-          >
-        </template>
+        <b-dropdown-item
+          v-for="(location, i) in Object.keys(this.locations[0][this.reino][0])"
+          :key="i"
+          href="#"
+          :name="location"
+          @click="handleSelect($event, 'location')"
+          >{{ location }}</b-dropdown-item
+        >
       </b-nav-item-dropdown>
     </template>
   </ul>
@@ -246,4 +242,8 @@ export default {
 };
 </script>
 
-<style scoped></style>
+<style>
+.pjs-dont-touch {
+  pointer-events: none !important;
+}
+</style>

@@ -58,65 +58,6 @@
         </b-progress>
       </div>
     </div>
-    <!-- <div class="row px-2 mb-2">
-      <div class="col-12">
-        <span class="mr-2">
-          <i
-            class="fa fa-moon-o glow-red vitality-symbol"
-            aria-hidden="true"
-          ></i>
-        </span>
-        <span class="mr-2">
-          <i
-            class="ra ra-apple glow-red vitality-symbol"
-            aria-hidden="true"
-          ></i>
-        </span>
-        <span class="mr-2">
-          <i
-            class="ra  ra-heart-bottle glow-red vitality-symbol"
-            aria-hidden="true"
-          ></i>
-        </span>
-        <span class="mr-2">
-          <i
-            class="ra ra-player-pain glow-red vitality-symbol"
-            aria-hidden="true"
-          ></i>
-        </span>
-
-      </div>
-    </div> -->
-    <!-- <p class="PJ-stats">
-                <i class="fa fa-heart" style="color: red;"> </i>
-                {{this.currentPv}}/{{this.totalPv}}
-                <i class="pl-2 fa fa-shield"></i>
-                {{this.getValue('Bonificación Defensiva')}} BD
-                <i class="pl-2 fa fa-leaf" style="color: green;"></i>
-                {{this.vitalidad}}
-            </p> -->
-    <!-- <p class="monedas mt-3 mb-2">
-                <img class="pr-1" width="23" src="~/static/img/mo-2.png" alt="" />22 <img class="pr-1" width="23" src="~/static/img/mp-2.png" alt="" />56
-                <img class="pr-1" width="23" src="~/static/img/mb-2.png" alt="" />28 <img class="pr-1" width="23" src="~/static/img/mc-2.png" alt="" />32
-                <img class="pr-1" width="23" src="~/static/img/me-2.png" alt="" />47
-            </p> -->
-    <!-- <p style="font-size: 15px; padding-top:10px;">{{this.user}}, <i>{{this.getData('Profesion')}}</i></p>
-            <p>{{this.getData('Raza')}}</p>
-            <p class="mb-2">Experiencia {{this.getData('Experiencia')}}</p> -->
-    <!-- <div class="row">
-              <div 
-              v-if="this.estado.Aturdido.status"
-              class="col-12 celda-rows-tabla">
-                <i class="ra ra-player-teleport" style="font-size:23px;" aria-hidden="true"></i>
-                <span style="font-size:12px;">Aturdido por {{this.estado.Aturdido.duracion}} asa</span>
-              </div>
-              <div 
-              v-if="this.estado['Puntos por asalto'].pv != 0"
-              class="col-12 celda-rows-tabla">
-                <i class="ra ra-droplet" style="font-size:23px; color:red;" aria-hidden="true"></i>
-                <span style="font-size:12px;">{{this.estado['Puntos por asalto'].pv}} pv por {{this.estado['Puntos por asalto'].duracion}} asa</span>
-              </div>
-            </div> -->
     <div class="pj-stats mt-3">
       <div v-if="this.estado.Aturdido.status" class="row">
         <div class="col-12 celda-rows-tabla py-2">
@@ -375,7 +316,7 @@ export default {
     let ref = firebase.database().ref(`pjs/${this.$store.getters.getPj}`);
     ref.on("value", snapshot => {
       const pj = snapshot.val();
-      console.log("enMano", pj.enMano);
+      // console.log("enMano", pj.enMano);
       this.pj = pj;
       this.habilidades = pj.habilidades;
       this.currentPv = pj.currentPv;

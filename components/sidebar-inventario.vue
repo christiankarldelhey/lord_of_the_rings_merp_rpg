@@ -6,33 +6,23 @@
           class="slot-pnj"
           v-for="(n, i) in type === 'pnj' ? 16 : 48"
           :key="i"
-          @click="show = !show"
         >
           <slot-inv
             :user="user"
             :idSlot="String(i)"
             :inventario="inventario"
             :changeItemPlace="changeItemPlace"
-            :from="pnj ? 'pnjInventario' : 'negInventario'"
+            :from="pnj ? ['pnj', pnj.nombre] : ['punto', point.nombre]"
           >
           </slot-inv>
         </div>
       </div>
     </div>
-    <b-popover
-      target="popover-target-1"
-      :show.sync="show"
-      triggers="hover"
-      placement="right"
-    >
-      <sidebar-item-info :deleteItem="deleteItem"> </sidebar-item-info>
-    </b-popover>
   </div>
 </template>
 
 <script>
 import SlotInv from "~/components/slot.vue";
-import SidebarItemInfo from "~/components/sidebar-item-info.vue";
 import * as firebase from "firebase/app";
 import "firebase/storage";
 import "firebase/database";
@@ -47,14 +37,13 @@ export default {
       user: "",
       mode: "",
       selectedItem: "",
-      inventario: "",
+      inventario: [],
       currentEmptySlotId: "",
       currentMap: ""
     };
   },
   components: {
-    SlotInv,
-    SidebarItemInfo
+    SlotInv
   },
   methods: {
     changeItemPlace(itemId, slot) {
@@ -202,63 +191,7 @@ export default {
         }
         // }
       }
-      //  let indexInfo = this.informacion.indexOf(newInfo)
       console.log("pnjhab", this.pnj.habilidades);
-    },
-    modeToNone() {
-      let user = this.user;
-      //Cuando el modal se cierra vuelvo el modo de edicion a none
-      firebase
-        .database()
-        .ref(`pjs/${user}/itemEditMode`)
-        .set("none");
-    },
-    deleteItem() {
-      if (window.confirm("¿Estas Seguro querés eliminar este item?")) {
-        //Capture actual inventory
-        let item = this.selectedItem;
-        let newState = this.inventario;
-        //Capture index of item to erase
-        let indexItem = this.inventario.indexOf(
-          this.inventario.filter(i => i.id === item.id)[0]
-        );
-        //Delete element in the index
-        newState.splice(indexItem, 1);
-        this.inventario = newState;
-        if (this.type === "pnj") {
-          firebase
-            .database()
-            .ref(
-              `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.pnj.nombre}/inventario`
-            )
-            .set(newState);
-        } else {
-          console.log("antes de firebase", this.currentMap, this.point);
-          //firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/puntos/${this.point}/inventario`).set(newState);
-        }
-        firebase
-          .database()
-          .ref(`/Dj/itemSelected`)
-          .set("");
-      }
-      firebase
-        .database()
-        .ref(`/Dj/itemEditMode`)
-        .set("none");
-    }
-  },
-  watch: {
-    //Se fija si se borra o edita
-    mode: function(newValue, oldValue) {
-      console.log(newValue, oldValue);
-      if (newValue === "edit") {
-        this.editItem(this.selectedItem);
-      }
-      if (newValue === "delete") {
-        this.deleteItem(this.selectedItem);
-      } else {
-        return;
-      }
     }
   },
   props: ["pnj", "type", "point"],
@@ -276,6 +209,11 @@ export default {
       .ref(`/Aventuras/${this.$store.getters.getAventura}`);
     ref2.on("value", snapshot => {
       const aventura = snapshot.val();
+      if (aventura.currentDjMap && this.user === "Dj") {
+        this.currentMap = aventura.currentDjMap;
+      } else {
+        this.currentMap = aventura.currentMap;
+      }
       if (this.type === "pnj") {
         if (aventura.Pnjs[this.pnj.nombre].inventario != undefined) {
           this.inventario = aventura.Pnjs[this.pnj.nombre].inventario;
@@ -284,18 +222,17 @@ export default {
         }
       } else {
         if (
-          aventura.mapas[aventura.currentMap].puntos[this.point.nombre]
+          aventura.mapas[this.currentMap].puntos[this.point.nombre]
             .inventario != undefined
         ) {
           this.inventario =
-            aventura.mapas[aventura.currentMap].puntos[
+            aventura.mapas[this.currentMap].puntos[
               this.point.nombre
             ].inventario;
         } else {
           this.inventario = [""];
         }
       }
-      this.currentMap = aventura.currentMap;
     });
   }
 };
