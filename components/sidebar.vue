@@ -47,6 +47,35 @@
     <div v-if="user !== 'Dj' && user !== lookPj">
       <img class="avatar" :src="getAvatar()" alt="" />
       <form class="mt-4">
+        <div
+          v-if="isPnj() && pnjs[lookPj].owner && pnjs[lookPj].owner === user"
+        >
+          <p>{{ pnjs[lookPj].nombre }} ({{ pnjs[lookPj].type }})</p>
+          <div
+            v-if="!pnjs[lookPj].estado.inactivo && !pjs[user].estado.montado"
+            style="cursor: pointer;"
+            @click="montar(pnjs[lookPj].nombre)"
+            class="mx-0 mb-2 col-12 btn-merp"
+          >
+            Montar
+          </div>
+          <div
+            v-if="!pnjs[lookPj].estado.inactivo"
+            style="cursor: pointer;"
+            @click="separar(pnjs[lookPj].nombre, 'separar')"
+            class="mx-0 mb-2 col-12 btn-merp"
+          >
+            Separarse
+          </div>
+          <div
+            v-else
+            style="cursor: pointer;"
+            @click="separar(pnjs[lookPj].nombre, 'unirse')"
+            class="mx-0 mb-2 col-12 btn-merp"
+          >
+            Unirse
+          </div>
+        </div>
         <div v-if="isPnj()" class="form-group">
           <textarea
             name="description"
@@ -65,6 +94,9 @@
 
     <!-- Si es PJ mirando su PJ -->
     <sidebar-pj
+      :lookPnj="
+        pjs[user].estado.montado ? pnjs[pjs[user].estado.montado] : false
+      "
       v-if="
         this.$store.getters.getPj !== 'Dj' &&
           this.$store.getters.getPj === lookPj
@@ -104,7 +136,7 @@ import "firebase/database";
 export default {
   data() {
     return {
-      pjInfo: "",
+      pjs: "",
       user: "",
       pnjs: "",
       lookPj: "",
@@ -159,6 +191,22 @@ export default {
       } else {
         return this.pjs[this.lookPj].url;
       }
+    },
+    montar(nombre) {
+      firebase
+        .database()
+        .ref(`pjs/${this.$store.getters.getPj}/estado/montado`)
+        .set(nombre);
+    },
+    separar(nombre, param) {
+      let result;
+      param === "separar" ? (result = true) : (result = false);
+      firebase
+        .database()
+        .ref(
+          `Aventuras/${this.$store.getters.getAventura}/Pnjs/${nombre}/estado/inactivo`
+        )
+        .set(result);
     }
   },
   created() {

@@ -73,13 +73,21 @@
         <div>
           <div class="row mt-2 mb-4">
             <!-- <div class="col-6  py-2"><p>&nbsp;&nbsp;Puntos de vida por asalto</p></div> -->
-            <div v-if="tempInfo && !isPj(this.pjName)" class="col-12 mb-4 py-0">
-              <label v-if="tempInfo.estado.Visible.status"
-                >Visible para los jugadores</label
-              >
-              <label v-else>Invisible para los jugadores</label>
+            <div v-if="tempInfo && !isPj(this.pjName)" class="col-6 mb-4 py-0">
+              <label v-if="tempInfo.estado.Visible.status">Visible</label>
+              <label v-else>Invisible</label>
               <b-form-checkbox
                 v-model="tempInfo.estado.Visible.status"
+                name="check-button"
+                switch
+              >
+              </b-form-checkbox>
+            </div>
+            <div v-if="tempInfo && !isPj(this.pjName)" class="col-6 mb-4 py-0">
+              <label v-if="tempInfo.estado.inactivo">Inactivo</label>
+              <label v-else>Activo</label>
+              <b-form-checkbox
+                v-model="tempInfo.estado.inactivo"
                 name="check-button"
                 switch
               >
@@ -459,11 +467,6 @@ export default {
   props: ["pj", "pjName", "editPnj"],
   methods: {
     isPj(pj) {
-      // console.log(
-      //   "hola",
-      //   this.jugadores.some(j => j === pj),
-      //   pj
-      // );
       return this.jugadores.some(j => j === pj);
     },
     openPopover(popoverId) {

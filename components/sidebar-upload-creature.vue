@@ -231,6 +231,23 @@
           }}</option>
         </select>
       </div>
+      <div class="form-group">
+        <label for="mapa" class="">Asignar criatura a jugador?</label>
+        <select
+          name="owner"
+          id="owner"
+          class="form-control"
+          @change="handleInput($event)"
+          :value="this.item.owner"
+        >
+          <option>No tiene dueño</option>
+          <option>Soma</option>
+          <option>Biriuk</option>
+          <option>Icaro</option>
+          <option>Lolindir</option>
+          <option>Baader</option>
+        </select>
+      </div>
 
       <footer id="my-modal___BV_modal_footer_" class="modal-footer">
         <button
@@ -265,11 +282,14 @@ import "firebase/database";
 export default {
   data() {
     return {
+      mode: "new",
+      arrayFamiliares: false,
       criaturas: false,
       uploadValue: 0,
       uploadValue2: 0,
       item: {
-        mapa: this.currentMap
+        mapa: this.currentMap,
+        owner: "No tiene dueño"
       },
       pnjs: false,
       aventura: false,
@@ -348,37 +368,78 @@ export default {
       );
     },
     uploadCreature() {
-      //Agregamos estado de la criatura
-      let estado = {
-        "Puntos por asalto": {
-          pv: 0,
-          duracion: 0
-        },
-        Visible: {
-          status: false
-        },
-        salud: "saludable",
-        Aturdido: {
-          status: false,
-          duracion: 0
-        },
-        Actividad: {
-          value: 0,
-          duracion: 0,
-          hambre: 0,
-          sed: 0,
-          cansancio: 0,
-          total: 0
-        }
-      };
       let newState = this.item;
-      newState.estado = estado;
+      //Agregamos estado de la criatura si es nueva
+      if (this.mode === "new") {
+        let estado = {
+          "Puntos por asalto": {
+            pv: 0,
+            duracion: 0
+          },
+          Visible: {
+            status: false
+          },
+          salud: "saludable",
+          Aturdido: {
+            status: false,
+            duracion: 0
+          },
+          Actividad: {
+            value: 0,
+            duracion: 0,
+            hambre: 0,
+            sed: 0,
+            cansancio: 0,
+            total: 0
+          }
+        };
+        newState.estado = estado;
+      }
       newState.armadura = {
         [newState.armadura]: 0
       };
       this.item = Object.assign({}, this.item, newState);
+      //Si no tiene dueño
+      if (this.item.owner === "No tiene dueño") {
+        this.item.owner = false;
+      }
+      //Si tiene dueño
+      if (this.item.owner && this.item.owner != "No tiene dueño") {
+        //Me fijo si tenia otros familiares
+        let ref2 = firebase.database().ref(`/pjs/${this.item.owner}`);
+        ref2.on("value", snapshot => {
+          const pj = snapshot.val();
+          if (pj.familiares) {
+            this.arrayFamiliares = pj.familiares;
+          } else {
+            this.arrayFamiliares = false;
+          }
+        });
+        let familiares = this.arrayFamiliares;
+        //Si no tenia familiares agregame array vacio
+        if (!familiares) {
+          familiares = [];
+        }
+        //En todos los casos suma el nuevo integrante a un array de objetos
+        if (this.mode === "new") {
+          familiares.push(this.item);
+          familiares = [...new Set(familiares)];
+        }
+        //Si ya existia lo suma al correspondiente elemento
+        if (this.mode === "edit") {
+          let result = familiares.filter(r => r.nombre === this.item.nombre)[0];
+          let index = familiares.indexOf(result);
+          familiares[index] = this.item;
+        }
+        firebase
+          .database()
+          .ref(`/pjs/${this.item.owner}/familiares/`)
+          .set(familiares);
+      }
 
       //Subimos el nombre de la criatura a la info del mapa nuevo
+      // debugger;
+      console.log(this.mapas, this.item.mapa);
       this.$set(this.item, "criatura", true);
       console.log(
         "holas",
@@ -488,6 +549,7 @@ export default {
     this.criaturas = Criaturas;
     if (this.modeCriatura != "newCreature") {
       this.item = this.currentPnj;
+      this.mode = "edit";
     }
     // this.item.mapa = this.currentMap;
     let ref = firebase

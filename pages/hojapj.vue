@@ -31,7 +31,7 @@
               >
                 <i
                   @click="handleCategory($event, 'currentHability')"
-                  id="Habilidades de Combate"
+                  id="Habilidades en Armas"
                   class="ra ra-sword ra-2x"
                 ></i>
               </div>
@@ -380,7 +380,7 @@ export default {
       elementErase.classList.remove("active");
       // console.log(e.target.id)
       this[cat] = e.target.id;
-      console.log(this[cat]);
+      // console.log(this[cat]);
       let elementSelected = document.getElementById(e.target.id);
       elementSelected.classList.add("active");
     },
@@ -399,7 +399,7 @@ export default {
       return level;
     },
     learnMagic(key, i, bool) {
-      console.log("hola", bool);
+      // console.log("hola", bool);
       firebase
         .database()
         .ref(`/${this.user}/magia/${key}/${i}/aprendido`)
@@ -437,7 +437,7 @@ export default {
           item.cat === "Habilidades de Artes Marciales" ||
           item.cat === "Habilidades en Armas"
       );
-      console.log(this.combate);
+      // console.log(this.combate);
     });
     this.logos = logos;
   }

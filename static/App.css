@@ -83,6 +83,17 @@ a:hover {
   box-shadow: none !important;
 }
 
+.btn-input {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid rgba(0, 0, 0, 0.5) !important;
+  color: #d0d0d0 !important;
+}
+
+.btn-input:focus {
+  outline: 0px dotted;
+  outline: 0px auto -webkit-focus-ring-color;
+}
+
 .btn-login {
   border: 1px solid #d0d0d0;
 }
@@ -110,7 +121,7 @@ a:hover {
 .inventory {
   height: calc(74vh - 56px);
   overflow: scroll;
-  padding-top: 35px;
+  padding-top: 12px;
   padding-bottom: 50px;
   background-image: url("img/stone3-bkg.jpg");
 }
@@ -214,7 +225,7 @@ a:hover {
 }
 
 .maps-list .list-group-item {
-  filter: brightness(70%) grayscale(0.6) !important;
+  filter: brightness(50%) grayscale(1) !important;
   border: 0px;
 }
 
@@ -651,9 +662,15 @@ p.monedas {
 /* MODAL */
 
 .modal-content {
-  background-color: #212121;
-  /* background-image: url("img/stone3-bkg.jpg") !important; */
-  /* background-size: cover; */
+  /* background-color: #212121; */
+  background-image: url("img/stone3-bkg.jpg") !important;
+  background-size: cover;
+  color: #d0d0d0;
+}
+
+.estado-bar .modal-content {
+  background-image: url("img/stone3-bkg.jpg") !important;
+  background-size: cover;
   color: #d0d0d0;
 }
 

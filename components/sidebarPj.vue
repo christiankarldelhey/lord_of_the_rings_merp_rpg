@@ -159,6 +159,28 @@
         </div>
       </div>
 
+      <div v-if="this.estado.montado && lookPnj" class="mt-2 row">
+        <div class="col-12 py-2 pr-0">
+          <span style="display: inline; padding-top:10px; font-size:14px;">
+            <img
+              class="stats-enmano"
+              style="margin-right:5px"
+              :src="this.lookPnj.min"
+              width="24"
+              alt=""
+            />
+            Montado
+            <button
+              style="font-size:14px;"
+              class="pull-right btn-merp"
+              @click="montura('desmontar')"
+            >
+              Desmontar
+            </button>
+          </span>
+        </div>
+      </div>
+
       <div class="row">
         <div class="col-9 celda-rows-tabla py-2">
           <p><i class="ra-logo ra ra-shield pr-2"></i>B. Defensiva</p>
@@ -184,7 +206,7 @@
           </p>
         </div>
       </div>
-      <div class="row">
+      <div v-if="!pj.estado.montado" class="row">
         <div class="col-9 celda-rows-tabla py-2">
           <p style="font-size:12px,">
             <i class="ra-logo ra ra-feather-wing pr-2"></i>Metros x asalto
@@ -193,6 +215,18 @@
         <div class="col-3 celda-rows-tabla py-0">
           <p style="padding-top:10px">
             {{ this.pj.armadura[Object.keys(this.pj.armadura)] + 15 }}
+          </p>
+        </div>
+      </div>
+      <div v-if="pj.estado.montado" class="row">
+        <div class="col-9 celda-rows-tabla py-2">
+          <p style="font-size:12px,">
+            <i class="ra-logo ra ra-horseshoe pr-2"></i>Metros x asalto
+          </p>
+        </div>
+        <div class="col-3 celda-rows-tabla py-0">
+          <p style="padding-top:10px">
+            {{ this.lookPnj.mtsxasa }}
           </p>
         </div>
       </div>
@@ -281,12 +315,21 @@ export default {
       enMano: { name: "mano vacia " }
     };
   },
+  props: ["lookPnj"],
   methods: {
     up() {
       firebase
         .database()
         .ref(`pjs/${this.$store.getters.getPj}/vitalidad`)
         .set(0);
+    },
+    montura(param) {
+      let resultado;
+      param === "desmontar" ? (resultado = false) : (resultado = "Bogui");
+      firebase
+        .database()
+        .ref(`pjs/${this.$store.getters.getPj}/estado/montado`)
+        .set(resultado);
     },
     getData(habilidad) {
       if (this.habilidades) {

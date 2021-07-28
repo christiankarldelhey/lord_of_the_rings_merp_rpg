@@ -73,6 +73,7 @@
             <option>Armadura</option>
             <option>Arma</option>
             <option>Dinero</option>
+            <option>Animal</option>
           </select>
         </div>
         <div class="form-group">
@@ -493,8 +494,68 @@
             </div>
           </div>
         </div>
-
+        <div v-if="item.categoria === 'Armadura'" class="form-group">
+          <label for="especial" class="">¿Son grebas o brazales?</label>
+          <select
+            name="especial"
+            id="especial"
+            class="form-control"
+            @change="handleInput($event)"
+            :value="this.item.especial"
+          >
+            <option>Ninguno</option>
+            <option>grebas</option>
+            <option>brazales</option>
+          </select>
+        </div>
         <div v-if="item.categoria === 'Arma'">
+          <div class="form-group">
+            <label for="especial" class="">¿Es un escudo o un carcaj?</label>
+            <select
+              name="especial"
+              id="especial"
+              class="form-control"
+              @change="handleInput($event)"
+              :value="this.item.especial"
+            >
+              <option>Ninguno</option>
+              <option>escudo</option>
+              <option>carcaj</option>
+            </select>
+          </div>
+          <div
+            v-if="this.item.especial && this.item.especial === 'carcaj'"
+            class="form-row"
+          >
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="totalFlechas" class="">Total de flechas</label>
+                <input
+                  name="totalFlechas"
+                  id="totalFlechas"
+                  placeholder="totalFlechas"
+                  type="number"
+                  class="form-control"
+                  @change="handleInput($event)"
+                  :value="this.item.totalFlechas"
+                />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="currentFlechas" class="">Flechas que quedan</label>
+                <input
+                  name="currentFlechas"
+                  id="currentFlechas"
+                  placeholder="currentFlechas"
+                  type="number"
+                  class="form-control"
+                  @change="handleInput($event)"
+                  :value="this.item.currentFlechas"
+                />
+              </div>
+            </div>
+          </div>
           <div class="form-group">
             <label for="limite pifia" class="">Limite de pifia</label>
             <input
@@ -503,7 +564,8 @@
               placeholder="limite de pifia"
               type="number"
               class="form-control"
-              value=""
+              @change="handleInput($event)"
+              :value="this.item['limite de pifia']"
             />
           </div>
           <div class="form-group">
@@ -512,6 +574,8 @@
               name="critico primario"
               id="critico primario"
               class="form-control"
+              @change="handleInput($event)"
+              :value="this.item['critico primario']"
             >
               <option></option>
               <option>PR</option>
@@ -527,6 +591,8 @@
               name="critico secundario"
               id="critico secundario"
               class="form-control"
+              @change="handleInput($event)"
+              :value="this.item['critico secundario']"
             >
               <option></option>
               <option>PR</option>
@@ -589,6 +655,9 @@ export default {
       isNaN(event.target.value)
         ? (value = event.target.value)
         : (value = parseFloat(event.target.value));
+      if (event.target.name === "especial" && value === "Ninguno") {
+        value = false;
+      }
       this.$set(this.item, [event.target.name], value);
       console.log(this.item);
     },

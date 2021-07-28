@@ -80,14 +80,21 @@
 
         <div>
           <div class="row mt-2 mb-4">
-            <!-- <div class="col-6  py-2"><p>&nbsp;&nbsp;Puntos de vida por asalto</p></div> -->
-            <div v-if="tempInfo && !isPj(this.pjName)" class="col-12 mb-4 py-0">
-              <label v-if="tempInfo.estado.Visible.status"
-                >Visible para los jugadores</label
-              >
-              <label v-else>Invisible para los jugadores</label>
+            <div v-if="tempInfo && !isPj(this.pjName)" class="col-6 mb-4 py-0">
+              <label v-if="tempInfo.estado.Visible.status">Visible</label>
+              <label v-else>Invisible</label>
               <b-form-checkbox
                 v-model="tempInfo.estado.Visible.status"
+                name="check-button"
+                switch
+              >
+              </b-form-checkbox>
+            </div>
+            <div v-if="tempInfo && !isPj(this.pjName)" class="col-6 mb-4 py-0">
+              <label v-if="tempInfo.estado.inactivo">Inactivo</label>
+              <label v-else>Activo</label>
+              <b-form-checkbox
+                v-model="tempInfo.estado.inactivo"
                 name="check-button"
                 switch
               >
@@ -159,7 +166,6 @@
             </div>
           </div>
           <div class="row mt-2 mb-4">
-            <!-- <div class="col-6  py-2"><p>&nbsp;&nbsp;Puntos de vida por asalto</p></div> -->
             <div class="col-6  py-0">
               <div class="form-group py-0 mb-0">
                 <label for="">PV x Asa.</label>
@@ -190,7 +196,6 @@
             </div>
           </div>
           <div class="row  mt-2">
-            <!-- <div class="col-6  py-2"><p>&nbsp;&nbsp;Bon/Pen a la actividad</p></div> -->
             <div class="col-6  py-0">
               <div class="form-group py-0 mb-0">
                 <label for="">Actividad</label>
@@ -222,7 +227,6 @@
           </div>
           <template v-if="isPj(pjName)">
             <div class="row  mt-2">
-              <!-- <div class="col-6  py-2"><p>&nbsp;&nbsp;Bon/Pen a la actividad</p></div> -->
               <div class="col-6  py-0">
                 <div class="form-group py-0 mb-0">
                   <label for="">Hambre</label>
@@ -253,7 +257,6 @@
               </div>
             </div>
             <div class="row mb-4 mt-2">
-              <!-- <div class="col-6  py-2"><p>&nbsp;&nbsp;Bon/Pen a la actividad</p></div> -->
               <div class="col-6  py-0">
                 <div class="form-group py-0 mb-0">
                   <label for="">Cansancio</label>

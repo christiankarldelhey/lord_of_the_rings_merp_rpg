@@ -1,407 +1,566 @@
 <template>
-  <div class="sidebar-dj-body">
-    <div class="card mb-0 aventuras-card">
-      <div
-        class="card-body"
-        style="height: calc(100vh - 140px); overflow: scroll; padding: 0.7rem;"
-      >
-        <div class="col-12">
-          <b-form-checkbox
-            class="pull-right mt-2"
-            @change="showLogs = !showLogs"
-            name="check-button"
-            switch
-          >
-          </b-form-checkbox>
-        </div>
-        <template v-if="showLogs">
-          <h6 class="pt-0 mt-2 mb-4" style="font-style: italic;">
-            Acciones pasadas
-          </h6>
-          <div
-            v-for="(partida, i) in this.totalLogs"
-            :key="i"
-            class="my-2 pb-3 pt-2"
-          >
-            <h6>{{ partida.map }}, {{ getDate(partida.date) }}</h6>
-            <p class="mb-0 aventura-text">Asalto: {{ partida.number }}</p>
-            <div
-              class="pb-3 mb-2 card"
-              style="background-color: rgba(255,255,255, 0.1)!important; padding: 10px;"
-              v-for="(log, i) in partida.log"
-              :key="i"
+  <div>
+    <div class="sidebar-dj-body">
+      <div class="card mb-0 aventuras-card">
+        <div
+          class="card-body"
+          style="height: calc(100vh - 140px); overflow: scroll; padding: 0.7rem;"
+        >
+          <div class="col-12">
+            <b-form-checkbox
+              class="pull-right mt-2"
+              @change="showLogs = !showLogs"
+              name="check-button"
+              switch
             >
-              <div class="row mb-3">
-                <div v-if="log.min" class="mb-0 col-2">
-                  <img
-                    :src="`${log.min}`"
-                    class="mr-3"
-                    alt=""
-                    style="height:47px; width:47px; cursor: pointer; filter: grayscale(100%);"
-                    :id="log.min"
-                  />
-                </div>
-                <div class="col-10 pr-0">
-                  <div class="py-2">
-                    <span style="font-weight: 500; margin-bottom: 5px;">
-                      {{ log.player }} - {{ log.accion }}
-                    </span>
-                    <br />
-                    <span class="aventura-text">
-                      {{ log.habilidad }}
-                    </span>
+            </b-form-checkbox>
+          </div>
+          <template v-if="showLogs">
+            <h6 class="pt-0 mt-2 mb-4" style="font-style: italic;">
+              Acciones pasadas
+            </h6>
+            <div
+              v-for="(partida, i) in this.totalLogs"
+              :key="i"
+              class="my-2 pb-3 pt-2"
+            >
+              <h6>{{ partida.map }}, {{ getDate(partida.date) }}</h6>
+              <p class="mb-0 aventura-text">Asalto: {{ partida.number }}</p>
+              <div
+                class="pb-3 mb-2 card"
+                style="background-color: rgba(255,255,255, 0.1)!important; padding: 10px;"
+                v-for="(log, i) in partida.log"
+                :key="i"
+              >
+                <div class="row mb-3">
+                  <div v-if="log.min" class="mb-0 col-2">
+                    <img
+                      :src="`${log.min}`"
+                      class="mr-3"
+                      alt=""
+                      style="height:47px; width:47px; cursor: pointer; filter: grayscale(100%);"
+                      :id="log.min"
+                    />
+                  </div>
+                  <div class="col-10 pr-0">
+                    <div class="py-2">
+                      <span style="font-weight: 500; margin-bottom: 5px;">
+                        {{ log.player }} - {{ log.accion }}
+                      </span>
+                      <br />
+                      <span class="aventura-text">
+                        {{ log.habilidad }}
+                      </span>
+                    </div>
                   </div>
                 </div>
+                <div class="row mb-3 col-12">
+                  <p
+                    class="aventura-text"
+                    v-if="log.resultado"
+                    v-html="log.resultado"
+                  ></p>
+                  <span
+                    class="aventura-text"
+                    v-if="log.observaciones"
+                    v-html="log.observaciones"
+                  ></span>
+                </div>
               </div>
-              <div class="row mb-3 col-12">
-                <p
-                  class="aventura-text"
-                  v-if="log.resultado"
-                  v-html="log.resultado"
-                ></p>
-                <span
-                  class="aventura-text"
-                  v-if="log.observaciones"
-                  v-html="log.observaciones"
-                ></span>
-              </div>
-            </div>
-            <!-- <p><b>Fecha:</b> {{ partida.target }} {{new Date(timestamp.seconds * 1000)}}</p> -->
-            <!-- <p class="mb-0"><b>Accion:</b> {{ partida.accion }}</p>
+              <!-- <p><b>Fecha:</b> {{ partida.target }} {{new Date(timestamp.seconds * 1000)}}</p> -->
+              <!-- <p class="mb-0"><b>Accion:</b> {{ partida.accion }}</p>
             <p><b>Blanco:</b> {{ partida.target }}</p>
             <p v-if="partida.resultado" class="mb-0">{{ partida.resultado }}</p>
             <p v-if="partida.observaciones" class="mb-0">
               {{ partida.observaciones }}
             </p> -->
-          </div>
-        </template>
-        <template v-if="!partida.status && !showLogs">
-          <h5 style="font-weight:400;" class="mt-2">Asalto finalizado</h5>
-          <p class="mt-4" style="font-size:15px;">
-            En esta instancia si querés podés cambiar de mapa y/o adelantar
-            horas en la aventura. Cuando este todo listo podes iniciar un nuevo
-            asalto.
-          </p>
-          <div class="row mt-4">
-            <div class="col-12">
-              <h6>
-                ¿Pasar horas?
-              </h6>
-              <h6 class="mt-3" style="font-weight:400">
-                <i
-                  @click="passHours('-')"
-                  style="font-size:18px;"
-                  class="pl-2 pr-2 fa fa-chevron-left pull-left"
-                  aria-hidden="true"
-                ></i
-                ><span class="text-center">{{ getDate(this.testDate) }}</span>
-                <i
-                  @click="passHours('+')"
-                  style="font-size:18px;"
-                  class="pl-2 pr-2 fa fa-chevron-right pull-right"
-                  aria-hidden="true"
-                ></i>
-              </h6>
-              <button
-                type="button"
-                @click="confirmNewTime"
-                class="btn btn-merp mt-3"
-                :disabled="this.partida.date === this.testDate"
-              >
-                <i
-                  style="font-size:16px; opacity:0.7;"
-                  class="pr-1 fa fa-hourglass-half"
-                  aria-hidden="true"
-                ></i>
-                {{
-                  this.partida.date > this.testDate ? "Retroceder" : "Avanzar"
-                }}
-                {{ this.hoursOfDifference != 0 ? this.hoursOfDifference : "" }}
-                horas
-              </button>
-              <button
-                @click="iniciarPartida"
-                type="button"
-                class="btn btn-merp mt-3"
-              >
-                Nuevo Asalto
-              </button>
-              <h6 class="mt-5">
-                ¿Reiniciar estado de Jugadores? <br />
-                (cansancio, hambre, sed)
-              </h6>
-              <button @click="resetPjs" type="button" class="btn btn-merp mt-3">
-                Reiniciar Pjs
-              </button>
             </div>
-          </div>
-        </template>
-        <template v-if="partida.resolveAssault && partida.status && !showLogs">
-          <h6 class="pt-0 mt-2" style="font-style: italic;">
-            {{ this.currentMap }}
-          </h6>
-          <p>
-            Asalto <b>{{ this.partida.number }}</b>
-          </p>
-          <div
-            class="pb-3 mb-2 card"
-            style="background-color: rgba(255,255,255, 0.1)!important; padding: 10px;"
-            v-for="(log, i) in getLog()"
-            :key="i"
-          >
-            <!-- FUTURO COMPONENTE 2 el que va -->
-            <estado-bar :pj="pnjs[log.player]" :pjName="log.player">
-            </estado-bar>
-
-            <p class="mb-0" style="font-weight: 600;">
-              {{ log.accion.split(". ")[1] }}
+          </template>
+          <template v-if="!partida.status && !showLogs">
+            <h5 style="font-weight:400;" class="mt-2">Asalto finalizado</h5>
+            <p class="mt-4" style="font-size:15px;">
+              En esta instancia si querés podés cambiar de mapa y/o adelantar
+              horas en la aventura. Cuando este todo listo podes iniciar un
+              nuevo asalto.
             </p>
-            <p class="mb-0">{{ log.habilidad }}</p>
-            <p class="mb-0 mt-2 aventura-text" v-html="log.resultado"></p>
-            <p class="mb-0 mt-1 aventura-text">{{ log.observaciones }}</p>
-            <!-- <p>{{log}}</p> -->
-          </div>
+            <div class="row mt-4">
+              <div class="col-12">
+                <h6>
+                  ¿Pasar horas?
+                </h6>
+                <h6 class="mt-3" style="font-weight:400">
+                  <i
+                    @click="passHours('-')"
+                    style="font-size:18px;"
+                    class="pl-2 pr-2 fa fa-chevron-left pull-left"
+                    aria-hidden="true"
+                  ></i
+                  ><span class="text-center">{{ getDate(this.testDate) }}</span>
+                  <i
+                    @click="passHours('+')"
+                    style="font-size:18px;"
+                    class="pl-2 pr-2 fa fa-chevron-right pull-right"
+                    aria-hidden="true"
+                  ></i>
+                </h6>
+                <button
+                  type="button"
+                  @click="confirmNewTime"
+                  class="btn btn-merp mt-3"
+                  :disabled="this.partida.date === this.testDate"
+                >
+                  <i
+                    style="font-size:16px; opacity:0.7;"
+                    class="pr-1 fa fa-hourglass-half"
+                    aria-hidden="true"
+                  ></i>
+                  {{
+                    this.partida.date > this.testDate ? "Retroceder" : "Avanzar"
+                  }}
+                  {{
+                    this.hoursOfDifference != 0 ? this.hoursOfDifference : ""
+                  }}
+                  horas
+                </button>
+                <button
+                  @click="iniciarPartida"
+                  type="button"
+                  class="btn btn-merp mt-3"
+                >
+                  Nuevo Asalto
+                </button>
+                <h6 class="mt-5">
+                  ¿Reiniciar estado de Jugadores? <br />
+                  (cansancio, hambre, sed)
+                </h6>
+                <button
+                  @click="resetPjs"
+                  type="button"
+                  class="btn btn-merp mt-3"
+                >
+                  Reiniciar Pjs
+                </button>
+              </div>
+            </div>
+          </template>
+          <template
+            v-if="partida.resolveAssault && partida.status && !showLogs"
+          >
+            <h6 class="pt-0 mt-2" style="font-style: italic;">
+              {{ this.currentMap }}
+            </h6>
+            <p>
+              Asalto <b>{{ this.partida.number }}</b>
+            </p>
+            <button @click="handleModal('show')" class="btn btn-merp mb-2 ml-0">
+              Abrir vista diario
+            </button>
+            <div
+              class="pb-3 mb-2 card"
+              style="background-color: rgba(255,255,255, 0.1)!important; padding: 10px;"
+              v-for="(log, i) in getLog()"
+              :key="i"
+            >
+              <!-- FUTURO COMPONENTE 2 el que va -->
+              <estado-bar :pj="pnjs[log.player]" :pjName="log.player">
+              </estado-bar>
 
-          <!-- <button
+              <p class="mb-0" style="font-weight: 600;">
+                {{ log.accion.split(". ")[1] }}
+              </p>
+              <p class="mb-0">{{ log.habilidad }}</p>
+              <p class="mb-0 mt-2 aventura-text" v-html="log.resultado"></p>
+              <p class="mb-0 mt-1 aventura-text">{{ log.observaciones }}</p>
+              <!-- <p>{{log}}</p> -->
+            </div>
+
+            <!-- <button
             @click="newAsalto"
             type="button btn btn-merp "
             class="btn btn-merp"
           >
             Nuevo Asalto
           </button> -->
-          <button
-            @click="finPartida"
-            type="button btn btn-merp "
-            class="btn btn-merp"
-          >
-            Fin Asalto
-          </button>
-        </template>
-        <template v-if="partida.status && !partida.resolveAssault && !showLogs">
-          <!-- FUTURO COMPONENTE 1 -->
-          <estado-bar :pj="pj" :pjName="this.playerTurn"> </estado-bar>
-          <div class="form-group">
-            <label for="accion" class="">Accion del turno </label>
-            <select
-              v-model="accion"
-              @change="getHab($event)"
-              name="accion"
-              id="accion"
-              class="form-control"
+            <button
+              @click="finPartida"
+              type="button btn btn-merp "
+              class="btn btn-merp"
             >
-              <option>F. Ninguna</option>
-              <template v-if="this.pj.despierto || !this.isPj(this.playerTurn)">
-                <template v-if="!this.pj.criatura">
-                  <option v-if="this.pj.magia">A. Preparar Hechizo </option>
-                  <option v-if="this.pj.magia">B. Realizar hechizo </option>
-                  <option>C. Atacar con proyectiles</option>
-                  <option>D. Cargar proyectil</option>
-                  <option>E. Parar ataque con proyectiles</option>
-                  <option>F. Maniobra movimiento MM</option>
-                </template>
-                <option>G. Ataque cuerpo a cuerpo</option>
-                <option>H. Movimiento</option>
-                <template v-if="!this.pj.criatura">
-                  <option>I. Maniobra Estática ME</option>
-                  <template v-if="this.isPj(this.playerTurn)">
-                    <option v-if="this.pj.despierto">J. Dormir </option>
-                    <option>K. Comer/Beber </option>
-                  </template>
-                </template>
-                <option>L. Sufrir un critico</option>
-                <template v-if="this.pj.enMano">
-                  <option
-                    v-if="
-                      this.pj.enMano.der.categoria === 'Bebida' ||
-                        this.pj.enMano.der.categoria === 'Alimento'
-                    "
-                  >
-                    Consumir {{ this.pj.enMano.der.name }}
-                  </option>
-                  <option
-                    v-if="
-                      this.pj.enMano.izq.categoria === 'Bebida' ||
-                        this.pj.enMano.izq.categoria === 'Alimento'
-                    "
-                  >
-                    Consumir {{ this.pj.enMano.izq.name }}
-                  </option>
-                </template>
-              </template>
-              <option v-if="this.isPj(this.playerTurn)">J. Despertar </option>
-            </select>
-          </div>
-          <!-- OBSERVACIONES -->
+              Fin Asalto
+            </button>
+          </template>
           <template
-            v-if="
-              this.accion === 'F. Ninguna' ||
-                this.accion === 'D. Cargar proyectil' ||
-                this.accion === 'A. Preparar Hechizo' ||
-                this.accion === 'J. Dormir' ||
-                this.accion === 'J. Despertar' ||
-                this.accion === 'K. Comer/Beber'
-            "
+            v-if="partida.status && !partida.resolveAssault && !showLogs"
           >
+            <!-- FUTURO COMPONENTE 1 -->
+            <estado-bar :pj="pj" :pjName="this.playerTurn"> </estado-bar>
             <div class="form-group">
-              <label v-if="this.accion === 'K. Comer/Beber'">Comida</label>
+              <label for="accion" class="">Accion del turno </label>
               <select
-                v-model="calidad1"
+                v-model="accion"
+                @change="getHab($event)"
                 name="accion"
-                v-if="
-                  this.accion === 'J. Despertar' ||
-                    this.accion === 'K. Comer/Beber'
-                "
-                class="form-control"
-              >
-                <option v-if="this.accion === 'K. Comer/Beber'"
-                  >No consume</option
-                >
-                <option>Pobre</option>
-                <option>Normal</option>
-                <option>Excelente</option>
-              </select>
-            </div>
-            <div v-if="this.accion === 'K. Comer/Beber'" class="form-group">
-              <label>Bebida</label>
-              <select
-                v-model="calidad2"
-                name="accion"
-                v-if="
-                  this.accion === 'J. Despertar' ||
-                    this.accion === 'K. Comer/Beber'
-                "
                 id="accion"
                 class="form-control"
               >
-                <option v-if="this.accion === 'K. Comer/Beber'"
-                  >No consume</option
+                <option>F. Ninguna</option>
+                <template
+                  v-if="this.pj.despierto || !this.isPj(this.playerTurn)"
                 >
-                <option>Pobre</option>
-                <option>Normal</option>
-                <option>Excelente</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <textarea
-                name="description"
-                id="description"
-                v-model="observaciones"
-                placeholder="Observaciones"
-                type="text"
-                rows="1"
-                class="form-control"
-              >
-              </textarea>
-            </div>
-
-            <button @click="resolveAction" type="button" class="btn btn-merp ">
-              Calcular
-            </button>
-            <button @click="reset('all')" type="button" class="btn btn-merp ">
-              Limpiar
-            </button>
-            <button
-              @click="endTurn"
-              type="button"
-              class="btn btn-merp pull-right"
-            >
-              Fin turno
-            </button>
-          </template>
-
-          <div v-else>
-            <!-- MAGIA -->
-            <div
-              v-if="
-                this.accion === 'A. Preparar Hechizo' ||
-                  this.accion === 'B. Realizar hechizo'
-              "
-              class="form-group"
-            >
-              <label for="accion" class="">Hechizo </label>
-              <select
-                v-model="hechizo"
-                @change="eligeHechizo($event)"
-                name="hechizo"
-                id="hechizo"
-                class="form-control"
-              >
-                <option v-for="(hechizo, i) in filterMagic()" :key="i">
-                  {{ hechizo.title }}
+                  <template v-if="!this.pj.criatura">
+                    <option v-if="this.pj.magia">A. Preparar Hechizo </option>
+                    <option v-if="this.pj.magia">B. Realizar hechizo </option>
+                    <option>C. Atacar con proyectiles</option>
+                    <option>D. Cargar proyectil</option>
+                    <option>E. Parar ataque con proyectiles</option>
+                    <option>F. Maniobra movimiento MM</option>
+                  </template>
+                  <option>G. Ataque cuerpo a cuerpo</option>
+                  <option>H. Movimiento</option>
+                  <template v-if="!this.pj.criatura">
+                    <option>I. Maniobra Estática ME</option>
+                    <template v-if="this.isPj(this.playerTurn)">
+                      <option v-if="this.pj.despierto">J. Dormir </option>
+                      <option>K. Comer/Beber </option>
+                    </template>
+                  </template>
+                  <option>L. Sufrir un critico</option>
+                  <template v-if="this.pj.enMano">
+                    <option
+                      v-if="
+                        this.pj.enMano.der.categoria === 'Bebida' ||
+                          this.pj.enMano.der.categoria === 'Alimento'
+                      "
+                    >
+                      Consumir {{ this.pj.enMano.der.name }}
+                    </option>
+                    <option
+                      v-if="
+                        this.pj.enMano.izq.categoria === 'Bebida' ||
+                          this.pj.enMano.izq.categoria === 'Alimento'
+                      "
+                    >
+                      Consumir {{ this.pj.enMano.izq.name }}
+                    </option>
+                  </template>
+                </template>
+                <option v-if="this.isPj(this.playerTurn) && !this.pj.despierto"
+                  >J. Despertar
                 </option>
               </select>
             </div>
-
-            <!-- HABILIDADES -->
-            <div
-              v-if="this.accion != 'L. Sufrir un critico'"
-              class="multi-wrapper"
+            <!-- OBSERVACIONES -->
+            <template
+              v-if="
+                this.accion === 'F. Ninguna' ||
+                  this.accion === 'D. Cargar proyectil' ||
+                  this.accion === 'A. Preparar Hechizo' ||
+                  this.accion === 'J. Dormir' ||
+                  this.accion === 'J. Despertar' ||
+                  this.accion === 'K. Comer/Beber'
+              "
             >
-              <multiselect
-                name="accion"
-                id="accion"
-                :options="this.filteredHabs"
-                :multiple="false"
-                :searchable="true"
-                :preserve-search="true"
-                placeholder=""
-                v-model="habilidad"
+              <div class="form-group">
+                <label v-if="this.accion === 'K. Comer/Beber'">Comida</label>
+                <select
+                  v-model="calidad1"
+                  name="accion"
+                  v-if="
+                    this.accion === 'J. Despertar' ||
+                      this.accion === 'K. Comer/Beber'
+                  "
+                  class="form-control"
+                >
+                  <option v-if="this.accion === 'K. Comer/Beber'"
+                    >No consume</option
+                  >
+                  <option>Pobre</option>
+                  <option>Normal</option>
+                  <option>Excelente</option>
+                </select>
+              </div>
+              <div v-if="this.accion === 'K. Comer/Beber'" class="form-group">
+                <label>Bebida</label>
+                <select
+                  v-model="calidad2"
+                  name="accion"
+                  v-if="
+                    this.accion === 'J. Despertar' ||
+                      this.accion === 'K. Comer/Beber'
+                  "
+                  id="accion"
+                  class="form-control"
+                >
+                  <option v-if="this.accion === 'K. Comer/Beber'"
+                    >No consume</option
+                  >
+                  <option>Pobre</option>
+                  <option>Normal</option>
+                  <option>Excelente</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <textarea
+                  name="description"
+                  id="description"
+                  v-model="observaciones"
+                  placeholder="Observaciones"
+                  type="text"
+                  rows="1"
+                  class="form-control"
+                >
+                </textarea>
+              </div>
+
+              <button
+                @click="resolveAction"
+                type="button"
+                class="btn btn-merp "
               >
-              </multiselect>
-            </div>
-            <!-- DIFICULTAD SOLO PARA MANIOBRAS -->
-            <div class="form-group">
-              <!-- <label for="accion" class="">Dificultad</label> -->
-              <select
-                v-model="dificultad"
-                name="accion"
-                v-if="this.accion === 'I. Maniobra Estática ME'"
-                id="accion"
-                class="form-control"
+                Calcular
+              </button>
+              <button @click="reset('all')" type="button" class="btn btn-merp ">
+                Limpiar
+              </button>
+
+              <button
+                @click="endTurn"
+                type="button"
+                class="btn btn-merp pull-right"
               >
-                <option>Rutinaria (+30)</option>
-                <option>Muy Fácil (+20)</option>
-                <option>Facil (+10)</option>
-                <option>Dificultad media (0)</option>
-                <option>Dificil (-10)</option>
-                <option>Muy dificil (-20)</option>
-                <option>Extrem. dificil (-30)</option>
-                <option>Locura completa (-50)</option>
-                <option>Absurdo (-70)</option>
-              </select>
-              <select
-                v-model="dificultad"
-                v-if="this.accion === 'F. Maniobra movimiento MM'"
-                name="accion"
-                id="accion"
-                class="form-control"
+                Fin turno
+              </button>
+              <!-- <button
+                @click="changePj"
+                type="button"
+                class="btn btn-merp pull-right"
               >
-                <option>Rutinaria</option>
-                <option>Muy Fácil</option>
-                <option>Fácil</option>
-                <option>Media</option>
-                <option>Difícil</option>
-                <option>Muy Difícil</option>
-                <option>Extrem. Difícil</option>
-                <option>Locura Completa</option>
-                <option>Absurdo</option>
-              </select>
-            </div>
-            <!-- DADOS -->
-            <template v-if="this.accion !== 'L. Sufrir un critico'">
-              <div v-if="this.accion !== 'H. Movimiento'" class="form-row">
+                Seguir sin guardar
+              </button> -->
+              <!-- <button
+                v-if="mountedPj"
+                type="button"
+                class="btn btn-merp pull-right"
+              >
+                Fin de primera parte
+              </button> -->
+            </template>
+
+            <div v-else>
+              <!-- MAGIA -->
+              <div
+                v-if="
+                  this.accion === 'A. Preparar Hechizo' ||
+                    this.accion === 'B. Realizar hechizo'
+                "
+                class="form-group"
+              >
+                <label for="accion" class="">Hechizo </label>
+                <select
+                  v-model="hechizo"
+                  @change="eligeHechizo($event)"
+                  name="hechizo"
+                  id="hechizo"
+                  class="form-control"
+                >
+                  <option v-for="(hechizo, i) in filterMagic()" :key="i">
+                    {{ hechizo.title }}
+                  </option>
+                </select>
+              </div>
+
+              <!-- HABILIDADES -->
+              <div
+                v-if="this.accion != 'L. Sufrir un critico'"
+                class="multi-wrapper"
+              >
+                <multiselect
+                  name="accion"
+                  id="accion"
+                  :options="this.filteredHabs"
+                  :multiple="false"
+                  :searchable="true"
+                  :preserve-search="true"
+                  placeholder=""
+                  v-model="habilidad"
+                >
+                </multiselect>
+              </div>
+              <!-- DIFICULTAD SOLO PARA MANIOBRAS -->
+              <div class="form-group">
+                <!-- <label for="accion" class="">Dificultad</label> -->
+                <select
+                  v-model="dificultad"
+                  name="accion"
+                  v-if="this.accion === 'I. Maniobra Estática ME'"
+                  id="accion"
+                  class="form-control"
+                >
+                  <option>Rutinaria (+30)</option>
+                  <option>Muy Fácil (+20)</option>
+                  <option>Facil (+10)</option>
+                  <option>Dificultad media (0)</option>
+                  <option>Dificil (-10)</option>
+                  <option>Muy dificil (-20)</option>
+                  <option>Extrem. dificil (-30)</option>
+                  <option>Locura completa (-50)</option>
+                  <option>Absurdo (-70)</option>
+                </select>
+                <select
+                  v-model="dificultad"
+                  v-if="this.accion === 'F. Maniobra movimiento MM'"
+                  name="accion"
+                  id="accion"
+                  class="form-control"
+                >
+                  <option>Rutinaria</option>
+                  <option>Muy Fácil</option>
+                  <option>Fácil</option>
+                  <option>Media</option>
+                  <option>Difícil</option>
+                  <option>Muy Difícil</option>
+                  <option>Extrem. Difícil</option>
+                  <option>Locura Completa</option>
+                  <option>Absurdo</option>
+                </select>
+              </div>
+              <!-- DADOS -->
+              <template v-if="this.accion !== 'L. Sufrir un critico'">
+                <div v-if="this.accion !== 'H. Movimiento'" class="form-row">
+                  <div class="col-md-3">
+                    <div class="form-group" style="position: relative">
+                      <label for="precio">Dados</label>
+                      <input
+                        name="cantMonedas"
+                        id="cantMonedas"
+                        v-model="valores.dados"
+                        type="number"
+                        class="form-control"
+                      />
+                      <button
+                        @click="randomNumber('dado1')"
+                        class="btn-input"
+                        style="position: absolute; bottom:0px; right:0px; height:38px;"
+                      >
+                        <i class="ra ra-perspective-dice-one active"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-group">
+                      <label for="precio">Bon</label>
+                      <input
+                        disabled
+                        name="bon"
+                        id="bon"
+                        placeholder="Bon"
+                        type="number"
+                        v-model="this.valores.bon"
+                        class="form-control"
+                      />
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-group" style="position: relative">
+                      <label for="precio">Extra </label>
+                      <input
+                        v-model="valores.extra"
+                        placeholder="Extra"
+                        type="number"
+                        class="form-control input-extra"
+                      />
+                      <button
+                        id="popover-button-sync"
+                        class="btn-input"
+                        style="position: absolute; bottom:0px; right:0px; height:38px;"
+                      >
+                        <i class="fa fa-calculator active"></i>
+                      </button>
+                    </div>
+                    <b-popover
+                      :show.sync="show"
+                      target="popover-button-sync"
+                      title="Calculadora"
+                    >
+                      <calculator
+                        :inputData="['habilidades', 'currentPv']"
+                        :aceptPopover="aceptPopover"
+                        :inputVal="valores.extra"
+                      >
+                      </calculator>
+                    </b-popover>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-group">
+                      <label for="precio">TOTAL</label>
+                      <input
+                        disabled
+                        name="cantMonedas"
+                        id="cantMonedas"
+                        placeholder="Total"
+                        type="number"
+                        class="form-control"
+                        :value="getTotal()"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </template>
+
+              <div v-if="this.accion === 'H. Movimiento'" class="form-row">
+                <div class="col-md-12">
+                  <p for="precio">
+                    Metros
+                    <span v-if="!this.pj.criatura">
+                      (Maximo de
+                      <b>{{
+                        this.pj.armadura[Object.keys(this.pj.armadura)] + 15
+                      }}</b
+                      >)
+                    </span>
+                    <span v-else>
+                      (Maximo de <b>{{ parseInt(this.pj.mtsxasa) + 15 }}</b
+                      >)
+                    </span>
+                  </p>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <input
+                      name="bon"
+                      id="bon"
+                      placeholder=""
+                      v-model="metrosMovidos"
+                      type="number"
+                      class="form-control"
+                    />
+                  </div>
+                </div>
+                <div class="col-md-9"></div>
+              </div>
+              <div
+                v-if="
+                  (!isAbierta &&
+                    this.valores.dados != '' &&
+                    this.valores.dados <= 4) ||
+                    this.valores.dados >= 96
+                "
+                class="form-row"
+              >
+                <!-- Tirada abierta -->
                 <div class="col-md-3">
                   <div class="form-group" style="position: relative">
-                    <label for="precio">Dados</label>
+                    <label for="precio">T. Abierta</label>
                     <input
                       name="cantMonedas"
                       id="cantMonedas"
-                      v-model="valores.dados"
+                      placeholder="tiradaAbierta"
+                      v-model="tiradaAbierta"
                       type="number"
                       class="form-control"
                     />
                     <button
-                      @click="randomNumber('dado1')"
+                      @click="randomNumber('tiradaAbierta')"
                       class="btn-input"
                       style="position: absolute; bottom:0px; right:0px; height:38px;"
                     >
@@ -409,320 +568,247 @@
                     </button>
                   </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4" style="margin-top: 29px;">
+                  <button
+                    @click="resolveTiradaAbierta"
+                    type="button"
+                    size="sm"
+                    class="btn btn-merp "
+                  >
+                    Sumar
+                  </button>
+                </div>
+              </div>
+              <!-- ATAQUE  -->
+              <div
+                v-if="
+                  this.accion === 'C. Atacar con proyectiles' ||
+                    this.accion === 'G. Ataque cuerpo a cuerpo' ||
+                    this.accion === 'B. Realizar hechizo'
+                "
+                class="form-row"
+              >
+                <div class="col-md-9">
                   <div class="form-group">
-                    <label for="precio">Bon</label>
-                    <input
-                      disabled
-                      name="bon"
-                      id="bon"
-                      placeholder="Bon"
-                      type="number"
-                      v-model="this.valores.bon"
+                    <label for="precio"
+                      >Blanco ({{
+                        this.blanco === "Sin blanco"
+                          ? ""
+                          : Object.keys(this.pnjs[this.blanco].armadura)[0]
+                      }})</label
+                    >
+                    <select
+                      v-model="blanco"
+                      name="blanco"
+                      id="blanco"
                       class="form-control"
-                    />
+                    >
+                      <option
+                        v-if="this.accion === 'B. Realizar hechizo'"
+                        :selected="true"
+                      >
+                        Sin blanco</option
+                      >
+                      <option v-for="(pnj, i) in pnjsNames" :key="i">{{
+                        pnj
+                      }}</option>
+                    </select>
                   </div>
                 </div>
-                <div class="col-md-3">
+                <div
+                  v-if="this.pnjs[this.blanco] && this.blanco != 'Sin blanco'"
+                  class="col-md-3"
+                >
+                  <label
+                    v-if="this.accion === 'B. Realizar hechizo'"
+                    for="precio"
+                    >Resistencia
+                  </label>
+                  <label v-else for="precio"
+                    >BD
+                    <small
+                      v-if="this.pnjs[this.blanco].estado.Aturdido.status"
+                      style="color: red;"
+                      >Aturdido</small
+                    >
+                  </label>
                   <div class="form-group">
-                    <label for="precio">Extra </label>
                     <input
-                      v-model="valores.extra"
+                      v-if="
+                        this.accion === 'C. Atacar con proyectiles' ||
+                          this.accion === 'G. Ataque cuerpo a cuerpo'
+                      "
+                      :value="
+                        this.pnjs[this.blanco].criatura
+                          ? this.pnjs[this.blanco].bd
+                          : getData(
+                              this.blanco,
+                              'Bonificación Defensiva',
+                              'total'
+                            )
+                      "
+                      placeholder="Extra"
+                      type="number"
+                      class="form-control input-extra"
+                    />
+                    <input
+                      v-if="this.accion === 'B. Realizar hechizo'"
+                      :value="getResistencia()"
                       placeholder="Extra"
                       type="number"
                       class="form-control input-extra"
                     />
                   </div>
                 </div>
+              </div>
+              <!-- OBSERVACIONES -->
+              <div class="form-group">
+                <textarea
+                  name="description"
+                  id="description"
+                  v-model="observaciones"
+                  placeholder="Observaciones"
+                  type="text"
+                  rows="1"
+                  class="form-control"
+                >
+                </textarea>
+              </div>
+              <!-- TIRADA DE CRITICO PIFIAS Y TRS -->
+              <div v-if="criticosYpifias" class="form-row">
                 <div class="col-md-3">
-                  <div class="form-group">
-                    <label for="precio">TOTAL</label>
+                  <label
+                    >{{ this.criticosYpifias }}
+                    <span
+                      v-if="
+                        this.criticosYpifias === 'TR' &&
+                          this.blanco != 'Sin blanco'
+                      "
+                    >
+                      (+{{ this.getResistencia() }})
+                    </span>
+                  </label>
+                  <div class="form-group" style="position: relative">
                     <input
-                      disabled
-                      name="cantMonedas"
-                      id="cantMonedas"
-                      placeholder="Total"
+                      placeholder="tiradaAbierta"
+                      v-model="dado2"
                       type="number"
                       class="form-control"
-                      :value="getTotal()"
                     />
+                    <button
+                      @click="randomNumber('dado2')"
+                      class="btn-input"
+                      style="position: absolute; bottom:0px; right:0px; height:38px;"
+                    >
+                      <i class="ra ra-perspective-dice-one active"></i>
+                    </button>
+                  </div>
+                </div>
+                <div
+                  v-if="
+                    (this.criticosYpifias === 'Critico' &&
+                      this.accion === 'B. Realizar hechizo') ||
+                      this.accion === 'L. Sufrir un critico'
+                  "
+                  class="col-md-6"
+                >
+                  <label>Tipo de crítico</label>
+                  <div class="form-group">
+                    <select
+                      name="blanco"
+                      id="blanco"
+                      class="form-control"
+                      v-model="critico.tipo"
+                    >
+                      <option>Calor</option>
+                      <option>Frío</option>
+                      <option>Electricidad</option>
+                      <option>Impacto</option>
+                      <option>PR</option>
+                      <option>Desequilibrio</option>
+                      <option>PE</option>
+                      <option>TA</option>
+                      <option>AP</option>
+                    </select>
+                  </div>
+                </div>
+                <div
+                  v-if="
+                    this.criticosYpifias === 'Critico' &&
+                      this.accion === 'L. Sufrir un critico'
+                  "
+                  class="col-md-3"
+                >
+                  <label>Letra</label>
+                  <div class="form-group">
+                    <select class="form-control" v-model="critico.letra">
+                      <option>T</option>
+                      <option>A</option>
+                      <option>B</option>
+                      <option>C</option>
+                      <option>D</option>
+                      <option>E</option>
+                      <option>F</option>
+                    </select>
                   </div>
                 </div>
               </div>
-            </template>
-
-            <div v-if="this.accion === 'H. Movimiento'" class="form-row">
-              <div class="col-md-12">
-                <p for="precio">
-                  Metros
-                  <span v-if="!this.pj.criatura">
-                    (Maximo de
-                    <b>{{
-                      this.pj.armadura[Object.keys(this.pj.armadura)] + 15
-                    }}</b
-                    >)
-                  </span>
-                  <span v-else>
-                    (Maximo de <b>{{ parseInt(this.pj.mtsxasa) + 15 }}</b
-                    >)
-                  </span>
-                </p>
-              </div>
-              <div class="col-md-3">
-                <div class="form-group">
-                  <input
-                    name="bon"
-                    id="bon"
-                    placeholder=""
-                    v-model="metrosMovidos"
-                    type="number"
-                    class="form-control"
-                  />
-                </div>
-              </div>
-              <div class="col-md-9"></div>
-            </div>
-            <div
-              v-if="
-                (!isAbierta &&
-                  this.valores.dados != '' &&
-                  this.valores.dados <= 4) ||
-                  this.valores.dados >= 96
-              "
-              class="form-row"
-            >
-              <!-- Tirada abierta -->
-              <div class="col-md-3">
-                <div class="form-group" style="position: relative">
-                  <label for="precio">T. Abierta</label>
-                  <input
-                    name="cantMonedas"
-                    id="cantMonedas"
-                    placeholder="tiradaAbierta"
-                    v-model="tiradaAbierta"
-                    type="number"
-                    class="form-control"
-                  />
-                  <button
-                    @click="randomNumber('tiradaAbierta')"
-                    class="btn-input"
-                    style="position: absolute; bottom:0px; right:0px; height:38px;"
-                  >
-                    <i class="ra ra-perspective-dice-one active"></i>
-                  </button>
-                </div>
-              </div>
-              <div class="col-md-4" style="margin-top: 29px;">
-                <button
-                  @click="resolveTiradaAbierta"
-                  type="button"
-                  size="sm"
-                  class="btn btn-merp "
-                >
-                  Sumar
-                </button>
-              </div>
-            </div>
-            <!-- ATAQUE  -->
-            <div
-              v-if="
-                this.accion === 'C. Atacar con proyectiles' ||
-                  this.accion === 'G. Ataque cuerpo a cuerpo' ||
-                  this.accion === 'B. Realizar hechizo'
-              "
-              class="form-row"
-            >
-              <div class="col-md-9">
-                <div class="form-group">
-                  <label for="precio"
-                    >Blanco ({{
-                      this.blanco === "Sin blanco"
-                        ? ""
-                        : Object.keys(this.pnjs[this.blanco].armadura)[0]
-                    }})</label
-                  >
-                  <select
-                    v-model="blanco"
-                    name="blanco"
-                    id="blanco"
-                    class="form-control"
-                  >
-                    <option
-                      v-if="this.accion === 'B. Realizar hechizo'"
-                      :selected="true"
-                    >
-                      Sin blanco</option
-                    >
-                    <option v-for="(pnj, i) in pnjsNames" :key="i">{{
-                      pnj
-                    }}</option>
-                  </select>
-                </div>
-              </div>
-              <div
-                v-if="this.pnjs[this.blanco] && this.blanco != 'Sin blanco'"
-                class="col-md-3"
+              <!-- BOTONERA -->
+              <button
+                @click="resolveAction"
+                type="button"
+                class="btn btn-merp "
               >
-                <label v-if="this.accion === 'B. Realizar hechizo'" for="precio"
-                  >Resistencia
-                </label>
-                <label v-else for="precio"
-                  >BD
-                  <small
-                    v-if="this.pnjs[this.blanco].estado.Aturdido.status"
-                    style="color: red;"
-                    >Aturdido</small
-                  >
-                </label>
-                <div class="form-group">
-                  <input
-                    v-if="
-                      this.accion === 'C. Atacar con proyectiles' ||
-                        this.accion === 'G. Ataque cuerpo a cuerpo'
-                    "
-                    :value="
-                      this.pnjs[this.blanco].criatura
-                        ? this.pnjs[this.blanco].bd
-                        : getData(
-                            this.blanco,
-                            'Bonificación Defensiva',
-                            'total'
-                          )
-                    "
-                    placeholder="Extra"
-                    type="number"
-                    class="form-control input-extra"
-                  />
-                  <input
-                    v-if="this.accion === 'B. Realizar hechizo'"
-                    :value="getResistencia()"
-                    placeholder="Extra"
-                    type="number"
-                    class="form-control input-extra"
-                  />
-                </div>
-              </div>
-            </div>
-            <!-- OBSERVACIONES -->
-            <div class="form-group">
-              <textarea
-                name="description"
-                id="description"
-                v-model="observaciones"
-                placeholder="Observaciones"
-                type="text"
-                rows="1"
-                class="form-control"
+                Calcular
+              </button>
+              <button @click="reset('all')" type="button" class="btn btn-merp ">
+                Limpiar
+              </button>
+              <button
+                @click="endTurn"
+                type="button"
+                class="btn btn-merp pull-right"
               >
-              </textarea>
+                Fin turno
+              </button>
             </div>
-            <!-- TIRADA DE CRITICO PIFIAS Y TRS -->
-            <div v-if="criticosYpifias" class="form-row">
-              <div class="col-md-3">
-                <label
-                  >{{ this.criticosYpifias }}
-                  <span
-                    v-if="
-                      this.criticosYpifias === 'TR' &&
-                        this.blanco != 'Sin blanco'
-                    "
-                  >
-                    (+{{ this.getResistencia() }})
-                  </span>
-                </label>
-                <div class="form-group" style="position: relative">
-                  <input
-                    name="cantMonedas"
-                    id="cantMonedas"
-                    placeholder="tiradaAbierta"
-                    v-model="dado2"
-                    type="number"
-                    class="form-control"
-                  />
-                  <button
-                    @click="randomNumber('dado2')"
-                    class="btn-input"
-                    style="position: absolute; bottom:0px; right:0px; height:38px;"
-                  >
-                    <i class="ra ra-perspective-dice-one active"></i>
-                  </button>
-                </div>
-              </div>
-              <div
-                v-if="
-                  (this.criticosYpifias === 'Critico' &&
-                    this.accion === 'B. Realizar hechizo') ||
-                    this.accion === 'L. Sufrir un critico'
-                "
-                class="col-md-6"
-              >
-                <label>Tipo de crítico</label>
-                <div class="form-group">
-                  <select
-                    name="blanco"
-                    id="blanco"
-                    class="form-control"
-                    v-model="critico.tipo"
-                  >
-                    <option>Calor</option>
-                    <option>Frío</option>
-                    <option>Electricidad</option>
-                    <option>Impacto</option>
-                    <option>PR</option>
-                    <option>Desequilibrio</option>
-                    <option>PE</option>
-                    <option>TA</option>
-                    <option>AP</option>
-                  </select>
-                </div>
-              </div>
-              <div
-                v-if="
-                  this.criticosYpifias === 'Critico' &&
-                    this.accion === 'L. Sufrir un critico'
-                "
-                class="col-md-3"
-              >
-                <label>Letra</label>
-                <div class="form-group">
-                  <select class="form-control" v-model="critico.letra">
-                    <option>T</option>
-                    <option>A</option>
-                    <option>B</option>
-                    <option>C</option>
-                    <option>D</option>
-                    <option>E</option>
-                    <option>F</option>
-                  </select>
-                </div>
-              </div>
+            <div class="mt-4">
+              <p v-html="this.resultado"></p>
             </div>
-            <!-- BOTONERA -->
-            <button @click="resolveAction" type="button" class="btn btn-merp ">
-              Calcular
-            </button>
-            <button @click="reset('all')" type="button" class="btn btn-merp ">
-              Limpiar
-            </button>
-            <button
-              @click="endTurn"
-              type="button"
-              class="btn btn-merp pull-right"
-            >
-              Fin turno
-            </button>
-          </div>
-          <div class="mt-4">
-            <p v-html="this.resultado"></p>
-          </div>
-        </template>
+          </template>
+        </div>
       </div>
+    </div>
+    <div>
+      <!-- MODAL -->
+      <b-modal
+        :title="getDate(partida.date) + ' - ' + partida.map"
+        id="resolucion-modal"
+        hide-footer
+        hide-header
+        size="lg"
+      >
+        <resolucion-modal
+          :propsPjName="pjName"
+          :finPartida="finPartida"
+          :isPj="isPj"
+          :pnjs="pnjs"
+          :sortedLogs="saveOrderedLogs()"
+          :handleModal="handleModal"
+          :modalStatus="modalStatus"
+          :totalLogs="totalLogs"
+          :getDate="getDate"
+          :currentPartida="partida"
+        >
+        </resolucion-modal>
+      </b-modal>
     </div>
   </div>
 </template>
 
 <script>
 import * as firebase from "firebase/app";
+import ResolucionModal from "~/components/resolucion-modal.vue";
 import EstadoBar from "~/components/estadoBar.vue";
 import Acciones from "~/store/acciones.json";
 import Habilidades from "~/store/guia-habilidades.json";
@@ -731,12 +817,14 @@ import CatArmas from "~/store/catArmas.json";
 import Game from "~/store/gameData.json";
 import TipoHechizos from "~/store/classHechizos.json";
 import Multiselect from "vue-multiselect";
+import Calculator from "~/components/calculator.vue";
 import "firebase/storage";
 import "firebase/database";
 
 export default {
   data() {
     return {
+      mountedPj: false,
       showLogs: false,
       currentGame: false,
       partida: {
@@ -749,6 +837,7 @@ export default {
         log: [],
         resolveAssault: false
       },
+      shouldUpdate: "closed",
       tempInfo: "",
       currentMap: "",
       jugadores: ["Soma", "Biriuk", "Lolindir", "Baader", "Icaro"],
@@ -760,7 +849,7 @@ export default {
       dificultad: "Dificultad media (0)",
       dificultadValue: 0,
       pj: "",
-      blanco: "Soma",
+      blanco: "Sin blanco",
       critico: { letra: false, tipo: false },
       valores: {
         dados: 0,
@@ -860,9 +949,31 @@ export default {
       this.currentMap = game.Aventuras[game.currentGame].currentMap;
     });
     this.valores.extra = 9;
+    if (this.pj.estado.montado) {
+      console.log("llegaste??");
+      this.habilidad = "Montar";
+      this.accion = "F. Maniobra movimiento MM";
+      this.mountedPj = this.pj.estado.montado;
+    }
     // console.log("created", this.valores.extra);
   },
   methods: {
+    aceptPopover(val1, val2, newValue) {
+      console.log("aceptpopover");
+      this.valores.extra = newValue;
+      this.$root.$emit("bv::hide::popover", "popover-button-sync");
+    },
+    //Le dice al modal que se abra o cierra
+    handleModal(mode) {
+      if (mode === "show") {
+        this.$bvModal.show("resolucion-modal");
+      } else {
+        this.$bvModal.hide("resolucion-modal");
+      }
+    },
+    modalStatus(status) {
+      this.shouldUpdate = status;
+    },
     getDate(date) {
       date = date + 10800000;
       let timestamp = { seconds: date, nanoseconds: 0 };
@@ -931,21 +1042,16 @@ export default {
     iniciarPartida() {
       //Subo la partida a los logs locales
       let logs = this.totalLogs;
-      // console.log("coso", logs, this.partida);
-      // logs = logs.concat(this.partida);
       logs.unshift(this.partida);
-      // console.log("dale", logs);
       firebase
         .database()
         .ref(`/Aventuras/${this.$store.getters.getAventura}/totalLogs`)
         .set(logs);
-
       //Pongo el primer jugador
       firebase
         .database()
         .ref(`/Aventuras/${this.$store.getters.getAventura}/playerTurn`)
         .set(this.pnjsNames[0]);
-      this.pjTurnChanges(this.pnjsNames[0]);
       this.partida.map = this.currentMap;
       this.partida.status = true;
       this.partida.number = this.partida.number + 1;
@@ -953,6 +1059,10 @@ export default {
       this.partida.log = [];
       this.partida.resolveAssault = false;
       this.partida.id = Math.floor(new Date().getTime() + Math.random());
+      //Por cada jugador calculo hambre, sed, cansancio y heridas
+      Object.keys(this.pnjs).forEach(name => {
+        this.pjTurnChanges(name);
+      });
       firebase
         .database()
         .ref(`/Aventuras/${this.$store.getters.getAventura}/partida`)
@@ -1016,7 +1126,6 @@ export default {
         .database()
         .ref(`/Aventuras/${this.$store.getters.getAventura}/partida`)
         .set(this.partida);
-      //this.pjTurnChanges(this.pnjsNames[0]);
       this.updateLogs();
     },
     reset(resetAll) {
@@ -1050,6 +1159,19 @@ export default {
       // console.log("ordenado", log);
       return log;
     },
+    saveOrderedLogs() {
+      if (this.partida.log) {
+        let log = this.partida.log.filter(
+          r =>
+            r.asalto == this.partida.asalto && r.partida == this.partida.number
+        );
+        console.log("log", log);
+        log = log.sort((a, b) => a.accion.localeCompare(b.accion));
+        return log;
+      } else {
+        return;
+      }
+    },
     randomNumber(param) {
       let value = Math.floor(Math.random() * 101);
       if (value === 0) {
@@ -1064,33 +1186,29 @@ export default {
       if (param === "dado2") {
         this.dado2 = value;
       }
-      // console.log(
-      //   Secundarias.filter(r => r.movimiento === "0").map(
-      //     current => current.name
-      //   )
-      // );
     },
     isPj(pj) {
       return this.jugadores.some(j => j === pj);
     },
     getTotalEstado(pj) {
-      // debugger;
-      // console.log(
-      //   "getTotalEstado en final de accion",
-      //   this.pnjs[pj].estado.Actividad.cansancio +
-      //     this.pnjs[pj].estado.Actividad.value +
-      //     this.pnjs[pj].estado.Actividad.sed +
-      //     this.pnjs[pj].estado.Actividad.hambre
-      // );
       let total =
         parseInt(this.pnjs[pj].estado.Actividad.cansancio) +
         parseInt(this.pnjs[pj].estado.Actividad.value) +
         parseInt(this.pnjs[pj].estado.Actividad.sed) +
         parseInt(this.pnjs[pj].estado.Actividad.hambre);
-      firebase
-        .database()
-        .ref(`pjs/${pj}/estado/Actividad/total`)
-        .set(total);
+      if (this.isPj(pj)) {
+        firebase
+          .database()
+          .ref(`pjs/${pj}/estado/Actividad/total`)
+          .set(total);
+      } else {
+        firebase
+          .database()
+          .ref(
+            `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado/Actividad/total`
+          )
+          .set(total);
+      }
     },
     getHab(e) {
       //Cuando cambio la accion
@@ -1299,7 +1417,7 @@ export default {
       if (this.critico.letra === "F") {
         critNumber = 30;
       }
-      let total = critNumber + this.dado2;
+      let total = critNumber + parseInt(this.dado2);
       let result = Game["Criticos"].filter(
         r => r.min <= total && r.max >= total
       )[0];
@@ -1496,6 +1614,7 @@ export default {
             r => r.min <= this.dado2 && r.max >= this.dado2
           )[0];
           this.resultado = this.criticosYpifias + ": " + pifiaResult.desc;
+          this.blanco = "Sin blanco";
           return;
         }
       }
@@ -1547,10 +1666,28 @@ export default {
           // console.log(result.desc);
           this.criticosYpifias = false;
           this.resultado = result.desc;
+          this.blanco = "Sin blanco";
         }
       }
     },
+    getQuality(calidad, param) {
+      switch (calidad) {
+        case "Pobre":
+          param = (param / 2).toFixed();
+          break;
+        case "Normal":
+          param = 0;
+          break;
+        case "Excelente":
+          param = 3;
+          break;
+        default:
+          param = 0;
+          break;
+      }
+    },
     endTurn() {
+      //Creo la partida y la subo
       let partidaLog;
       !this.partida.log ? (partidaLog = []) : (partidaLog = this.partida.log);
       let turno = {};
@@ -1568,14 +1705,12 @@ export default {
       turno.habilidad = this.habilidad;
       turno.observaciones = this.observaciones;
       partidaLog.push(turno);
-      // console.log(partidaLog);
-      //this.reset()
       firebase
         .database()
         .ref(`/Aventuras/${this.$store.getters.getAventura}/partida/log`)
         .set(partidaLog);
 
-      // debugger;
+      //Cambios en el pj luego de cambiar de turno
       //Si se duerme o despierta
       if (this.accion === "J. Dormir") {
         console.log("endTurn", "se duerme");
@@ -1595,9 +1730,6 @@ export default {
       }
       //Si despertó
       if (this.accion === "J. Despertar") {
-        // console.log("endTurn se desperto", this.playerTurn);
-        //Lo despierto
-        // debugger;
         this.pj.despierto = true;
         firebase
           .database()
@@ -1711,10 +1843,7 @@ export default {
       //Cambio de turno
       let nextIndex = this.pnjsNames.indexOf(this.playerTurn) + 1;
       if (nextIndex != this.pnjsNames.length) {
-        // console.log("length thisplayers", this.pnjsNames.length);
-        // console.log(this.pnjsNames[nextIndex]);
         let nextPjName = this.pnjsNames[nextIndex];
-        this.pjTurnChanges(nextPjName);
         firebase
           .database()
           .ref(`/Aventuras/${this.$store.getters.getAventura}/playerTurn`)
@@ -1728,8 +1857,16 @@ export default {
           .set(this.partida);
       }
     },
+    changePj() {
+      //Salvo el estado del jugador anterior
+      console.log(this.$data);
+      // let tempData = {};
+      // firebase
+      //   .database()
+      //   .ref(`/Aventuras/${this.$store.getters.getAventura}/partida/temp/${this.pj}`)
+      //   .set(tempData);
+    },
     pjTurnChanges(pj) {
-      // console.log("pjTurnChanges");
       //Si esta aturdido
       console.log("pj", pj);
       if (
@@ -2009,15 +2146,7 @@ input[type=number]::-webkit-outer-spin-button {
 .popover .arrow {
   display: none !important;
 }
-.btn-input {
-  background-color: rgba(255, 255, 255, 0.2) !important;
-  border: 1px solid rgba(0, 0, 0, 0.5) !important;
-  color: #d0d0d0 !important;
-}
-.btn-input:focus {
-  outline: 0px dotted;
-  outline: 0px auto -webkit-focus-ring-color;
-}
+
 .btn-merp {
   background-color: rgba(255, 255, 255, 0.1) !important;
   /* border: 1px solid rgba(0,0,0, 0.5)!important; */
@@ -2025,6 +2154,7 @@ input[type=number]::-webkit-outer-spin-button {
   color: #d0d0d0 !important;
   margin-right: 7px;
 }
+
 .energia {
   margin-top: 10px;
   width: 48px;

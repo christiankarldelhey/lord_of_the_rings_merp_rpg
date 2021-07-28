@@ -532,6 +532,7 @@ import 'firebase/database';
           firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentPlayer`).set('Soma');
           firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentDjMap`).set(false);
         }
+        this.getFamiliars();
         return
         //Si es sin jugadores
         } if(!withPjs) {
@@ -543,6 +544,31 @@ import 'firebase/database';
           alert("No se puede cambiar de mapa en el medio de un asalto!");
           return
         }
+      },
+      getFamiliars(){
+        let pnjs = this.pnjs;
+        let newMap = this.newMap
+        let pnjNames = [];
+        Object.keys(pnjs).forEach(function(pnj, index) {
+          //Si tiene dueño y no esta inactivo llevalo al mapa que vamos
+            if(pnjs[pnj].owner && !pnjs[pnj].estado.inactivo){
+              pnjs[pnj].mapa = newMap;
+              pnjNames.push(pnj);
+            }
+          });
+          firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/Pnjs`).set(pnjs);
+          if(pnjNames.length > 0){
+            let arrayPnjs;
+            this.mapas[newMap].pnjs ? arrayPnjs = this.mapas[newMap].pnjs : arrayPnjs = [];
+          arrayPnjs = [...arrayPnjs, ...pnjNames]
+          firebase
+            .database()
+            .ref(
+              `/Aventuras/${this.$store.getters.getAventura}/mapas/${newMap}/pnjs`
+            )
+            .set(arrayPnjs);
+          }
+          
       },
       editMap(mode){
         this.$bvModal.hide('decision');

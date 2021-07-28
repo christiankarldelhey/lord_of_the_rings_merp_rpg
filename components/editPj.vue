@@ -6,7 +6,7 @@
           <label for="name" class="">Puntos actuales de vida</label>
           <input
             name="descripcion"
-            id="i"
+            :id="i"
             placeholder="description"
             type="text"
             class="form-control"
@@ -17,7 +17,7 @@
           <label for="name" class="">Puntos totales de vida</label>
           <input
             name="descripcion"
-            id="i"
+            :id="i"
             placeholder="description"
             type="text"
             class="form-control"
@@ -121,7 +121,6 @@
                   type="number"
                   class="form-control"
                   :value="item.total"
-                  @change="handleInput($event)"
                 />
               </div>
             </div>
@@ -168,13 +167,32 @@ export default {
     "handleModal"
   ],
   methods: {
+    getTotal(item) {
+      let result =
+        this.toNumber(item.normal) +
+        this.toNumber(item.caracTotal) +
+        this.toNumber(item.prof) +
+        this.toNumber(item.obj) +
+        this.toNumber(item.esp);
+      return parseInt(result);
+    },
+    toNumber(el) {
+      let result = 0;
+      typeof el === "string" ? (result = 0) : (result = parseInt(el));
+      return result;
+    },
     handleInput(event) {
+      // debugger;
       let value;
       isNaN(event.target.value)
         ? (value = event.target.value)
         : (value = parseInt(event.target.value));
       let newState = this.pj;
       newState[event.target.id][event.target.name] = value;
+      //Recalculo el total
+      newState[event.target.id].total = this.getTotal(
+        newState[event.target.id]
+      );
       this.pj = Object.assign({}, this.pj, newState);
     },
     submitData() {

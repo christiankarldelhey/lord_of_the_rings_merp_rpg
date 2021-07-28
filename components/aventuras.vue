@@ -171,6 +171,8 @@ import merpSpinner from "~/components/merpSpinner.vue";
 export default {
   data() {
     return {
+      pjsInfo: "",
+      configInfo: "",
       showFooter: false,
       pointerPos: false,
       showPointer: false,
@@ -426,9 +428,23 @@ export default {
       }
     },
     isPnjVisible(pj) {
+      //Si esta montado no muestres el caballo
+      let pjsInfo = this.pjsInfo;
+      let invisible = false;
+      Object.keys(pjsInfo).forEach(function(el, index) {
+        if (pjsInfo[el].estado.montado && pjsInfo[el].estado.montado === pj) {
+          console.log("llegadte");
+          invisible = true;
+        }
+      });
+      if (invisible) {
+        return false;
+      }
+      //Si es Dj mostra todo
       if (this.user === "Dj") {
         return true;
       }
+      //Si no es dj y el
       if (
         (this.user !== "Dj" &&
           this.aventura.Pnjs &&
@@ -705,12 +721,34 @@ export default {
     let ref2 = firebase.database().ref(`/`);
     ref2.on("value", snapshot => {
       const game = snapshot.val();
+      this.pjsInfo = game.pjs;
       this.pointerPos = game.Aventuras.pointerPos;
       this.luz = game.Clima.luz;
       this.showFooter = game.Dj.showFooter;
+      let configName = "Config " + this.currentMap;
+      this.configInfo =
+        game.Aventuras[this.$store.getters.getAventura].mapas[
+          this.currentMap
+        ].puntos[configName];
     });
+    if (this.configInfo.currentSound) {
+      firebase
+        .database()
+        .ref(`/Ambient/currentSound`)
+        .set(this.configInfo.currentSound);
+    }
+    if (this.configInfo.currentImage) {
+      firebase
+        .database()
+        .ref(`/Ambient/currentImage`)
+        .set(this.configInfo.currentImage);
+    }
     // debugger;
-    if (this.user != "Dj" && !this.aventura.mapas[this.currentMap].revealAll) {
+    if (
+      this.user != "Dj" &&
+      this.aventura &&
+      !this.aventura.mapas[this.currentMap].revealAll
+    ) {
       this.mapPosition = [
         (this.aventura.currentPercentagePos[this.user][0] * this.windowWidth) /
           100,

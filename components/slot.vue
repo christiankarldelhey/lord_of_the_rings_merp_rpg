@@ -95,9 +95,9 @@ export default {
   components: {
     Item
   },
-  created() {
-    console.log("created");
-  },
+  // created() {
+  //   console.log("created");
+  // },
   methods: {
     //Nos fijamos si el slot esta vacio, sino lo populamos
     isSlotEmpty() {
