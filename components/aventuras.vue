@@ -110,7 +110,28 @@
                 opacity: invisibleFlag(pj) || isAPoint(pj) ? 0.65 : 1,
                 rotation: 0
               }"
-            />
+            >
+            </v-image>
+
+            <template v-for="(pj, i) in Object.keys(pjs)">
+              <v-image
+                v-if="pjsInfo[pj] && pjsInfo[pj].estado.montado"
+                :key="400 + i"
+                :config="{
+                  image: estados['montado'],
+                  x:
+                    (aventura.currentPercentagePos[pj][0] * windowWidth) / 100 +
+                    30,
+                  y:
+                    (aventura.currentPercentagePos[pj][1] * windowHeight) /
+                      100 +
+                    28,
+                  draggable: false
+                }"
+              >
+              </v-image>
+            </template>
+
             <!-- Pointer pos -->
             <template v-if="showPointer">
               <v-circle
@@ -119,7 +140,7 @@
                   x: pointerPos.x,
                   y: pointerPos.y,
                   radius: 20,
-                  fill: '#212121'
+                  fill: getFill()
                 }"
               />
               <v-text
@@ -203,6 +224,7 @@ export default {
         shadowBlur: 10,
         shadowOpacity: 0.5
       },
+      timer: false,
       mapPosition: [50, 50],
       mapas: null,
       currentMap: "",
@@ -220,6 +242,7 @@ export default {
         width: 0,
         height: 0
       },
+      estados: {},
       pnjs: {},
       pjs: {},
       pnjsVisibles: [],
@@ -234,6 +257,42 @@ export default {
     merpSpinner
   },
   methods: {
+    getFill() {
+      let color = "#212121";
+      let mxasa = 0;
+      let armaduraName;
+      //Si es Dj y no esta seleccionando un punto (sino un PNJ o PJ)
+      if (this.user === "Dj" && !this.isAPoint(this.focusOnPlayer)) {
+        let pjsAndPnjs = { ...this.aventura.Pnjs, ...this.pjsInfo };
+        armaduraName = pjsAndPnjs[this.focusOnPlayer].armadura;
+        mxasa =
+          pjsAndPnjs[this.focusOnPlayer].mtsxasa ||
+          armaduraName[Object.keys(armaduraName)] + 15;
+        console.log("mtsXasa", mxasa, "distanceInMts", this.distanceInMts);
+        //Si no es un DJ
+      }
+      if (this.user != "Dj") {
+        armaduraName = this.pjsInfo[this.user].armadura;
+        mxasa = armaduraName[Object.keys(armaduraName)] + 15;
+        console.log("mtsXasa", mxasa, "distanceInMts", this.distanceInMts);
+      }
+      //Si habilidad mxasa es mayor o igual que la distancia en metros
+      if (mxasa >= this.distanceInMts) {
+        console.log("verde");
+        color = "#2a9d8f";
+      }
+      if (mxasa < this.distanceInMts) {
+        if (mxasa * 2 >= this.distanceInMts) {
+          console.log("amarillo");
+          color = "#e9c46a";
+        }
+        if (mxasa * 2 < this.distanceInMts) {
+          console.log("rojo");
+          color = "#e76f51";
+        }
+      }
+      return color;
+    },
     getShape(context, shape, shapes) {
       let openShapes = Object.keys(shapes).filter(shapeName =>
         shapes[shapeName].closed === this.invertedVision ? true : false
@@ -376,12 +435,14 @@ export default {
         .database()
         .ref(`Aventuras/pointerPos`)
         .set(pos);
+      //Si tenemos marcado una distancia ya en el mapa
       if (
         !this.currentDjMap ||
         (this.aventura.mapas[this.currentMap].squaresPerWidth &&
           this.aventura.mapas[this.currentMap].squareWidth)
       ) {
         let user;
+        //Si somos Dj le damos bola al usuario que tenemos focalizado, si somos PJ le damos bola a nuestro user
         this.user === "Dj" ? (user = this.focusOnPlayer) : (user = this.user);
         let xPos =
           (this.aventura.currentPercentagePos[user][0] * this.windowWidth) /
@@ -399,6 +460,12 @@ export default {
         this.distanceInMts = parseInt(
           (distance * (squaresPerWidth * squareWidth)) / this.windowWidth
         );
+      }
+      if (
+        !this.aventura.mapas[this.currentMap].squaresPerWidth &&
+        !this.aventura.mapas[this.currentMap].squareWidth
+      ) {
+        this.distanceInMts = 0;
       }
     },
     showTag(e) {
@@ -427,16 +494,20 @@ export default {
         return false;
       }
     },
+    isPj(pj) {
+      return Object.keys(this.pjsInfo).some(j => j === pj);
+    },
     isPnjVisible(pj) {
-      //Si esta montado no muestres el caballo
-      let pjsInfo = this.pjsInfo;
       let invisible = false;
-      Object.keys(pjsInfo).forEach(function(el, index) {
-        if (pjsInfo[el].estado.montado && pjsInfo[el].estado.montado === pj) {
-          console.log("llegadte");
+      //Si es una criatura y estan montados en ella que no se vea
+      if (!this.isPj(pj) && !this.isAPoint(pj)) {
+        if (
+          this.aventura.Pnjs[pj].owner &&
+          this.pjsInfo[this.aventura.Pnjs[pj].owner].estado.montado === pj
+        ) {
           invisible = true;
         }
-      });
+      }
       if (invisible) {
         return false;
       }
@@ -444,7 +515,8 @@ export default {
       if (this.user === "Dj") {
         return true;
       }
-      //Si no es dj y el
+      //Si no es Dj y es un punto no lo muestres
+      //Si no es Dj y dice que el pnj no es visible no lo muestres
       if (
         (this.user !== "Dj" &&
           this.aventura.Pnjs &&
@@ -526,14 +598,16 @@ export default {
   },
   watch: {
     pointerPos(newValue, oldValue) {
-      console.log("oldValue", oldValue);
+      // console.log("oldValue", oldValue);
       if (oldValue) {
         if (newValue.x !== oldValue.x || newValue.y !== oldValue.y) {
-          // console.log(oldValue.x, newValue.x, oldValue.y, newValue.y);
+          if (this.showPointer) {
+            clearTimeout(this.timer);
+          }
           this.showPointer = true;
-          setTimeout(() => {
+          this.timer = setTimeout(() => {
             this.showPointer = false;
-          }, 5000);
+          }, 8000);
         }
       }
     },
@@ -619,15 +693,6 @@ export default {
       let pjsNames = [];
       let pjsUrls = [];
       if (this.aventura.mapas[this.currentMap].pnjs != undefined) {
-        // debugger;
-        console.log(
-          "aventura bbdd",
-          aventura,
-          "this aventura",
-          this.aventura,
-          "this currentMap",
-          this.currentMap
-        );
         pnjNames = this.aventura.mapas[this.currentMap].pnjs;
         pnjNames = pnjNames.filter(e => e);
         pnjUrls = pnjNames.map(function(key, index) {
@@ -679,7 +744,6 @@ export default {
         pjsUrls = sortedItems.map(function(item) {
           return item.min;
         });
-        // console.log("Khulo", pjsNames, pjsUrls);
       }
       //CARGO LAS IMAGENES
       let imageLoaded = 0;
@@ -691,6 +755,24 @@ export default {
       this.stageSize.height = this.aventura.mapas[this.currentMap].size[1];
       this.windowWidth = this.aventura.mapas[this.currentMap].size[0];
       this.windowHeight = this.aventura.mapas[this.currentMap].size[1];
+      //Hago los avatares de estado
+      let estados = ["montado"];
+      let estadosSrcs = [
+        "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/Maps%2Fhorseshoe%20(1).png?alt=media&token=2ecb5570-2077-4ca3-bf0b-16e4058987cd"
+      ];
+      estados.forEach(function(estado, index) {
+        const image = new window.Image();
+        image.src = estadosSrcs[index];
+        image.id = estado;
+        image.ref = estado;
+        image.width = this.pjsSize * 0.5;
+        image.height = this.pjsSize * 0.5;
+        image.onload = () => {
+          imageLoaded++;
+          this.estados[estado] = image;
+        };
+      }, this);
+      //Hago los avatares de los personajes
       jugadores.forEach(function(player, index) {
         const image = new window.Image();
         image.src = srcs[index];
@@ -749,10 +831,12 @@ export default {
       this.aventura &&
       !this.aventura.mapas[this.currentMap].revealAll
     ) {
+      let configName = "Config " + this.currentMap;
       this.mapPosition = [
-        (this.aventura.currentPercentagePos[this.user][0] * this.windowWidth) /
+        (this.aventura.currentPercentagePos[configName][0] * this.windowWidth) /
           100,
-        (this.aventura.currentPercentagePos[this.user][1] * this.windowHeight) /
+        (this.aventura.currentPercentagePos[configName][1] *
+          this.windowHeight) /
           100
       ];
       this.lantern = true;

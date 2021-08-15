@@ -48,7 +48,12 @@
       <img class="avatar" :src="getAvatar()" alt="" />
       <form class="mt-4">
         <div
-          v-if="isPnj() && pnjs[lookPj].owner && pnjs[lookPj].owner === user"
+          v-if="
+            isPnj() &&
+              pnjs[lookPj].owner &&
+              pnjs[lookPj].owner === user &&
+              !partidaIniciada
+          "
         >
           <p>{{ pnjs[lookPj].nombre }} ({{ pnjs[lookPj].type }})</p>
           <div
@@ -94,6 +99,7 @@
 
     <!-- Si es PJ mirando su PJ -->
     <sidebar-pj
+      :partidaIniciada="partidaIniciada"
       :lookPnj="
         pjs[user].estado.montado ? pnjs[pjs[user].estado.montado] : false
       "
@@ -136,6 +142,7 @@ import "firebase/database";
 export default {
   data() {
     return {
+      partidaIniciada: "",
       pjs: "",
       user: "",
       pnjs: "",
@@ -197,6 +204,13 @@ export default {
         .database()
         .ref(`pjs/${this.$store.getters.getPj}/estado/montado`)
         .set(nombre);
+      this.separar(nombre, "separar");
+      firebase
+        .database()
+        .ref(
+          `Aventuras/${this.$store.getters.getAventura}/Pnjs/${nombre}/estado/inactivo`
+        )
+        .set(this.user);
     },
     separar(nombre, param) {
       let result;
@@ -218,6 +232,8 @@ export default {
       const aventura = snapshot.val();
       this.pjs = aventura.pjs;
       this.pnjs = aventura.Aventuras[this.$store.getters.getAventura].Pnjs;
+      this.partidaIniciada =
+        aventura.Aventuras[this.$store.getters.getAventura].partida.status;
     });
     let ref2 = firebase.database().ref(`/Dj/carrito`);
     ref2.on("value", snapshot => {

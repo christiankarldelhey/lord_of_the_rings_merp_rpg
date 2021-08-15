@@ -162,14 +162,8 @@
         </select>
       </div>
       <div class="form-group">
-        <label for="armadura" class="">Tipo de armadura</label>
-        <select
-          name="armadura"
-          id="armadura"
-          class="form-control"
-          @change="handleInput($event)"
-          :value="this.item.armadura"
-        >
+        <label>Tipo de armadura</label>
+        <select class="form-control" v-model="armor">
           <option v-for="tipo in mapData('Armadura')" :key="tipo">
             {{ tipo }}
           </option>
@@ -287,6 +281,7 @@ export default {
       criaturas: false,
       uploadValue: 0,
       uploadValue2: 0,
+      armor: false,
       item: {
         mapa: this.currentMap,
         owner: "No tiene dueño"
@@ -326,6 +321,10 @@ export default {
         let result = this.criaturas.filter(
           r => r.Tipo == event.target.value
         )[0];
+        let newArmor = {
+          [result["Armadura"]]: 0
+        };
+        this.armor = result["Armadura"];
         console.log(result);
         this.$set(this.item, "tabla", result["Tabla de ataque"]);
         this.$set(this.item, "nivel", result["Nivel"]);
@@ -335,7 +334,7 @@ export default {
         this.$set(this.item, "totalPv", result["PV"]);
         this.$set(this.item, "currentPv", result["PV"]);
         this.$set(this.item, "attackType", result["Tipo de ataque"]);
-        this.$set(this.item, "armadura", result["Armadura"]);
+        this.$set(this.item, "armadura", newArmor);
         this.$set(this.item, "size", result["Tamaño"]);
         this.$set(this.item, "critDef", result["CriticoDef"]);
         this.$set(this.item, "critico", result["Critico"]);
@@ -396,7 +395,7 @@ export default {
         newState.estado = estado;
       }
       newState.armadura = {
-        [newState.armadura]: 0
+        [this.armor]: 0
       };
       this.item = Object.assign({}, this.item, newState);
       //Si no tiene dueño
@@ -542,13 +541,22 @@ export default {
     "item.mapa": function(newVal, oldVal) {
       console.log("cambios");
       this.previousMap = oldVal;
+    },
+    armor(newVal, oldVal) {
+      debugger;
+      console.log(this.item.armadura, newVal);
+      this.item.armadura = {
+        [newVal]: 0
+      };
     }
   },
   created() {
     this.user = this.$store.getters.getPj;
     this.criaturas = Criaturas;
     if (this.modeCriatura != "newCreature") {
+      debugger;
       this.item = this.currentPnj;
+      this.armor = Object.keys(this.item.armadura)[0];
       this.mode = "edit";
     }
     // this.item.mapa = this.currentMap;

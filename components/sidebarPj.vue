@@ -59,6 +59,30 @@
       </div>
     </div>
     <div class="pj-stats mt-3">
+      <div
+        v-if="this.estado.montado && lookPnj && !this.partidaIniciada"
+        class="mt-2 row"
+      >
+        <div class="col-12 py-2 pr-0">
+          <span style="display: inline; padding-top:10px; font-size:14px;">
+            <img
+              class="stats-enmano"
+              style="margin-right:5px;"
+              :src="this.lookPnj.min"
+              width="24"
+              alt=""
+            />
+            Montado
+            <button
+              style="font-size:14px;"
+              class="pull-right btn-merp"
+              @click="montura('desmontar')"
+            >
+              Desmontar
+            </button>
+          </span>
+        </div>
+      </div>
       <div v-if="this.estado.Aturdido.status" class="row">
         <div class="col-12 celda-rows-tabla py-2">
           <p style="font-size:12px,">
@@ -156,28 +180,6 @@
               this.estado.Actividad.cansancio
             }}</span>
           </p>
-        </div>
-      </div>
-
-      <div v-if="this.estado.montado && lookPnj" class="mt-2 row">
-        <div class="col-12 py-2 pr-0">
-          <span style="display: inline; padding-top:10px; font-size:14px;">
-            <img
-              class="stats-enmano"
-              style="margin-right:5px"
-              :src="this.lookPnj.min"
-              width="24"
-              alt=""
-            />
-            Montado
-            <button
-              style="font-size:14px;"
-              class="pull-right btn-merp"
-              @click="montura('desmontar')"
-            >
-              Desmontar
-            </button>
-          </span>
         </div>
       </div>
 
@@ -315,7 +317,7 @@ export default {
       enMano: { name: "mano vacia " }
     };
   },
-  props: ["lookPnj"],
+  props: ["lookPnj", "partidaIniciada"],
   methods: {
     up() {
       firebase
@@ -325,11 +327,42 @@ export default {
     },
     montura(param) {
       let resultado;
-      param === "desmontar" ? (resultado = false) : (resultado = "Bogui");
+      param === "desmontar"
+        ? (resultado = false)
+        : (resultado = this.lookPnj.nombre);
+      //Me traigo la pos del montado y se la paso al caballo pero lo corro un poco
+      if (param === "desmontar") {
+        let ref = firebase
+          .database()
+          .ref(
+            `Aventuras/${this.$store.getters.getAventura}/currentPercentagePos`
+          );
+        let pjPos = [100, 100];
+        ref.on("value", snapshot => {
+          const positions = snapshot.val();
+          pjPos = positions[this.user];
+        });
+        let horsePos = [pjPos[0] + 3, pjPos[1]];
+        firebase
+          .database()
+          .ref(
+            `Aventuras/${this.$store.getters.getAventura}/currentPercentagePos/${this.lookPnj.nombre}`
+          )
+          .set(horsePos);
+      }
+      //Le digo que este montado
       firebase
         .database()
         .ref(`pjs/${this.$store.getters.getPj}/estado/montado`)
         .set(resultado);
+      let isInactive;
+      param === "desmontar" ? (isInactive = false) : (isInactive = true);
+      firebase
+        .database()
+        .ref(
+          `Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.lookPnj.nombre}/estado/inactivo`
+        )
+        .set(isInactive);
     },
     getData(habilidad) {
       if (this.habilidades) {

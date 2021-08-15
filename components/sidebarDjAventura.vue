@@ -317,6 +317,8 @@
     :key="playerTurn"
     :playerTurn="playerTurn"
     :pjName="currentPj"
+    :passIndexToFather = "passIndexToFather"
+    :indexToSon = "indexToSon"
     >
     </sidebar-dj-acciones>
 
@@ -364,6 +366,7 @@ import 'firebase/database';
   export default {
     data() {
       return {
+        indexToSon: 0,
         newMap: "",
         puntos: {},
         aventura: null,
@@ -402,6 +405,10 @@ import 'firebase/database';
       // }
     // },
     methods: {
+      passIndexToFather(index){
+        console.log("elindex", index)
+        this.indexToSon = index;
+      },
       handleInput(e){
         console.log(e.target.id, e.target.value)
         let res = parseFloat(e.target.value)
@@ -497,7 +504,7 @@ import 'firebase/database';
         }
       },
       changeMap(withPjs){
-        // debugger
+        debugger
         //Cierro el modal de eleccion
         this.$bvModal.hide('decision');
         //Me fijo si hay una partida iniciada, si es asi no dejo pasar
@@ -515,6 +522,24 @@ import 'firebase/database';
         //Si es con jugadores
         if(withPjs){
           // debugger
+          //Borro a familiares del mapa viejo si los hay
+          let pnjsMapa = this.pnjsMapa;
+          let pnjs = this.pnjs;
+          let familiars = [];
+          pnjsMapa.forEach(pnj => {
+            if(pnjs[pnj].owner && !pnjs[pnj].estado.inactivo){
+              
+              familiars = [...familiars, pnj]
+            }
+          });
+          let filtered = pnjsMapa.filter( el => !familiars.includes( el ) );
+          firebase
+            .database()
+            .ref(
+              `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/pnjs`
+            )
+            .set(filtered);
+          //
           if(this.currentDjMap){this.newMap = this.currentDjMap}
           this.currentMap = this.newMap;
           firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentMap`).set(this.newMap);
@@ -546,12 +571,15 @@ import 'firebase/database';
         }
       },
       getFamiliars(){
+        console.log('getFamiliars')
         let pnjs = this.pnjs;
-        let newMap = this.newMap
+        let pjInfo = this.pjInfo;
+        let newMap = this.newMap;
         let pnjNames = [];
         Object.keys(pnjs).forEach(function(pnj, index) {
-          //Si tiene dueño y no esta inactivo llevalo al mapa que vamos
-            if(pnjs[pnj].owner && !pnjs[pnj].estado.inactivo){
+          //debugger
+          //Si tiene dueño y no esta inactivo o si tiene dueño y esta montado llevalo al mapa que vamos
+            if(pnjs[pnj].owner && !pnjs[pnj].estado.inactivo || pnjs[pnj].owner && pjInfo[pnjs[pnj].owner].estado.montado){
               pnjs[pnj].mapa = newMap;
               pnjNames.push(pnj);
             }
@@ -695,6 +723,7 @@ import 'firebase/database';
         ref4.on('value', snapshot => {
         const game = snapshot.val();
         this.pjs = Object.keys(game.pjs);
+        this.pjInfo = game.pjs;
         });
     },
     

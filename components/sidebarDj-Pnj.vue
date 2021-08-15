@@ -265,6 +265,21 @@
                 </p>
               </div>
             </div>
+            <div
+              v-if="this.pnjs[this.currentPnj.nombre].criatura"
+              class="row rows-tabla"
+            >
+              <div class="col-9 celda-rows-tabla py-2">
+                <p>
+                  <i class="ra-logo ra ra-feather-wing pr-1"></i>Metros x asalto
+                </p>
+              </div>
+              <div class="col-3 celda-rows-tabla py-0">
+                <p style="padding-top:10px">
+                  {{ this.pnjs[this.currentPnj.nombre].mtsxasa }}
+                </p>
+              </div>
+            </div>
             <template v-if="!this.pnjs[this.currentPnj.nombre].criatura">
               <div class="row rows-tabla">
                 <div class="col-9 celda-rows-tabla py-2">

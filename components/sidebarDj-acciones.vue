@@ -1,6 +1,51 @@
 <template>
   <div>
     <div class="sidebar-dj-body">
+      <div
+        v-if="partida.status && !showLogs"
+        class="card mb-0 aventuras-card mb-2"
+        style="background-color: rgba(6, 6, 6, 0.4) !important;
+    background-size: cover; border: 2.5px solid rgba(6, 6, 6, 0.6) !important;"
+      >
+        <div class="card-body my-0 py-0 mx-0 px-1" style="">
+          <div class="row mb-2">
+            <div class="col-12">
+              <i
+                @click="moveInGallery('-')"
+                style="font-size:18px; opacity:0.8; padding-top:12px;"
+                class="pl-1 pr-1 fa fa-chevron-left"
+                aria-hidden="true"
+              ></i>
+
+              <img
+                v-for="(pj, i) in Object.keys(pnjs).slice(
+                  galleryIndex,
+                  galleryEnd
+                )"
+                class="mx-1"
+                :class="{
+                  active: pnjs[pj].nombre === playerTurn,
+                  inactive: pnjs[pj].nombre !== playerTurn,
+                  finished: partida.temp[pnjs[pj].nombre].pjFinishedTurn
+                }"
+                :key="i"
+                height="38"
+                @click="changePj(pnjs[pj].nombre)"
+                :src="pnjs[pj].min"
+                alt="pj"
+              />
+
+              <i
+                @click="moveInGallery('+')"
+                style="font-size:18px; opacity:0.8; padding-top:12px;"
+                class="pl-1 pr-1 fa fa-chevron-right pull-right"
+                aria-hidden="true"
+              ></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="card mb-0 aventuras-card">
         <div
           class="card-body"
@@ -161,7 +206,6 @@
               v-for="(log, i) in getLog()"
               :key="i"
             >
-              <!-- FUTURO COMPONENTE 2 el que va -->
               <estado-bar :pj="pnjs[log.player]" :pjName="log.player">
               </estado-bar>
 
@@ -173,14 +217,6 @@
               <p class="mb-0 mt-1 aventura-text">{{ log.observaciones }}</p>
               <!-- <p>{{log}}</p> -->
             </div>
-
-            <!-- <button
-            @click="newAsalto"
-            type="button btn btn-merp "
-            class="btn btn-merp"
-          >
-            Nuevo Asalto
-          </button> -->
             <button
               @click="finPartida"
               type="button btn btn-merp "
@@ -192,10 +228,16 @@
           <template
             v-if="partida.status && !partida.resolveAssault && !showLogs"
           >
-            <!-- FUTURO COMPONENTE 1 -->
             <estado-bar :pj="pj" :pjName="this.playerTurn"> </estado-bar>
-            <div class="form-group">
-              <label for="accion" class="">Accion del turno </label>
+            <div class="form-group mt-2">
+              <label v-if="isMontado" for="accion" class=""
+                ><i
+                  class="ra ra-horseshoe pl-2"
+                  style="font-size:20px; opacity:0.7;"
+                ></i>
+                Accion Montado
+              </label>
+              <label v-else for="accion" class="">Accion del turno </label>
               <select
                 v-model="accion"
                 @change="getHab($event)"
@@ -214,6 +256,9 @@
                     <option>D. Cargar proyectil</option>
                     <option>E. Parar ataque con proyectiles</option>
                     <option>F. Maniobra movimiento MM</option>
+                    <option v-if="this.isMontado === 1"
+                      >F. Accion Montado</option
+                    >
                   </template>
                   <option>G. Ataque cuerpo a cuerpo</option>
                   <option>H. Movimiento</option>
@@ -311,39 +356,31 @@
                 >
                 </textarea>
               </div>
-
-              <button
-                @click="resolveAction"
-                type="button"
-                class="btn btn-merp "
-              >
-                Calcular
-              </button>
-              <button @click="reset('all')" type="button" class="btn btn-merp ">
-                Limpiar
-              </button>
-
-              <button
-                @click="endTurn"
-                type="button"
-                class="btn btn-merp pull-right"
-              >
-                Fin turno
-              </button>
-              <!-- <button
-                @click="changePj"
-                type="button"
-                class="btn btn-merp pull-right"
-              >
-                Seguir sin guardar
-              </button> -->
-              <!-- <button
-                v-if="mountedPj"
-                type="button"
-                class="btn btn-merp pull-right"
-              >
-                Fin de primera parte
-              </button> -->
+              <div class="row">
+                <div class="col-12">
+                  <button
+                    @click="reset('all')"
+                    type="button"
+                    class="btn mt-3 ml-0 btn-merp "
+                  >
+                    Limpiar
+                  </button>
+                  <button
+                    @click="endTurn"
+                    type="button"
+                    class="mt-3 btn btn-merp pull-right mr-0"
+                  >
+                    Fin de turno
+                  </button>
+                  <button
+                    @click="resolveAction"
+                    type="button"
+                    class="mt-3 btn btn-merp pull-right"
+                  >
+                    Calcular
+                  </button>
+                </div>
+              </div>
             </template>
 
             <div v-else>
@@ -374,6 +411,11 @@
                 v-if="this.accion != 'L. Sufrir un critico'"
                 class="multi-wrapper"
               >
+                <!-- <select v-model="habilidad" class="form-control">
+                  <option v-for="(hab, i) in filteredHabs" :key="i">
+                    {{ hab }}
+                  </option>
+                </select> -->
                 <multiselect
                   name="accion"
                   id="accion"
@@ -383,6 +425,7 @@
                   :preserve-search="true"
                   placeholder=""
                   v-model="habilidad"
+                  :value="habilidad"
                 >
                 </multiselect>
               </div>
@@ -408,7 +451,10 @@
                 </select>
                 <select
                   v-model="dificultad"
-                  v-if="this.accion === 'F. Maniobra movimiento MM'"
+                  v-if="
+                    this.accion === 'F. Maniobra movimiento MM' ||
+                      this.accion === 'F. Accion Montado'
+                  "
                   name="accion"
                   id="accion"
                   class="form-control"
@@ -425,6 +471,42 @@
                 </select>
               </div>
               <!-- DADOS -->
+              <template
+                v-if="
+                  this.accion === 'G. Ataque cuerpo a cuerpo' && this.habilidad
+                "
+              >
+                <div class="row">
+                  <div class="col-2 text-center">
+                    <i
+                      class="ra ra-eye-shield pl-2"
+                      style="font-size:26px; opacity:0.7;"
+                    ></i>
+                    <span>{{ this.getBD() }}</span>
+                  </div>
+                  <div class="col-8 px-0">
+                    <div>
+                      <input
+                        style="opacity: 0.7; margin-top: 3px;"
+                        type="range"
+                        :min="0"
+                        :max="100"
+                        v-model="porcentajeBO"
+                        class="custom-range"
+                        id="customRange1"
+                      />
+                    </div>
+                  </div>
+                  <div class="col-2 text-center">
+                    <i
+                      class="ra ra-sword"
+                      style="font-size:26px; opacity:0.7;"
+                    ></i>
+                    <!-- <span>{{ this.valores.bon }}</span> -->
+                    <span class="">{{ this.getBO() }}</span>
+                  </div>
+                </div>
+              </template>
               <template v-if="this.accion !== 'L. Sufrir un critico'">
                 <div v-if="this.accion !== 'H. Movimiento'" class="form-row">
                   <div class="col-md-3">
@@ -477,11 +559,7 @@
                         <i class="fa fa-calculator active"></i>
                       </button>
                     </div>
-                    <b-popover
-                      :show.sync="show"
-                      target="popover-button-sync"
-                      title="Calculadora"
-                    >
+                    <b-popover target="popover-button-sync" title="Calculadora">
                       <calculator
                         :inputData="['habilidades', 'currentPv']"
                         :aceptPopover="aceptPopover"
@@ -638,15 +716,7 @@
                         this.accion === 'C. Atacar con proyectiles' ||
                           this.accion === 'G. Ataque cuerpo a cuerpo'
                       "
-                      :value="
-                        this.pnjs[this.blanco].criatura
-                          ? this.pnjs[this.blanco].bd
-                          : getData(
-                              this.blanco,
-                              'Bonificación Defensiva',
-                              'total'
-                            )
-                      "
+                      :value="getBdBlanco()"
                       placeholder="Extra"
                       type="number"
                       class="form-control input-extra"
@@ -765,6 +835,15 @@
                 Limpiar
               </button>
               <button
+                v-if="accion === 'F. Accion Montado'"
+                @click="endMontar"
+                type="button"
+                class="btn btn-merp pull-right"
+              >
+                Segunda accion
+              </button>
+              <button
+                v-else
                 @click="endTurn"
                 type="button"
                 class="btn btn-merp pull-right"
@@ -824,7 +903,7 @@ import "firebase/database";
 export default {
   data() {
     return {
-      mountedPj: false,
+      galleryIndex: 0,
       showLogs: false,
       currentGame: false,
       partida: {
@@ -835,7 +914,8 @@ export default {
         id: 0,
         asalto: 0,
         log: [],
-        resolveAssault: false
+        resolveAssault: false,
+        temp: false
       },
       shouldUpdate: "closed",
       tempInfo: "",
@@ -857,6 +937,11 @@ export default {
         extra: 0,
         total: 0
       },
+      porcentajeBO: 100,
+      bd: false,
+      isMontado: false,
+      montadoMod: false,
+      pjFinishedTurn: false,
       isAbierta: false,
       tiradaAbierta: 0,
       dado2: 0,
@@ -883,11 +968,10 @@ export default {
   components: {
     EstadoBar
   },
-  props: ["pjName", "playerTurn"],
+  props: ["pjName", "playerTurn", "passIndexToFather", "indexToSon"],
   created() {
-    // console.log("created");
+    console.log("created");
     //Aca hay que hacer el selector
-    //debugger;
     let jugadores = ["Soma", "Biriuk", "Lolindir", "Baader", "Icaro"];
     let ref = firebase.database().ref(`/`);
     ref.on("value", tempInfo => {
@@ -898,7 +982,7 @@ export default {
         players[player] = game.pjs[player];
       });
 
-      //Traeme la partida solo si esta en curso
+      //Traeme la partida solo si esta en curso y si el jugador tiene algo guardado populame el data
       if (game.Aventuras[game.currentGame].partida.status === true) {
         this.partida = game.Aventuras[game.currentGame].partida;
       } else {
@@ -913,16 +997,30 @@ export default {
       if (!pnjsNames) {
         pnjsNames = [];
       }
-      // console.log("pnjsNames", pnjsNames);
+
+      this.galleryIndex = this.indexToSon;
       //Traigo solo los pnjs de este mapa
-      // debugger;
       if (pnjsNames.length !== 0) {
         this.pnjs = Object.fromEntries(
           Object.entries(
             game.Aventuras[game.currentGame].Pnjs
           ).filter(([key, value]) => pnjsNames.some(j => j === key))
         );
+        // console.log("init", this.pnjs);
+        // this.pnjs = Object.keys(this.pnjs).map(
+        //   res => !this.pnjs[res].estado.inactivo
+        // );
+        let filteredPnjs = this.pnjs;
+        let result = {};
+        Object.keys(filteredPnjs).forEach(name => {
+          if (!filteredPnjs[name].estado.inactivo) {
+            result[name] = filteredPnjs[name];
+          }
+        });
+        this.pnjs = result;
+        // console.log("end", this.pnjs);
       }
+
       // console.log("pnjs", this.pnjs);
       this.pnjs = { ...this.pnjs, ...players };
       this.pnjsNames = Object.keys(this.pnjs);
@@ -948,16 +1046,100 @@ export default {
       }
       this.currentMap = game.Aventuras[game.currentGame].currentMap;
     });
-    this.valores.extra = 9;
-    if (this.pj.estado.montado) {
-      console.log("llegaste??");
-      this.habilidad = "Montar";
-      this.accion = "F. Maniobra movimiento MM";
-      this.mountedPj = this.pj.estado.montado;
+    console.log("se repite?");
+    //Me traigo lo que sea que tenga guardado el PJ
+    if (this.partida.temp && this.partida.temp[this.playerTurn].accion) {
+      let populator = this.partida.temp[this.playerTurn];
+      this.accion = populator.accion;
+      if (!populator.filteredHabs) {
+        this.filteredHabs = [];
+      } else {
+        this.filteredHabs = populator.filteredHabs;
+      }
+      this.pjFinishedTurn = populator.pjFinishedTurn;
+      this.dificultad = populator.dificultad;
+      this.dificultadValue = populator.dificultadValue;
+      this.blanco = populator.blanco;
+      this.critico = populator.critico;
+      this.isAbierta = populator.isAbierta;
+      this.dado2 = populator.dado2;
+      this.criticosYpifias = populator.criticosYpifias;
+      this.observaciones = populator.observaciones;
+      this.calidad2 = populator.calidad2;
+      this.bd = populator.bd;
+      this.isMontado = populator.isMontado;
+      this.calidad1 = populator.calidad1;
+      this.metrosMovidos = populator.metrosMovidos;
+      setTimeout(() => {
+        this.habilidad = populator.habilidad;
+        this.resultado = populator.resultado;
+        this.valores = populator.valores;
+        this.porcentajeBO = populator.porcentajeBO;
+      }, 2000);
     }
-    // console.log("created", this.valores.extra);
+    //Traigo la BD del PJ
+
+    //(M) Esta montado y aun no hizo ninguna actividad montado
+    if (
+      (this.pj.estado.montado && !this.isMontado) ||
+      (this.pj.estado.montado && this.isMontado === 1)
+    ) {
+      this.isMontado = 1;
+      this.accion = "F. Accion Montado";
+      setTimeout(() => {
+        this.habilidad = "Montar";
+      }, 2000);
+    }
+  },
+  computed: {
+    galleryEnd() {
+      return this.galleryIndex + 6 >= Object.keys(this.pnjs).length
+        ? Object.keys(this.pnjs).length
+        : this.galleryIndex + 6;
+    }
   },
   methods: {
+    //(M) Cuando pasamos al paso 2
+    getBD() {
+      //debugger;
+      let bd = this.pnjs[this.playerTurn].criatura
+        ? this.pnjs[this.playerTurn].bd
+        : this.getData(this.playerTurn, "Bonificación Defensiva", "total");
+      let porcentajeBD = (100 - this.porcentajeBO) / 100;
+      bd = parseInt(bd + porcentajeBD * bd);
+      this.bd = bd;
+      return bd;
+    },
+    getBO() {
+      //debugger;
+      let bo = this.pnjs[this.playerTurn].criatura
+        ? this.pnjs[this.playerTurn].bo
+        : this.getData(this.playerTurn, this.habilidad, "total");
+      let dividendo = this.porcentajeBO / 100;
+      bo = parseInt(dividendo * bo);
+      this.valores.bon = bo;
+      return bo;
+    },
+    endMontar() {
+      // debugger;
+      this.reset();
+      this.isMontado = 2;
+      let mod;
+      !this.montadoMod ? (mod = 0) : (mod = this.montadoMod);
+      this.valores.extra = this.pj.estado.Actividad.total + mod;
+      this.accion = "F. Ninguna";
+    },
+    moveInGallery(param) {
+      if (param === "-") {
+        this.galleryIndex - 1 < 0
+          ? (this.galleryIndex = 0)
+          : (this.galleryIndex = this.galleryIndex - 1);
+      } else {
+        this.galleryIndex + 1 < 0
+          ? (this.galleryIndex = 0)
+          : (this.galleryIndex = this.galleryIndex + 1);
+      }
+    },
     aceptPopover(val1, val2, newValue) {
       console.log("aceptpopover");
       this.valores.extra = newValue;
@@ -993,8 +1175,9 @@ export default {
     },
     resetPjs() {
       let date = this.testDate;
+      let pnjs = this.pnjs;
       this.jugadores.forEach(function(pj, index) {
-        // console.log(pj);
+        console.log(pj);
         let newState = {
           Actividad: {
             cansancio: 0,
@@ -1004,6 +1187,7 @@ export default {
             total: 0,
             value: 0
           },
+          montado: pnjs[pj].estado.montado ? pnjs[pj].estado.montado : false,
           Aturdido: {
             duracion: 0,
             status: false
@@ -1055,6 +1239,15 @@ export default {
       this.partida.map = this.currentMap;
       this.partida.status = true;
       this.partida.number = this.partida.number + 1;
+      //Seteo los temp
+      let temp = {};
+      Object.keys(this.pnjs).forEach(name => {
+        console.log(name);
+        temp[name] = {
+          pjFinishedTurn: false
+        };
+      });
+      this.partida.temp = temp;
       this.partida.asalto = 1;
       this.partida.log = [];
       this.partida.resolveAssault = false;
@@ -1129,6 +1322,10 @@ export default {
       this.updateLogs();
     },
     reset(resetAll) {
+      let mod = 0;
+      if (this.isMontado) {
+        !this.montadoMod ? (mod = 0) : (mod = this.montadoMod);
+      }
       this.isAbierta = false;
       if (resetAll) {
         this.criticosYpifias = false;
@@ -1137,7 +1334,9 @@ export default {
       this.critico = { letra: false, tipo: false };
       this.valores.dados = 0;
       this.valores.bon = 0;
-      this.valores.extra = this.pj.estado.Actividad.total;
+      // debugger;
+
+      this.valores.extra = this.pj.estado.Actividad.total + mod;
       this.dificultadValue = 0;
       this.resultado = "";
       this.habilidad = "";
@@ -1145,6 +1344,8 @@ export default {
       this.tiradaAbierta = 0;
       this.dado2 = 0;
       this.hechizo = false;
+      this.porcentajeBO = 100;
+      this.bd = false;
       this.hechizosAprendidos = false;
       this.currentHechizo = false;
       this.claseHechizo = false;
@@ -1165,7 +1366,7 @@ export default {
           r =>
             r.asalto == this.partida.asalto && r.partida == this.partida.number
         );
-        console.log("log", log);
+        // console.log("log", log);
         log = log.sort((a, b) => a.accion.localeCompare(b.accion));
         return log;
       } else {
@@ -1215,7 +1416,8 @@ export default {
       let accion = e.target.value;
       let mm;
       this.accion === "F. Maniobra movimiento MM" ||
-      this.accion === "H. Movimiento"
+      this.accion === "H. Movimiento" ||
+      this.accion === "F. Accion Montado"
         ? (mm = [Object.keys(this.pj.armadura)[0]])
         : (mm = []);
       if (accion === "L. Sufrir un critico") {
@@ -1262,7 +1464,6 @@ export default {
       return;
     },
     getData(pj, param, value) {
-      // console.log("getData", pj, param, value);
       if (this.habilidad && this.isPj(pj)) {
         let result = this.pnjs[pj].habilidades.filter(r => r.name == param)[0];
         // this.valores.bon = result[value];
@@ -1276,7 +1477,6 @@ export default {
     },
     getBonsOfHability() {
       // console.log("cambio habilidad", this.habilidad);
-      // debugger;
       if (this.pj.criatura) {
         this.valores.bon = this.pj.bo;
       } else {
@@ -1313,6 +1513,28 @@ export default {
     resolveDado2() {
       this.mode = "pifia";
       this.criticosYpifias = false;
+    },
+    getBdBlanco() {
+      debugger;
+      let bdBlanco = 0;
+      //Si ya el blanco cambio su BD
+      if (this.partida.temp[this.blanco].bd) {
+        bdBlanco = parseInt(this.partida.temp[this.blanco].bd);
+        return bdBlanco;
+      }
+      //Si es la propia BD
+      if (this.bd && this.blanco === this.playerTurn) {
+        bdBlanco = parseInt(this.bd);
+      } else {
+        this.pnjs[this.blanco].criatura
+          ? (bdBlanco = parseInt(this.pnjs[this.blanco].bd))
+          : (bdBlanco = this.getData(
+              this.blanco,
+              "Bonificación Defensiva",
+              "total"
+            ));
+      }
+      return bdBlanco;
     },
     getTableResult(tableType) {
       // debugger;
@@ -1517,11 +1739,8 @@ export default {
         ) {
           //Primera iteracion de ataque
           //Restamos la BD del blanco
-          this.total =
-            this.total -
-            (this.pnjs[this.blanco].criatura
-              ? this.pnjs[this.blanco].bd
-              : this.getData(this.blanco, "Bonificación Defensiva", "total"));
+          let bdBlanco = this.getBdBlanco();
+          this.total = this.total - bdBlanco;
           //Encontramos el tipo de tabla a consultar
           let tableType = this.pj.criatura
             ? this.pj.tabla
@@ -1643,16 +1862,32 @@ export default {
         }
       }
       //MM Maniobra de movimiento
-      if (this.accion === "F. Maniobra movimiento MM") {
+      if (
+        this.accion === "F. Maniobra movimiento MM" ||
+        this.accion === "F. Accion Montado"
+      ) {
         //Si no falla la MM
         if (!this.criticosYpifias) {
-          let result = Game[this.accion].filter(
+          let accion = this.accion;
+          if (this.accion === "F. Accion Montado") {
+            accion = "F. Maniobra movimiento MM";
+          }
+          let result = Game[accion].filter(
             r => r.min <= this.valores.total && r.max >= this.valores.total
           )[0];
-          this.resultado =
-            "Tenes un " +
-            result[this.dificultad] +
-            "% de conseguir la maniobra.";
+          if (this.isMontado === 1 && this.accion === "F. Accion Montado") {
+            let res = parseInt(result[this.dificultad]) - 100;
+            isNaN(res) ? (res = 0) : (res = res);
+            this.montadoMod = res;
+            this.resultado =
+              "Tu maniobra montado va tener un modificador de " + res;
+          } else {
+            this.resultado =
+              "Tenes un " +
+              result[this.dificultad] +
+              "% de conseguir la maniobra.";
+          }
+
           //Si falla que me muestre el panel de pifia
           if (result[this.dificultad] == "F") {
             this.resultado = "";
@@ -1688,6 +1923,15 @@ export default {
     },
     endTurn() {
       //Creo la partida y la subo
+      this.pjFinishedTurn = true;
+      this.partida.temp[this.playerTurn].pjFinishedTurn = true;
+      console.log(this.partida.temp[this.playerTurn]);
+      firebase
+        .database()
+        .ref(
+          `/Aventuras/${this.$store.getters.getAventura}/partida/temp/${this.playerTurn}`
+        )
+        .set(this.partida.temp[this.playerTurn]);
       let partidaLog;
       !this.partida.log ? (partidaLog = []) : (partidaLog = this.partida.log);
       let turno = {};
@@ -1848,8 +2092,13 @@ export default {
           .database()
           .ref(`/Aventuras/${this.$store.getters.getAventura}/playerTurn`)
           .set(this.pnjsNames[nextIndex]);
-      } else {
-        // console.log("cambia el turno");
+      }
+      if (
+        !Object.keys(this.partida.temp).some(
+          name => this.partida.temp[name].pjFinishedTurn === false
+        )
+      ) {
+        console.log("cambia el turno");
         this.partida.resolveAssault = true;
         firebase
           .database()
@@ -1857,241 +2106,168 @@ export default {
           .set(this.partida);
       }
     },
-    changePj() {
+    changePj(currentPj) {
       //Salvo el estado del jugador anterior
-      console.log(this.$data);
-      // let tempData = {};
-      // firebase
-      //   .database()
-      //   .ref(`/Aventuras/${this.$store.getters.getAventura}/partida/temp/${this.pj}`)
-      //   .set(tempData);
+      let tempData = {};
+      tempData.pjFinishedTurn = this.pjFinishedTurn;
+      tempData.accion = this.accion;
+      tempData.isMontado = this.isMontado;
+      tempData.filteredHabs = this.filteredHabs;
+      tempData.habilidad = this.habilidad;
+      tempData.dificultad = this.dificultad;
+      tempData.dificultadValue = this.dificultadValue;
+      tempData.blanco = this.blanco;
+      tempData.critico = this.critico;
+      tempData.bd = this.bd;
+      tempData.porcentajeBO = this.porcentajeBO;
+      tempData.valores = this.valores;
+      tempData.isAbierta = this.isAbierta;
+      tempData.dado2 = this.dado2;
+      tempData.criticosYpifias = this.criticosYpifias;
+      tempData.resultado = this.resultado;
+      tempData.observaciones = this.observaciones;
+      tempData.calidad2 = this.calidad2;
+      tempData.calidad1 = this.calidad1;
+      tempData.metrosMovidos = this.metrosMovidos;
+      this.passIndexToFather(this.galleryIndex);
+      firebase
+        .database()
+        .ref(
+          `/Aventuras/${this.$store.getters.getAventura}/partida/temp/${this.playerTurn}`
+        )
+        .set(tempData);
+      firebase
+        .database()
+        .ref(`/Aventuras/${this.$store.getters.getAventura}/playerTurn`)
+        .set(currentPj);
     },
     pjTurnChanges(pj) {
-      //Si esta aturdido
+      //debugger;
+      //ATURDIDO
       console.log("pj", pj);
-      if (
-        this.pnjs[pj].estado.Aturdido.status &&
-        this.pnjs[pj].estado.Aturdido.duracion != 0
-      ) {
-        let newValue = this.pnjs[pj].estado.Aturdido.duracion - 1;
-        this.pnjs[pj].estado.Aturdido.duracion = newValue;
-        // console.log("Aturdido", newValue);
-        if (this.isPj(pj)) {
-          firebase
-            .database()
-            .ref(`pjs/${pj}/estado/Aturdido/duracion`)
-            .set(newValue);
-          if (newValue <= 0) {
-            firebase
-              .database()
-              .ref(`pjs/${pj}/estado/Aturdido/status`)
-              .set(false);
-          }
-        } else {
-          firebase
-            .database()
-            .ref(
-              `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado/Aturdido/duracion`
-            )
-            .set(newValue);
-          if (newValue <= 0) {
-            firebase
-              .database()
-              .ref(
-                `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado/Aturdido/status`
-              )
-              .set(false);
-          }
+      let newEstado = this.pnjs[pj].estado;
+      if (newEstado.Aturdido.status && newEstado.Aturdido.duracion != 0) {
+        newEstado.Aturdido.duracion = newEstado.Aturdido.duracion - 1;
+        if (newEstado.Aturdido.duracion <= 0) {
+          newEstado.Aturdido.status = false;
         }
       }
-      //Si esta con hemorragia
-      if (this.pnjs[pj].estado["Puntos por asalto"].pv != 0) {
-        // debugger;
-        let pvLost = this.pnjs[pj].estado["Puntos por asalto"].pv;
-        console.log("cuanto pierde por asalto", pvLost);
+      //HEMORRAGIA - PERDIDA DE PV
+      if (newEstado["Puntos por asalto"].pv != 0) {
+        let pvLost = newEstado["Puntos por asalto"].pv;
         //Si ya se acabo el tiempo de hemorragia y sigue teniendo value de perdida
-        let ptsXasa = "Puntos por asalto";
-        let noMoreBlood =
-          this.pnjs[pj].estado["Puntos por asalto"].duracion <= 0;
-        //Es pj
-        if (this.isPj(pj)) {
-          // console.log("pj", pj, "pierde", pvLost);
-          if (noMoreBlood) {
-            firebase
-              .database()
-              .ref(`pjs/${pj}/estado/${ptsXasa}/pv`)
-              .set(0);
-          } else {
-            firebase
-              .database()
-              .ref(`pjs/${pj}/estado/${ptsXasa}/duracion`)
-              .set(this.pnjs[pj].estado["Puntos por asalto"].duracion - 1);
+        if (newEstado["Puntos por asalto"].duracion <= 0) {
+          newEstado["Puntos por asalto"].pv = 0;
+        } else {
+          newEstado["Puntos por asalto"].duracion =
+            newEstado["Puntos por asalto"].duracion - 1;
+          //Gestion de pv
+          //Si es PJ
+          if (this.isPj(pj)) {
+            this.pnjs[pj].currentPv = this.pnjs[pj].currentPv - pvLost;
             firebase
               .database()
               .ref(`pjs/${pj}/currentPv`)
-              .set(this.pnjs[pj].currentPv - pvLost);
+              .set(this.pnjs[pj].currentPv);
           }
-        }
-        //Es criatura
-        if (this.pnjs[pj].criatura) {
-          // console.log("criat", pj, "pierde", pvLost);
-          if (noMoreBlood) {
-            firebase
-              .database()
-              .ref(
-                `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado/${ptsXasa}/pv`
-              )
-              .set(0);
-          } else {
-            firebase
-              .database()
-              .ref(
-                `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado/${ptsXasa}/duracion`
-              )
-              .set(this.pnjs[pj].estado["Puntos por asalto"].duracion - 1);
+          //Si es criatura
+          if (this.pnjs[pj].criatura) {
+            this.pnjs[pj].currentPv = this.pnjs[pj].currentPv - pvLost;
             firebase
               .database()
               .ref(
                 `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/currentPv`
               )
-              .set(this.pnjs[pj].currentPv - pvLost);
-          }
-        }
-        //Es Pnj
-        if (!this.isPj(pj) && !this.pnjs[pj].criatura) {
-          // console.log("pnj", pj, "pierde", pvLost);
-          if (noMoreBlood) {
-            firebase
-              .database()
-              .ref(
-                `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado/${ptsXasa}/pv`
-              )
-              .set(0);
+              .set(this.pnjs[pj].currentPv);
+            //Si es PNJ
           } else {
-            firebase
-              .database()
-              .ref(
-                `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado/${ptsXasa}/duracion`
-              )
-              .set(this.pnjs[pj].estado["Puntos por asalto"].duracion - 1);
+            this.pnjs[pj].habilidades.currentPv =
+              this.pnjs[pj].habilidades.currentPv - pvLost;
             firebase
               .database()
               .ref(
                 `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/habilidades/currentPv`
               )
-              .set(this.pnjs[pj].habilidades.currentPv - pvLost);
+              .set(this.pnjs[pj].habilidades.currentPv);
           }
         }
       }
       //Si esta con actividad negativa
-      if (
-        this.pnjs[pj].estado.Actividad.value != 0 &&
-        this.pnjs[pj].estado.Actividad.duracion > 0
-      ) {
-        let newValue = this.pnjs[pj].estado.Actividad.duracion - 1;
-        this.pnjs[pj].estado.Actividad.duracion = newValue;
-        if (this.isPj(pj)) {
-          firebase
-            .database()
-            .ref(`pjs/${pj}/estado/Actividad/duracion`)
-            .set(newValue);
-          if (newValue <= 0) {
-            firebase
-              .database()
-              .ref(`pjs/${pj}/estado/Actividad/value`)
-              .set(0);
-          }
-        } else {
-          firebase
-            .database()
-            .ref(
-              `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado/Actividad/duracion`
-            )
-            .set(newValue);
-          if (newValue <= 0) {
-            firebase
-              .database()
-              .ref(
-                `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado/Actividad/value`
-              )
-              .set(0);
-          }
+      if (newEstado.Actividad.value != 0 && newEstado.Actividad.duracion > 0) {
+        newEstado.Actividad.duracion = newEstado.Actividad.duracion - 1;
+        if (newEstado.Actividad.duracion <= 0) {
+          newEstado.Actividad.value = 0;
         }
       }
       //Recalculo de hambre, sed y cansancio si es un PJ, esta despierto
-      //Cansancio
-      if (
-        this.pnjs[pj].estado.cansancio &&
-        this.isPj(pj) &&
-        this.pnjs[pj].despierto
-      ) {
-        //Me fijo hace cuanto se desperto
-        let horasSinDormir = this.getHoursOfDifference(
-          this.pnjs[pj].estado.cansancio.final,
-          this.partida.date
-        );
-        console.log("horasSinDormir", horasSinDormir);
-        //Si se desperto hace mas de 16 hs comienza a haber penalizacion
-        if (horasSinDormir > 16) {
-          // debugger;
-          //Definimos un valor de bonificacion heredado positivo o negativo
-          let oldValue;
-          this.pnjs[pj].estado.cansancio.oldValue
-            ? (oldValue = this.pnjs[pj].estado.cansancio.oldValue)
-            : (oldValue = 0);
-          //Sumo el modificador heredado por el nuevo q se actualiza
-          let newValue =
-            parseInt(oldValue) + parseInt(-Math.abs(horasSinDormir - 16));
-          this.pnjs[pj].estado.Actividad.cansancio = newValue;
-          //La penalizacion no puede ser menor que -50
-          newValue < -50 ? (newValue = -50) : (newValue = newValue);
-          //Subo el nuevo cansancio y sumo todos los valores para cambiar el total de penalizaciones
-          firebase
-            .database()
-            .ref(`pjs/${pj}/estado/Actividad/cansancio`)
-            .set(newValue);
-        }
-      }
-      //Calculo penalizacion por comida o bebida
       if (this.isPj(pj)) {
+        //CANSANCIO
+        if (newEstado.cansancio && this.pnjs[pj].despierto) {
+          //Me fijo hace cuanto se desperto
+          let horasSinDormir = this.getHoursOfDifference(
+            newEstado.cansancio.final,
+            this.partida.date
+          );
+          //Si se desperto hace mas de 16 hs comienza a haber penalizacion
+          if (horasSinDormir > 16) {
+            //Definimos un valor de bonificacion heredado positivo o negativo
+            let oldValue;
+            newEstado.cansancio.oldValue
+              ? (oldValue = newEstado.cansancio.oldValue)
+              : (oldValue = 0);
+            //Sumo el modificador heredado por el nuevo q se actualiza
+            let newValue =
+              parseInt(oldValue) + parseInt(-Math.abs(horasSinDormir - 16));
+            //La penalizacion no puede ser menor que -50
+            newValue < -50 ? (newValue = -50) : (newValue = newValue);
+            //Subo el nuevo cansancio y sumo todos los valores para cambiar el total de penalizaciones
+            newEstado.Actividad.cansancio = newValue;
+          }
+        }
+        //COMIDA Y BEBIDA
         let horasSinComer = this.getHoursOfDifference(
-          this.pnjs[pj].estado.consumos.ultimaComida,
+          newEstado.consumos.ultimaComida,
           this.partida.date
         );
         if (horasSinComer > 6) {
           let comidaOldValue;
-          this.pnjs[pj].estado.consumos.comidaOldValue
-            ? (comidaOldValue = this.pnjs[pj].estado.consumos.comidaOldValue)
+          newEstado.consumos.comidaOldValue
+            ? (comidaOldValue = newEstado.consumos.comidaOldValue)
             : (comidaOldValue = 0);
           let newValue =
             parseInt(comidaOldValue) + parseInt(-Math.abs(horasSinComer - 6));
-          this.pnjs[pj].estado.Actividad.hambre = newValue;
           newValue < -50 ? (newValue = -50) : (newValue = newValue);
-          firebase
-            .database()
-            .ref(`pjs/${pj}/estado/Actividad/hambre`)
-            .set(newValue);
+          newEstado.Actividad.hambre = newValue;
         }
         let horasSinBeber = this.getHoursOfDifference(
-          this.pnjs[pj].estado.consumos.ultimaBebida,
+          newEstado.consumos.ultimaBebida,
           this.partida.date
         );
         if (horasSinBeber > 6) {
           let bebidaOldValue;
-          this.pnjs[pj].estado.consumos.bebidaOldValue
-            ? (bebidaOldValue = this.pnjs[pj].estado.consumos.bebidaOldValue)
+          newEstado.consumos.bebidaOldValue
+            ? (bebidaOldValue = newEstado.consumos.bebidaOldValue)
             : (bebidaOldValue = 0);
           let newValue =
             parseInt(bebidaOldValue) + parseInt(-Math.abs(horasSinBeber - 6));
-          this.pnjs[pj].estado.Actividad.sed = newValue;
           newValue < -50 ? (newValue = -50) : (newValue = newValue);
-          firebase
-            .database()
-            .ref(`pjs/${pj}/estado/Actividad/sed`)
-            .set(newValue);
+          newEstado.Actividad.sed = newValue;
         }
+        console.log("llegaste");
       }
-      console.log("llegaste");
+      if (this.isPj(pj)) {
+        firebase
+          .database()
+          .ref(`pjs/${pj}/estado/`)
+          .set(newEstado);
+      } else {
+        firebase
+          .database()
+          .ref(
+            `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado`
+          )
+          .set(newEstado);
+      }
       this.getTotalEstado(pj);
     }
   },
@@ -2109,35 +2285,22 @@ export default {
       this.reset(param);
     },
     habilidad(newValue, oldValue) {
+      console.log("old", oldValue, "new", newValue);
       this.getBonsOfHability();
+    },
+    porcentajeBO(newValue, oldValue) {
+      console.log("oldBO", oldValue, "newBO", newValue);
     }
-    //Cambio el blanco segun se clickea
-    // pjName: {
-    //   immediate: true,
-    //   handler(val, oldVal) {
-    //     // console.log(val);
-    //     this.blanco = val;
-    //   }
-    // }
-    //Agrego los modificadores a la actividad
-    // playerTurn: {
-    //   immediate: true,
-    //   handler (val, oldVal) {
-    //     this.valores.extra = this.pnjs[val].estado.Actividad.value;
-    //   }
-    // }
   }
 };
 </script>
 
 <style scoped>
-/* input[type=number]::-webkit-inner-spin-button, 
-input[type=number]::-webkit-outer-spin-button { 
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    margin: 0; 
-} */
+img.finished {
+  opacity: 0.3 !important;
+  pointer-events: none;
+  cursor: none;
+}
 .popover {
   position: fixed !important;
   top: 0px !important;

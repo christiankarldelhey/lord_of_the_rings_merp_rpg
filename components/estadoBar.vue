@@ -449,10 +449,10 @@ export default {
   props: ["pj", "pjName"],
   methods: {
     isPj(pj) {
-      console.log(
-        "hola",
-        this.jugadores.some(j => j === pj)
-      );
+      // console.log(
+      //   "hola",
+      //   this.jugadores.some(j => j === pj)
+      // );
       return this.jugadores.some(j => j === pj);
     },
     openPopover(popoverId) {
