@@ -185,8 +185,18 @@
           class="form-control"
         />
       </div>
-      <div class="form-group col-12 mt-2">
-        <label>Habilitar vista <span v-if="invertedVision">interior</span> <span v-else>exterior</span> de las habitaciones</label>
+      <div class="form-group col-6 mt-2">
+        <label>Habilitar vista <span v-if="invertedVision">interior</span> <span v-else>exterior</span> </label>
+        <b-form-checkbox
+          @change="toggleView"
+          name="check-button"
+          :value="invertedVision"
+          switch
+        >
+        </b-form-checkbox>
+      </div>
+      <div class="form-group col-6 mt-2">
+        <label> <span v-if="invertedVision">Revelar todo</span> <span v-else>Niebla de guerra</span> </label>
         <b-form-checkbox
           @change="toggleView"
           name="check-button"

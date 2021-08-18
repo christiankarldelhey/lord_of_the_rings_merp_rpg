@@ -51,7 +51,7 @@
                 },
                 fill: showDjVision
                   ? 'rgba(0, 0, 0, 0.3)'
-                  : 'rgba(0, 0, 0, 0.9)',
+                  : 'rgba(0, 0, 0, 0.99)',
                 stroke: 'black',
                 strokeWidth: 0
               }"

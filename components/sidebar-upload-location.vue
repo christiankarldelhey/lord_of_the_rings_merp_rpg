@@ -142,7 +142,7 @@ export default {
   props: ["mapas", "mapInfo", "handleModal", "modeMap", "changeMap"],
   methods: {
     getMapSize() {
-      // debugger;
+      debugger;
       let img = new Image();
       img.src = this.item.url;
       console.log(img.src);
@@ -168,6 +168,7 @@ export default {
           }
         }
         this.item.size = [imgWidth, imgHeight];
+        console.log("acabo de crear el tam", this.item);
       };
     },
     deleteMap(map) {
@@ -230,6 +231,7 @@ export default {
       );
     },
     uploadMap() {
+      debugger;
       console.log(this.item);
       if (this.validateName(this.item.name)) {
         alert("Ese nombre ya esta en uso, favor cambialo por otro");
@@ -238,7 +240,6 @@ export default {
       }
       this.item.pnjs = [];
       this.item.invertedVision = false;
-      this.getMapSize();
       let configName = "Config " + this.item.name;
       this.configTemplate.nombre = configName;
       this.revealAll === "Mapa revelado"
@@ -246,19 +247,22 @@ export default {
         : (this.item.revealAll = false);
       this.item.puntos = {};
       this.item.puntos[configName] = this.configTemplate;
-      firebase
-        .database()
-        .ref(
-          `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.item.name}`
-        )
-        .set(this.item);
-      firebase
-        .database()
-        .ref(
-          `/Aventuras/${this.$store.getters.getAventura}/currentPercentagePos/${configName}`
-        )
-        .set([50, 50]);
-      this.handleModal("sidebar-location", "hide");
+      this.getMapSize();
+      if (this.item.size) {
+        firebase
+          .database()
+          .ref(
+            `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.item.name}`
+          )
+          .set(this.item);
+        firebase
+          .database()
+          .ref(
+            `/Aventuras/${this.$store.getters.getAventura}/currentPercentagePos/${configName}`
+          )
+          .set([50, 50]);
+        this.handleModal("sidebar-location", "hide");
+      }
     },
     editMap() {
       console.log(this.item);
