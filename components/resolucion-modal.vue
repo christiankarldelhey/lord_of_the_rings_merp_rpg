@@ -185,6 +185,7 @@
                       id="pv"
                       placeholder="description"
                       type="number"
+                      min="0"
                       @change="handleEstado($event, pjName)"
                       :value="pj.estado['Puntos por asalto'].pv"
                       class="form-control"
@@ -311,17 +312,37 @@
             </b-form-checkbox>
           </div> -->
           </div>
-          <div class="pr-0 mt-2 pl-5 col-2">
-            <div v-for="(img, i) in logs" :key="i" class="row">
-              <div @click="selectPlayer(img.player)" class="col-12 py-2">
-                <img
-                  :class="img.player === pjName ? 'active' : 'inactive'"
-                  :src="img.min"
-                  height="70"
-                  alt=""
-                />
+          <div v-if="logs" class="pr-0 mt-2 pl-5 col-2 text-center">
+            <i
+              @click="imageIndex = imageIndex - 1"
+              :class="imageIndex === 0 ? 'inactive' : 'active'"
+              class="fa fa-chevron-up pr-2 mb-2"
+              aria-hidden="true"
+              style="font-size: 25px; opacity:0.9;"
+            ></i>
+            <template v-for="(img, i) in logs">
+              <div
+                :key="i"
+                class="row"
+                v-if="i < imageIndex + 5 && i >= imageIndex"
+              >
+                <div @click="selectPlayer(img.player)" class="col-12 py-2">
+                  <img
+                    :class="img.player === pjName ? 'active' : 'inactive'"
+                    :src="img.min"
+                    height="70"
+                    alt=""
+                  />
+                </div>
               </div>
-            </div>
+            </template>
+            <i
+              @click="imageIndex = imageIndex + 1"
+              :class="imageIndex === logs.length - 5 ? 'inactive' : 'active'"
+              class="fa fa-chevron-down pr-2 text-center mt-2"
+              aria-hidden="true"
+              style="font-size: 25px; opacity:0.9;"
+            ></i>
           </div>
         </div>
         <div class="row">
@@ -360,6 +381,7 @@ import "firebase/database";
 export default {
   data() {
     return {
+      imageIndex: 0,
       logs: "",
       asaIndex: -1,
       accionesPasadas: false,
@@ -517,6 +539,14 @@ img.inactive {
   cursor: pointer;
   filter: grayscale(90%) !important;
   opacity: 0.6;
+}
+i.inactive {
+  cursor: pointer;
+  color: rgba(244, 244, 244, 0.2);
+  pointer-events: none;
+}
+i.active {
+  cursor: pointer;
 }
 .card.merp-card {
   background-color: rgba(255, 255, 255, 0.1) !important;

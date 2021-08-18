@@ -543,7 +543,7 @@ export default {
       this.previousMap = oldVal;
     },
     armor(newVal, oldVal) {
-      debugger;
+      // debugger;
       console.log(this.item.armadura, newVal);
       this.item.armadura = {
         [newVal]: 0
@@ -554,7 +554,7 @@ export default {
     this.user = this.$store.getters.getPj;
     this.criaturas = Criaturas;
     if (this.modeCriatura != "newCreature") {
-      debugger;
+      // debugger;
       this.item = this.currentPnj;
       this.armor = Object.keys(this.item.armadura)[0];
       this.mode = "edit";

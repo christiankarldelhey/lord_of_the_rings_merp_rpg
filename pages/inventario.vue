@@ -438,7 +438,7 @@ export default {
   watch: {
     penxcarga(newValue, oldValue) {
       if (newValue !== oldValue && oldValue !== false) {
-        debugger;
+        // debugger;
         console.log("oldValue", oldValue, "newValue", newValue);
         let info = this.informacion;
         info.forEach(function(hab, index) {

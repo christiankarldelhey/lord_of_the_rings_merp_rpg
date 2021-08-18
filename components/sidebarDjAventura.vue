@@ -110,6 +110,7 @@
           hide-footer 
           >
             <upload-location
+            :changeMap = this.changeMap
             :mapas= this.mapas
             :mapInfo = this.mapas[currentMap]
             :handleModal="this.handleModal"
@@ -121,7 +122,7 @@
     <div class="col-12" v-if="this.mapas[this.currentMap]">
       <div class="row">
         <div v-if="currentDjMap" class="mt-3 col-12">
-          <button @click="changeMap(true)" class="ml-0 btn btn-merp">Entrar al mapa con los jugadores</button>
+          <button @click="changeMap(true, false)" class="ml-0 btn btn-merp">Entrar al mapa con los jugadores</button>
         </div>
         
       <!-- <p v-if="this.mapas[this.currentMap].description" class="px-2 mt-3">Descripción: <br>{{this.mapas[this.currentMap].description}}</p> -->
@@ -337,11 +338,11 @@
         <button
           type="button"
           class="btn btn-secondary"
-          @click="changeMap(false)"
+          @click="changeMap(false, false)"
         >
           Entrar sin Pjs
         </button>
-        <button @click="changeMap(true)" type="button" class="btn btn-secondary">
+        <button @click="changeMap(true, false)" type="button" class="btn btn-secondary">
           Entrar con Pjs
         </button>
       </footer>
@@ -359,6 +360,7 @@ import SidebarDjPuntos from '~/components/sidebarDj-puntos.vue';
 import SidebarDjPnj from '~/components/sidebarDj-Pnj.vue';
 import SidebarDjPj from '~/components/sidebarDj-Pj.vue';
 import SidebarDjacciones from '~/components/sidebarDj-acciones.vue';
+import _ from 'lodash';
 import * as firebase from 'firebase/app';
 import 'firebase/storage';  
 import 'firebase/database';
@@ -503,8 +505,10 @@ import 'firebase/database';
           this.$bvModal.show('decision');
         }
       },
-      changeMap(withPjs){
-        debugger
+      changeMap(withPjs, prop){
+        if(prop){
+          this.newMap = 'Jugar sin mapa'
+        };
         //Cierro el modal de eleccion
         this.$bvModal.hide('decision');
         //Me fijo si hay una partida iniciada, si es asi no dejo pasar
@@ -521,14 +525,12 @@ import 'firebase/database';
           .set(configName);
         //Si es con jugadores
         if(withPjs){
-          // debugger
           //Borro a familiares del mapa viejo si los hay
           let pnjsMapa = this.pnjsMapa;
           let pnjs = this.pnjs;
           let familiars = [];
           pnjsMapa.forEach(pnj => {
-            if(pnjs[pnj].owner && !pnjs[pnj].estado.inactivo){
-              
+            if(pnjs[pnj].owner && pnjs[pnj].estado.inactivo !== true){
               familiars = [...familiars, pnj]
             }
           });

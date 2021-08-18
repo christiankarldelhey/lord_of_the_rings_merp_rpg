@@ -139,7 +139,7 @@ export default {
       }
     };
   },
-  props: ["mapas", "mapInfo", "handleModal", "modeMap"],
+  props: ["mapas", "mapInfo", "handleModal", "modeMap", "changeMap"],
   methods: {
     getMapSize() {
       // debugger;
@@ -176,6 +176,10 @@ export default {
           "¿Estás seguro querés eliminar el mapa de " + map.name + "?"
         )
       ) {
+        if (map.name === "Jugar sin mapa") {
+          window.alert("No se puede borrar este mapa");
+          return;
+        }
         let maps = this.mapas;
         delete maps[map.name];
         firebase
@@ -184,8 +188,13 @@ export default {
           .set(maps);
         firebase
           .database()
-          .ref(`/Aventuras/${this.$store.getters.getAventura}/`)
-          .set("");
+          .ref(`/Aventuras/${this.$store.getters.getAventura}/currentMap`)
+          .set("Jugar sin mapa");
+        firebase
+          .database()
+          .ref(`/Aventuras/${this.$store.getters.getAventura}/currentDjMap`)
+          .set(false);
+        this.changeMap(true, true);
         this.handleModal("sidebar-location", "hide");
       }
     },

@@ -795,7 +795,7 @@
                       <option>Electricidad</option>
                       <option>Impacto</option>
                       <option>PR</option>
-                      <option>Desequilibrio</option>
+                      <option>DE</option>
                       <option>PE</option>
                       <option>TA</option>
                       <option>AP</option>
@@ -962,7 +962,8 @@ export default {
       hoursOfDifference: 0,
       testDate: false,
 
-      metrosMovidos: 0
+      metrosMovidos: 0,
+      game: false
     };
   },
   components: {
@@ -973,79 +974,81 @@ export default {
     console.log("created");
     //Aca hay que hacer el selector
     let jugadores = ["Soma", "Biriuk", "Lolindir", "Baader", "Icaro"];
+    //Llamo al juego entero
     let ref = firebase.database().ref(`/`);
-    ref.on("value", tempInfo => {
-      const game = tempInfo.val();
-      //Traigo los jugadores
-      let players = {};
-      jugadores.forEach(function(player, index) {
-        players[player] = game.pjs[player];
-      });
-
-      //Traeme la partida solo si esta en curso y si el jugador tiene algo guardado populame el data
-      if (game.Aventuras[game.currentGame].partida.status === true) {
-        this.partida = game.Aventuras[game.currentGame].partida;
-      } else {
-        //Solo traeme el numero de partida el resto agarralo del data
-        this.partida.number = game.Aventuras[game.currentGame].partida.number;
-      }
-      //Traigo los PNJS y los mezclo con los jugadores
-      let pnjsNames =
-        game.Aventuras[game.currentGame].mapas[
-          game.Aventuras[game.currentGame].currentMap
-        ].pnjs;
-      if (!pnjsNames) {
-        pnjsNames = [];
-      }
-
-      this.galleryIndex = this.indexToSon;
-      //Traigo solo los pnjs de este mapa
-      if (pnjsNames.length !== 0) {
-        this.pnjs = Object.fromEntries(
-          Object.entries(
-            game.Aventuras[game.currentGame].Pnjs
-          ).filter(([key, value]) => pnjsNames.some(j => j === key))
-        );
-        // console.log("init", this.pnjs);
-        // this.pnjs = Object.keys(this.pnjs).map(
-        //   res => !this.pnjs[res].estado.inactivo
-        // );
-        let filteredPnjs = this.pnjs;
-        let result = {};
-        Object.keys(filteredPnjs).forEach(name => {
-          if (!filteredPnjs[name].estado.inactivo) {
-            result[name] = filteredPnjs[name];
-          }
-        });
-        this.pnjs = result;
-        // console.log("end", this.pnjs);
-      }
-
-      // console.log("pnjs", this.pnjs);
-      this.pnjs = { ...this.pnjs, ...players };
-      this.pnjsNames = Object.keys(this.pnjs);
-      // console.log("testeo", Object.keys(this.pnjs));
-      //Defino el jugador que esta en turno pero solo si sigue existiendo
-      if (this.pnjsNames.some(j => j === this.playerTurn)) {
-        this.pj = this.pnjs[this.playerTurn];
-      } else {
-        this.pj = this.pnjs[this.pnjsNames[0]];
-      }
-
-      //Traigo la fecha y hora de la partida
-      this.totalLogs = Array.isArray(game.Aventuras[game.currentGame].totalLogs)
-        ? game.Aventuras[game.currentGame].totalLogs
-        : [];
-      this.partida.date = game.Clima.startDate;
-      this.testDate = game.Clima.startDate;
-      if (!game.Aventuras[game.currentGame].partida.status) {
-        firebase
-          .database()
-          .ref(`/Aventuras/playerTurn`)
-          .set(this.pnjsNames[0]);
-      }
-      this.currentMap = game.Aventuras[game.currentGame].currentMap;
+    ref.on("value", snapshot => {
+      const game = snapshot.val();
+      this.game = game;
     });
+    //Traigo los jugadores
+    let players = {};
+    let pjs = this.game.pjs;
+    jugadores.forEach(function(player, index) {
+      players[player] = pjs[player];
+    });
+    console.log("del created", this.partida.number);
+    //Traeme la partida solo si esta en curso y si el jugador tiene algo guardado populame el data
+    if (this.game.Aventuras[this.game.currentGame].partida.status === true) {
+      this.partida = this.game.Aventuras[this.game.currentGame].partida;
+    } else {
+      //Solo traeme el numero de partida el resto agarralo del data
+      this.partida.number = this.game.Aventuras[
+        this.game.currentGame
+      ].partida.number;
+    }
+    //Traigo los PNJS y los mezclo con los jugadores
+    let pnjsNames = this.game.Aventuras[this.game.currentGame].mapas[
+      this.game.Aventuras[this.game.currentGame].currentMap
+    ].pnjs;
+    if (!pnjsNames) {
+      pnjsNames = [];
+    }
+
+    this.galleryIndex = this.indexToSon;
+
+    //Traigo solo los pnjs de este mapa
+    if (pnjsNames.length !== 0) {
+      this.pnjs = Object.fromEntries(
+        Object.entries(
+          this.game.Aventuras[this.game.currentGame].Pnjs
+        ).filter(([key, value]) => pnjsNames.some(j => j === key))
+      );
+      let filteredPnjs = this.pnjs;
+      let result = {};
+      Object.keys(filteredPnjs).forEach(name => {
+        if (!filteredPnjs[name].estado.inactivo) {
+          result[name] = filteredPnjs[name];
+        }
+      });
+      this.pnjs = result;
+    }
+
+    this.pnjs = { ...this.pnjs, ...players };
+    this.pnjsNames = Object.keys(this.pnjs);
+
+    //Defino el jugador que esta en turno pero solo si sigue existiendo
+    if (this.pnjsNames.some(j => j === this.playerTurn)) {
+      this.pj = this.pnjs[this.playerTurn];
+    } else {
+      this.pj = this.pnjs[this.pnjsNames[0]];
+    }
+
+    //Traigo la fecha y hora de la partida
+    this.totalLogs = Array.isArray(
+      this.game.Aventuras[this.game.currentGame].totalLogs
+    )
+      ? this.game.Aventuras[this.game.currentGame].totalLogs
+      : [];
+    this.partida.date = this.game.Clima.startDate;
+    this.testDate = this.game.Clima.startDate;
+    if (!this.game.Aventuras[this.game.currentGame].partida.status) {
+      firebase
+        .database()
+        .ref(`/Aventuras/playerTurn`)
+        .set(this.pnjsNames[0]);
+    }
+    this.currentMap = this.game.Aventuras[this.game.currentGame].currentMap;
+
     console.log("se repite?");
     //Me traigo lo que sea que tenga guardado el PJ
     if (this.partida.temp && this.partida.temp[this.playerTurn].accion) {
@@ -1099,9 +1102,7 @@ export default {
     }
   },
   methods: {
-    //(M) Cuando pasamos al paso 2
     getBD() {
-      //debugger;
       let bd = this.pnjs[this.playerTurn].criatura
         ? this.pnjs[this.playerTurn].bd
         : this.getData(this.playerTurn, "Bonificación Defensiva", "total");
@@ -1111,7 +1112,6 @@ export default {
       return bd;
     },
     getBO() {
-      //debugger;
       let bo = this.pnjs[this.playerTurn].criatura
         ? this.pnjs[this.playerTurn].bo
         : this.getData(this.playerTurn, this.habilidad, "total");
@@ -1121,7 +1121,6 @@ export default {
       return bo;
     },
     endMontar() {
-      // debugger;
       this.reset();
       this.isMontado = 2;
       let mod;
@@ -1141,7 +1140,7 @@ export default {
       }
     },
     aceptPopover(val1, val2, newValue) {
-      console.log("aceptpopover");
+      //console.log("aceptpopover");
       this.valores.extra = newValue;
       this.$root.$emit("bv::hide::popover", "popover-button-sync");
     },
@@ -1177,7 +1176,7 @@ export default {
       let date = this.testDate;
       let pnjs = this.pnjs;
       this.jugadores.forEach(function(pj, index) {
-        console.log(pj);
+        //console.log(pj);
         let newState = {
           Actividad: {
             cansancio: 0,
@@ -1238,11 +1237,11 @@ export default {
         .set(this.pnjsNames[0]);
       this.partida.map = this.currentMap;
       this.partida.status = true;
-      this.partida.number = this.partida.number + 1;
+      console.log("del iniciar partida", this.partida.number);
       //Seteo los temp
       let temp = {};
       Object.keys(this.pnjs).forEach(name => {
-        console.log(name);
+        //console.log(name);
         temp[name] = {
           pjFinishedTurn: false
         };
@@ -1256,12 +1255,15 @@ export default {
       Object.keys(this.pnjs).forEach(name => {
         this.pjTurnChanges(name);
       });
+      this.partida.number = this.partida.number + 1;
       firebase
         .database()
         .ref(`/Aventuras/${this.$store.getters.getAventura}/partida`)
         .set(this.partida);
+      // debugger;
     },
     updateLogs() {
+      console.log("update logs");
       let logs = this.totalLogs;
       logs[0].log = this.partida.log;
       firebase
@@ -1271,7 +1273,7 @@ export default {
     },
     finPartida() {
       this.partida.status = false;
-      // console.log(this.partida, "es la partida que subo");
+      console.log(this.partida, "es la partida que subo");
       firebase
         .database()
         .ref(`/Aventuras/${this.$store.getters.getAventura}/partida`)
@@ -1515,7 +1517,7 @@ export default {
       this.criticosYpifias = false;
     },
     getBdBlanco() {
-      debugger;
+      //debugger;
       let bdBlanco = 0;
       //Si ya el blanco cambio su BD
       if (this.partida.temp[this.blanco].bd) {
@@ -1579,7 +1581,7 @@ export default {
         result.match(/[a-zA-Z]+|[0-9]+/g).length == 2 &&
         !result.includes("Pifia")
       ) {
-        console.log("critico");
+        //console.log("critico");
         result = result.match(/[a-zA-Z]+|[0-9]+/g);
         this.critico.letra = result[1];
         let critType;
@@ -1820,7 +1822,7 @@ export default {
         }
         //Critico
         if (this.criticosYpifias === "Critico" && this.dado2 != 0) {
-          console.log("estas");
+          //console.log("estas");
           let result = this.getCritico();
           this.resultado = this.resultado + ". " + result;
           return;
@@ -1855,7 +1857,7 @@ export default {
           r => r.min <= this.valores.total && r.max >= this.valores.total
         )[0];
         if (Object.keys(result).some(j => j === this.habilidad)) {
-          console.log("especial");
+          //console.log("especial");
           this.resultado = result[this.habilidad];
         } else {
           this.resultado = result.General;
@@ -1925,7 +1927,7 @@ export default {
       //Creo la partida y la subo
       this.pjFinishedTurn = true;
       this.partida.temp[this.playerTurn].pjFinishedTurn = true;
-      console.log(this.partida.temp[this.playerTurn]);
+      //console.log(this.partida.temp[this.playerTurn]);
       firebase
         .database()
         .ref(
@@ -1957,7 +1959,7 @@ export default {
       //Cambios en el pj luego de cambiar de turno
       //Si se duerme o despierta
       if (this.accion === "J. Dormir") {
-        console.log("endTurn", "se duerme");
+        //console.log("endTurn", "se duerme");
         //Lo duermo
         this.pj.despierto = false;
         firebase
@@ -1989,7 +1991,7 @@ export default {
         newObj.calidad = this.calidad1;
         newObj.desc = this.observaciones;
         //Me fijo si durmio bien o mal y calculo el cansancio para luego subirlo a la bbdd
-        console.log("0", this.pj.estado.Actividad.cansancio);
+        //console.log("0", this.pj.estado.Actividad.cansancio);
         switch (this.calidad1) {
           case "Pobre":
             this.pj.estado.Actividad.cansancio = (
@@ -2007,7 +2009,7 @@ export default {
             break;
         }
         newObj.oldValue = this.pj.estado.Actividad.cansancio;
-        console.log("2", this.pj.estado.Actividad.cansancio);
+        //console.log("2", this.pj.estado.Actividad.cansancio);
         //Subo el nuevo valor del cansancio en el general
         firebase
           .database()
@@ -2018,7 +2020,7 @@ export default {
           .database()
           .ref(`pjs/${this.playerTurn}/estado/cansancio`)
           .set(newObj);
-        console.log("3", this.pj.estado.Actividad.cansancio);
+        //console.log("3", this.pj.estado.Actividad.cansancio);
         this.getTotalEstado(this.playerTurn);
       }
       //Si come o bebe
@@ -2085,20 +2087,32 @@ export default {
           .set(newObj);
       }
       //Cambio de turno
-      let nextIndex = this.pnjsNames.indexOf(this.playerTurn) + 1;
-      if (nextIndex != this.pnjsNames.length) {
-        let nextPjName = this.pnjsNames[nextIndex];
+      let pnjsUnfinished = Object.keys(this.partida.temp).filter(
+        name => this.partida.temp[name].pjFinishedTurn === false
+      );
+      //Si hay jugadores sin terminar agarra el primero
+      //console.log(pnjsUnfinished);
+      if (pnjsUnfinished[0]) {
         firebase
           .database()
           .ref(`/Aventuras/${this.$store.getters.getAventura}/playerTurn`)
-          .set(this.pnjsNames[nextIndex]);
+          .set(pnjsUnfinished[0]);
       }
+      // let nextIndex = this.pnjsNames.indexOf(this.playerTurn) + 1;
+      // if (nextIndex != this.pnjsNames.length) {
+      //   let nextPjName = this.pnjsNames[nextIndex];
+      //   firebase
+      //     .database()
+      //     .ref(`/Aventuras/${this.$store.getters.getAventura}/playerTurn`)
+      //     .set(this.pnjsNames[nextIndex]);
+      // }
+      //Si todos terminaron
       if (
         !Object.keys(this.partida.temp).some(
           name => this.partida.temp[name].pjFinishedTurn === false
         )
       ) {
-        console.log("cambia el turno");
+        //console.log("cambia el turno");
         this.partida.resolveAssault = true;
         firebase
           .database()
@@ -2144,7 +2158,7 @@ export default {
     pjTurnChanges(pj) {
       //debugger;
       //ATURDIDO
-      console.log("pj", pj);
+      //console.log("pj", pj);
       let newEstado = this.pnjs[pj].estado;
       if (newEstado.Aturdido.status && newEstado.Aturdido.duracion != 0) {
         newEstado.Aturdido.duracion = newEstado.Aturdido.duracion - 1;
@@ -2154,10 +2168,12 @@ export default {
       }
       //HEMORRAGIA - PERDIDA DE PV
       if (newEstado["Puntos por asalto"].pv != 0) {
+        // debugger;
         let pvLost = newEstado["Puntos por asalto"].pv;
         //Si ya se acabo el tiempo de hemorragia y sigue teniendo value de perdida
-        if (newEstado["Puntos por asalto"].duracion <= 0) {
+        if (newEstado["Puntos por asalto"].duracion <= 1) {
           newEstado["Puntos por asalto"].pv = 0;
+          newEstado["Puntos por asalto"].duracion = 0;
         } else {
           newEstado["Puntos por asalto"].duracion =
             newEstado["Puntos por asalto"].duracion - 1;
@@ -2180,7 +2196,8 @@ export default {
               )
               .set(this.pnjs[pj].currentPv);
             //Si es PNJ
-          } else {
+          }
+          if (this.pnjs[pj].habilidades.currentPv) {
             this.pnjs[pj].habilidades.currentPv =
               this.pnjs[pj].habilidades.currentPv - pvLost;
             firebase
@@ -2253,7 +2270,7 @@ export default {
           newValue < -50 ? (newValue = -50) : (newValue = newValue);
           newEstado.Actividad.sed = newValue;
         }
-        console.log("llegaste");
+        //console.log("llegaste");
       }
       if (this.isPj(pj)) {
         firebase
@@ -2285,11 +2302,11 @@ export default {
       this.reset(param);
     },
     habilidad(newValue, oldValue) {
-      console.log("old", oldValue, "new", newValue);
+      // console.log("old", oldValue, "new", newValue);
       this.getBonsOfHability();
     },
     porcentajeBO(newValue, oldValue) {
-      console.log("oldBO", oldValue, "newBO", newValue);
+      //console.log("oldBO", oldValue, "newBO", newValue);
     }
   }
 };

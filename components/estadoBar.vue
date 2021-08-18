@@ -172,6 +172,7 @@
                 <input
                   name="Puntos por asalto"
                   id="pv"
+                  min="0"
                   placeholder="description"
                   type="number"
                   @change="handleEstado($event, pjName)"
