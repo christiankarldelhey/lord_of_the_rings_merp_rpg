@@ -50,7 +50,7 @@
                 ></i>
               </p>
               <slot-inv
-                v-for="(n, i) in 4"
+                v-for="(n, i) in 6"
                 :user="user"
                 name="caballo"
                 :key="i + 2000 * (famIndex + 1)"
@@ -376,7 +376,7 @@ export default {
           this.getPenalization(total);
         }
         console.log("getWeight", type, total);
-        return total;
+        return total.toFixed(1);
       }
     },
     getPenalization(total) {

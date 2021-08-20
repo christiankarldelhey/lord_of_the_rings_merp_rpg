@@ -462,7 +462,11 @@
         </div>
 
         <div
-          v-if="item.categoria === 'Bebida' || item.categoria === 'Alimento'"
+          v-if="
+            item.categoria === 'Bebida' ||
+              item.categoria === 'Alimento' ||
+              item.categoria === 'Hierba'
+          "
           class="form-row"
         >
           <div class="col-md-6">

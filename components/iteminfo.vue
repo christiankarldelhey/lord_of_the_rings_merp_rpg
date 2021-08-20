@@ -14,7 +14,9 @@
             }})
             <span
               v-if="
-                item.categoria === 'Bebida' || item.categoria === 'Alimento'
+                item.categoria === 'Bebida' ||
+                  item.categoria === 'Alimento' ||
+                  item.categoria === 'Hierba'
               "
             >
               &nbsp;{{ item.noconsumidas }}/{{ item.raciones }} raciones
@@ -337,19 +339,25 @@ export default {
     },
     editItem(mode) {
       console.log("edits", mode);
+      debugger;
       let user = this.user;
       if (user === "Dj") {
         firebase
           .database()
           .ref(`Dj/itemEditMode`)
           .set(mode);
+        this.handleModal("show");
+      }
+      //Si esta tocando dentro del equipo puesto
+      if (user != "Dj" && mode < 24 && !this.selectedItem) {
+        return;
       } else {
         firebase
           .database()
           .ref(`pjs/${user}/itemEditMode`)
           .set(mode);
+        this.handleModal("show");
       }
-      this.handleModal("show");
     },
     changeMoney(e, moneda) {
       console.log("newValue", e.target.value);

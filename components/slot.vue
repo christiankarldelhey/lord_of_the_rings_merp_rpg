@@ -137,6 +137,7 @@ export default {
         }
       } else {
         this.itemInfo = "";
+        //Si el user es Dj
         if (this.user === "Dj") {
           firebase
             .database()
@@ -146,6 +147,7 @@ export default {
             .database()
             .ref(`Dj/itemEditMode`)
             .set(this.idSlot);
+          //Si el user es PJ
         } else {
           firebase
             .database()
@@ -177,14 +179,14 @@ export default {
       e.preventDefault();
     },
     async getInventarioPJ() {
-      console.log("getInventarioPJ");
       let ref = await firebase.database().ref(`pjs/${this.toPj}`);
       ref.on("value", snapshot => {
         const invPj = snapshot.val();
         this.inventarioPj = invPj.inventario;
         this.idNewObject = invPj.id;
       });
-      console.log("fin getInventarioPJ");
+      // console.log("getInventarioPJ", this.toPj, invPj.id);
+      // console.log("fin getInventarioPJ");
     },
     pasarItem(item) {
       //Borro el item si es de un PJ a otro
@@ -206,7 +208,6 @@ export default {
           .set("");
       }
       //Cambio de lugar el item
-      let originalSlotid = item.slotid;
       let newState = this.inventarioPj;
       //Le asigno un id unico al nuevo elemento y subo el numero del id de cada PJ
       item.id = this.idNewObject + 1;
@@ -214,16 +215,21 @@ export default {
         .database()
         .ref(`pjs/${this.toPj}/id`)
         .set(item.id);
-      newState.push(item);
+      let newItem = item;
       //Le digo al item que tome la posicion 0 en el inventario del compañero
-      newState[newState.length - 1].slotid = 0;
+      newItem.slotid = 1000;
+      newState.push(newItem);
+      console.log("item a mover", newItem);
+      // newState[newState.length - 1].slotid = 0;
       console.log(newState);
-      firebase
-        .database()
-        .ref(`pjs/${this.toPj}/inventario`)
-        .set(newState);
-      console.log("DATA WRITTEN");
-      item.slotid = originalSlotid;
+      setTimeout(() => {
+        firebase
+          .database()
+          .ref(`pjs/${this.toPj}/inventario`)
+          .set(newState);
+        console.log("DATA WRITTEN");
+      }, 3000);
+      // item.slotid = originalSlotid;
       this.popoverShow = false;
     },
     drop(e) {
