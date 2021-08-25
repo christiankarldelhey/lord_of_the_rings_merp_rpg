@@ -535,6 +535,7 @@ import 'firebase/database';
           .set(configName);
         //Si es con jugadores
         if(withPjs){
+          debugger
           //Borro a familiares del mapa viejo si los hay
           let pnjsMapa = this.pnjsMapa;
           let pnjs = this.pnjs;
@@ -715,7 +716,7 @@ import 'firebase/database';
         this.currentShape = aventura.currentShape;
         this.newShape = aventura.currentShape.name || "";
         this.formas = aventura.mapas[this.currentMap].formas;
-        this.pnjsMapa = aventura.mapas[this.currentMap].pnjs;
+        this.pnjsMapa = aventura.mapas[this.currentMap].pnjs || [];
         this.mapas = aventura.mapas;
         
         if (aventura.mapas[this.currentMap].pjsSize) {
