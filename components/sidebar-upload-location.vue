@@ -142,7 +142,7 @@ export default {
   props: ["mapas", "mapInfo", "handleModal", "modeMap", "changeMap"],
   methods: {
     getMapSize() {
-      debugger;
+      // debugger;
       let img = new Image();
       img.src = this.item.url;
       console.log(img.src);
@@ -231,7 +231,7 @@ export default {
       );
     },
     uploadMap() {
-      debugger;
+      // debugger;
       console.log(this.item);
       if (this.validateName(this.item.name)) {
         alert("Ese nombre ya esta en uso, favor cambialo por otro");

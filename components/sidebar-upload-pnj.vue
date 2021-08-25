@@ -301,7 +301,7 @@
                   type="text"
                   class="form-control"
                   :value="this.item.description"
-                  rows="1"
+                  rows="4"
                 >
                 </textarea>
               </div>

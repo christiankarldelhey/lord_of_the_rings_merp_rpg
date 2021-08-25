@@ -399,10 +399,10 @@ export default {
       return level;
     },
     learnMagic(key, i, bool) {
-      // console.log("hola", bool);
+      console.log("hola", bool);
       firebase
         .database()
-        .ref(`/${this.user}/magia/${key}/${i}/aprendido`)
+        .ref(`pjs/${this.user}/magia/${key}/${i}/aprendido`)
         .set(!bool);
     },
     handleModal(mode) {
