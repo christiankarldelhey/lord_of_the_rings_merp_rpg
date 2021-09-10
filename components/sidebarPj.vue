@@ -58,7 +58,31 @@
         </b-progress>
       </div>
     </div>
-    <div class="pj-stats mt-3">
+    <div class="row">
+      <div
+        @click="pjActionsEnabled = false"
+        style="pointer: cursor"
+        name="Informacion"
+        class="col-6 mt-2 celda-categoria mb-2 text-center"
+      >
+        <span
+          id="Informacion"
+          :class="!pjActionsEnabled ? 'active' : 'inactive'"
+          >INFORMACION</span
+        >
+      </div>
+      <div
+        @click="pjActionsEnabled = true"
+        style="pointer: cursor"
+        name="Acciones"
+        class="col-6 mt-2 celda-categoria mb-2 text-center"
+      >
+        <span id="Acciones" :class="pjActionsEnabled ? 'active' : 'inactive'"
+          >ACCIONES</span
+        >
+      </div>
+    </div>
+    <div v-if="!pjActionsEnabled" class="pj-stats mt-0">
       <div
         v-if="this.estado.montado && lookPnj && !this.partidaIniciada"
         class="mt-2 row"
@@ -175,10 +199,15 @@
             <span v-if="this.estado.Actividad.cansancio < 0"
               >Estás cansado</span
             >
-            <span v-if="this.estado.Actividad.cansancio > 0">Bien dormido</span>
-            <span class="pull-right" style="padding-right: 12px;">{{
-              this.estado.Actividad.cansancio
-            }}</span>
+            <span v-if="this.estado.Actividad.cansancio > 0 && this.date"
+              >Bien dormido</span
+            >
+            <span
+              class="pull-right"
+              style="padding-right: 12px; padding-top:3px"
+              >{{ (this.date - this.estado.cansancio.final) / 3600000 }} hs
+              s/dormir</span
+            >
           </p>
         </div>
       </div>
@@ -296,6 +325,9 @@
         </div>
       </div>
     </div>
+    <div v-else>
+      <p>Acciones de pjs</p>
+    </div>
   </div>
 </template>
 <script>
@@ -306,6 +338,8 @@ import "firebase/database";
 export default {
   data() {
     return {
+      date: "",
+      pjActionsEnabled: false,
       pj: "",
       estado: "",
       user: "",
@@ -408,11 +442,26 @@ export default {
       const currentPlayer = snapshot.val();
       this.currentPlayer = currentPlayer;
     });
+    let ref3 = firebase.database().ref(`/Clima/`);
+    ref3.on("value", snapshot => {
+      const date = snapshot.val();
+      this.date = date.startDate;
+    });
   }
 };
 </script>
 
 <style scoped>
+span.active {
+  font-size: 12px;
+  cursor: pointer;
+  opacity: 100%;
+}
+span.inactive {
+  font-size: 12px;
+  cursor: pointer;
+  opacity: 30%;
+}
 .energia {
   margin-top: 5px;
   height: 15px;

@@ -52,6 +52,7 @@
             id="pj"
             class="form-control"
           >
+            <option v-if="user !== 'Dj'">Dj</option>
             <option v-if="user !== 'Baader'">Baader</option>
             <option v-if="user !== 'Biriuk'">Biriuk</option>
             <option v-if="user !== 'Icaro'">Icaro</option>
@@ -117,6 +118,7 @@ export default {
       let user = this.user;
       //Muestro el footer en Aventuras
       if (user === "Dj" && this.$route.path === "/aventuras") {
+        console.log("firebase 5");
         firebase
           .database()
           .ref(`Dj/showFooter`)
@@ -125,11 +127,13 @@ export default {
       if (this.hasItem === true) {
         //Escribo item seleccionado a firebase
         if (this.user === "Dj") {
+          console.log("firebase 4");
           firebase
             .database()
             .ref(`Dj/itemSelected`)
             .set(this.itemInfo);
         } else {
+          console.log("firebase 3");
           firebase
             .database()
             .ref(`pjs/${user}/itemSelected`)
@@ -139,6 +143,7 @@ export default {
         this.itemInfo = "";
         //Si el user es Dj
         if (this.user === "Dj") {
+          console.log("firebase 2");
           firebase
             .database()
             .ref(`Dj/itemSelected`)
@@ -149,6 +154,7 @@ export default {
             .set(this.idSlot);
           //Si el user es PJ
         } else {
+          console.log("firebase 1");
           firebase
             .database()
             .ref(`pjs/${user}/itemSelected`)
@@ -163,6 +169,7 @@ export default {
         }
       }
       if (this.from[0] != "pjInventario") {
+        console.log("pjInventario");
         firebase
           .database()
           .ref(`Dj/currentInventario`)
@@ -179,18 +186,30 @@ export default {
       e.preventDefault();
     },
     async getInventarioPJ() {
-      let ref = await firebase.database().ref(`pjs/${this.toPj}`);
-      ref.on("value", snapshot => {
-        const invPj = snapshot.val();
-        this.inventarioPj = invPj.inventario;
-        this.idNewObject = invPj.id;
-      });
-      // console.log("getInventarioPJ", this.toPj, invPj.id);
-      // console.log("fin getInventarioPJ");
+      console.log("getInventarioPJ");
+      this.idNewObject = Math.floor(new Date().getTime() + Math.random());
+      if (this.toPj != "Dj") {
+        console.log("firebase 7");
+        let ref = await firebase.database().ref(`pjs/${this.toPj}`);
+        ref.on("value", snapshot => {
+          const invPj = snapshot.val();
+          this.inventarioPj = invPj.inventario;
+        });
+      } else {
+        console.log("firebase 8");
+        let ref = await firebase.database().ref(`Dj/`);
+        ref.on("value", snapshot => {
+          const invDj = snapshot.val();
+          this.inventarioPj = invDj.inventario;
+        });
+      }
     },
     pasarItem(item) {
+      debugger;
+      let originalSlotid = item.slotid;
       //Borro el item si es de un PJ a otro
-      if (this.user !== "Dj") {
+      if (this.user !== "Dj" && this.toPj != "Dj") {
+        console.log("entre");
         let user = this.user;
         //Capture index of item to erase
         let indexItem = this.inventario.indexOf(
@@ -207,35 +226,47 @@ export default {
           .ref(`pjs/${user}/itemSelected`)
           .set("");
       }
-      //Cambio de lugar el item
-      let newState = this.inventarioPj;
-      //Le asigno un id unico al nuevo elemento y subo el numero del id de cada PJ
-      item.id = this.idNewObject + 1;
-      firebase
-        .database()
-        .ref(`pjs/${this.toPj}/id`)
-        .set(item.id);
-      let newItem = item;
-      //Le digo al item que tome la posicion 0 en el inventario del compañero
-      newItem.slotid = 1000;
-      newState.push(newItem);
-      console.log("item a mover", newItem);
-      // newState[newState.length - 1].slotid = 0;
-      console.log(newState);
-      setTimeout(() => {
-        firebase
-          .database()
-          .ref(`pjs/${this.toPj}/inventario`)
-          .set(newState);
-        console.log("DATA WRITTEN");
-      }, 3000);
-      // item.slotid = originalSlotid;
+      if (this.toPj != "Dj") {
+        let newState = this.inventarioPj;
+        //Le asigno un id unico al nuevo elemento y subo el numero del id de cada PJ
+        let newItem = item;
+        newItem.id = this.idNewObject;
+        //Le digo al item que tome la posicion 0 en el inventario del compañero
+        newItem.slotid = 1000;
+        newState.push(newItem);
+        setTimeout(() => {
+          firebase
+            .database()
+            .ref(`pjs/${this.toPj}/inventario`)
+            .set(newState);
+          console.log("DATA WRITTEN");
+        }, 3000);
+        // item.slotid = originalSlotid;
+      }
+      if (this.toPj === "Dj") {
+        let newState = this.inventarioPj;
+        //Le asigno un id unico al nuevo elemento y subo el numero del id de cada PJ
+        let newItem = item;
+        newItem.id = this.idNewObject;
+        //Le digo al item que tome la posicion final en el inventario del dj
+        newItem.slotid = this.inventarioPj.length + 1;
+        newState.push(newItem);
+        item.slotid = originalSlotid;
+        setTimeout(() => {
+          firebase
+            .database()
+            .ref(`Dj/inventario`)
+            .set(newState);
+          console.log("DATA WRITTEN");
+        }, 3000);
+      }
       this.popoverShow = false;
     },
     drop(e) {
       //Transfiero la data del item a el slot
       e.preventDefault();
       const data = e.dataTransfer.getData("transfer");
+      console.log("drop");
       this.changeItemPlace(data, e.target);
     }
   }

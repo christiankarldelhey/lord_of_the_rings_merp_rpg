@@ -43,12 +43,7 @@
                 ({{ this.pjTurnInfo.habilidad }})</span
               >
             </h5>
-            <div
-              v-if="
-                this.pjTurnInfo.resultado != '' &&
-                  this.pjTurnInfo.observaciones != ''
-              "
-            >
+            <div v-if="this.pjTurnInfo.resultado != ''">
               <div class="card merp-card">
                 <p v-html="this.pjTurnInfo.resultado"></p>
                 <p v-html="this.pjTurnInfo.observaciones"></p>

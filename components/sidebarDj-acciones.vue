@@ -2,7 +2,7 @@
   <div>
     <div class="sidebar-dj-body">
       <div
-        v-if="partida.status && !showLogs"
+        v-if="partida.status && !showLogs && !partida.resolveAssault"
         class="card mb-0 aventuras-card mb-2"
         style="background-color: rgba(6, 6, 6, 0.4) !important;
     background-size: cover; border: 2.5px solid rgba(6, 6, 6, 0.6) !important;"
@@ -198,7 +198,16 @@
               Asalto <b>{{ this.partida.number }}</b>
             </p>
             <button @click="handleModal('show')" class="btn btn-merp mb-2 ml-0">
-              Abrir vista diario
+              Vista diario
+            </button>
+            <button @click="finPartida('new')" class="btn btn-merp mb-2 ml-0">
+              Nuevo Asalto
+            </button>
+            <button
+              @click="finPartida('end')"
+              class="btn btn-merp-alert mb-2 ml-0"
+            >
+              Fin Asalto
             </button>
             <div
               class="pb-3 mb-2 card"
@@ -217,13 +226,6 @@
               <p class="mb-0 mt-1 aventura-text">{{ log.observaciones }}</p>
               <!-- <p>{{log}}</p> -->
             </div>
-            <button
-              @click="finPartida"
-              type="button btn btn-merp "
-              class="btn btn-merp"
-            >
-              Fin Asalto
-            </button>
           </template>
           <template
             v-if="partida.status && !partida.resolveAssault && !showLogs"
@@ -366,7 +368,7 @@
                     Limpiar
                   </button>
                   <button
-                    @click="endTurn"
+                    @click="endTurn(false)"
                     type="button"
                     class="mt-3 btn btn-merp pull-right mr-0"
                   >
@@ -844,15 +846,38 @@
               </button>
               <button
                 v-else
-                @click="endTurn"
+                @click="endTurn(false)"
                 type="button"
                 class="btn btn-merp pull-right"
               >
                 Fin turno
               </button>
+              <!-- <div class="row">
+                <div class="col-12">
+                  <button
+                    @click="endTurn(true)"
+                    type="button"
+                    class="mt-3 btn btn-merp pull-right mr-0"
+                  >
+                    Fin de asalto
+                  </button>
+                </div>
+              </div> -->
             </div>
             <div class="mt-4">
               <p v-html="this.resultado"></p>
+            </div>
+            <div class="row">
+              <div class="col-12">
+                <button
+                  @click="endTurn(true)"
+                  type="button"
+                  style="width:100%"
+                  class="btn btn-merp-alert pull-right mr-0"
+                >
+                  Fin de turno y de asalto
+                </button>
+              </div>
             </div>
           </template>
         </div>
@@ -971,7 +996,7 @@ export default {
   },
   props: ["pjName", "playerTurn", "passIndexToFather", "indexToSon"],
   created() {
-    console.log("created");
+    // console.log("created");
     //Aca hay que hacer el selector
     let jugadores = ["Soma", "Biriuk", "Lolindir", "Baader", "Icaro"];
     //Llamo al juego entero
@@ -986,7 +1011,7 @@ export default {
     jugadores.forEach(function(player, index) {
       players[player] = pjs[player];
     });
-    console.log("del created", this.partida.number);
+    // console.log("del created", this.partida.number);
     //Traeme la partida solo si esta en curso y si el jugador tiene algo guardado populame el data
     if (this.game.Aventuras[this.game.currentGame].partida.status === true) {
       this.partida = this.game.Aventuras[this.game.currentGame].partida;
@@ -1049,7 +1074,7 @@ export default {
     }
     this.currentMap = this.game.Aventuras[this.game.currentGame].currentMap;
 
-    console.log("se repite?");
+    // console.log("se repite?");
     //Me traigo lo que sea que tenga guardado el PJ
     if (this.partida.temp && this.partida.temp[this.playerTurn].accion) {
       let populator = this.partida.temp[this.playerTurn];
@@ -1173,6 +1198,7 @@ export default {
       return duracion;
     },
     resetPjs() {
+      // debugger;
       let date = this.testDate;
       let pnjs = this.pnjs;
       this.jugadores.forEach(function(pj, index) {
@@ -1223,7 +1249,7 @@ export default {
       });
     },
     iniciarPartida() {
-      //Subo la partida a los logs locales
+      //Subo la partida a los logs locales y al historial de logs (la archivo)
       let logs = this.totalLogs;
       logs.unshift(this.partida);
       firebase
@@ -1236,9 +1262,10 @@ export default {
         .ref(`/Aventuras/${this.$store.getters.getAventura}/playerTurn`)
         .set(this.pnjsNames[0]);
       this.partida.map = this.currentMap;
+      //Defino el comienzo
       this.partida.status = true;
-      console.log("del iniciar partida", this.partida.number);
-      //Seteo los temp
+      // console.log("del iniciar partida", this.partida.number);
+      //Seteo los temp para que todos esten inicializados
       let temp = {};
       Object.keys(this.pnjs).forEach(name => {
         //console.log(name);
@@ -1251,6 +1278,7 @@ export default {
       this.partida.log = [];
       this.partida.resolveAssault = false;
       this.partida.id = Math.floor(new Date().getTime() + Math.random());
+
       //Por cada jugador calculo hambre, sed, cansancio y heridas
       Object.keys(this.pnjs).forEach(name => {
         this.pjTurnChanges(name);
@@ -1271,7 +1299,8 @@ export default {
         .ref(`/Aventuras/${this.$store.getters.getAventura}/totalLogs`)
         .set(logs);
     },
-    finPartida() {
+    finPartida(param) {
+      debugger;
       this.partida.status = false;
       console.log(this.partida, "es la partida que subo");
       firebase
@@ -1279,6 +1308,9 @@ export default {
         .ref(`/Aventuras/${this.$store.getters.getAventura}/partida`)
         .set(this.partida);
       this.updateLogs();
+      if (param === "new") {
+        this.iniciarPartida();
+      }
     },
     passHours(param) {
       if (param === "+") {
@@ -1337,7 +1369,6 @@ export default {
       this.valores.dados = 0;
       this.valores.bon = 0;
       // debugger;
-
       this.valores.extra = this.pj.estado.Actividad.total + mod;
       this.dificultadValue = 0;
       this.resultado = "";
@@ -1354,7 +1385,9 @@ export default {
       this.modificador = false;
     },
     getLog() {
-      let log = this.partida.log.filter(
+      //debugger;
+      let logs = this.partida.log || [];
+      let log = logs.filter(
         r => r.asalto == this.partida.asalto && r.partida == this.partida.number
       );
       //Ordeno los logs
@@ -1923,40 +1956,82 @@ export default {
           break;
       }
     },
-    endTurn() {
-      //Creo la partida y la subo
-      this.pjFinishedTurn = true;
-      this.partida.temp[this.playerTurn].pjFinishedTurn = true;
-      //console.log(this.partida.temp[this.playerTurn]);
+    fillPjTurn(pj, mode) {
+      //debugger;
+      this.partida.temp[pj].pjFinishedTurn = true;
+      //Escribo los datos del temp con lo que hizo en el turno
       firebase
         .database()
-        .ref(
-          `/Aventuras/${this.$store.getters.getAventura}/partida/temp/${this.playerTurn}`
-        )
-        .set(this.partida.temp[this.playerTurn]);
+        .ref(`/Aventuras/${this.$store.getters.getAventura}/partida/temp/${pj}`)
+        .set(this.partida.temp[pj]);
+      //Subo el turno al log de la partida
       let partidaLog;
       !this.partida.log ? (partidaLog = []) : (partidaLog = this.partida.log);
       let turno = {};
-      turno.player = this.playerTurn;
-      turno.min = this.pnjs[this.playerTurn].min;
+      turno.player = pj;
+      turno.min =
+        this.pnjs[pj].min ||
+        "https://www.nicepng.com/png/detail/128-1280406_view-user-icon-png-user-circle-icon-png.png";
       turno.map = this.currentMap;
       turno.partida = this.partida.number;
       turno.idPartida = this.partida.id;
       turno.asalto = this.partida.asalto;
-      turno.resultado = this.resultado;
+      turno.resultado = mode === "autoFill" ? "" : this.resultado;
       if (this.blanco && this.blanco != "Sin blanco") {
-        turno.target = this.blanco;
+        turno.target = mode === "autoFill" ? "" : this.blanco;
       }
-      turno.accion = this.accion;
-      turno.habilidad = this.habilidad;
-      turno.observaciones = this.observaciones;
+      turno.accion = mode === "autoFill" ? "F. Ninguna" : this.accion;
+      turno.habilidad = mode === "autoFill" ? "" : this.habilidad;
+      turno.observaciones = mode === "autoFill" ? "" : this.observaciones;
       partidaLog.push(turno);
+      this.partida.log = partidaLog;
       firebase
         .database()
         .ref(`/Aventuras/${this.$store.getters.getAventura}/partida/log`)
         .set(partidaLog);
-
-      //Cambios en el pj luego de cambiar de turno
+    },
+    endTurn(isTheEnd) {
+      //debugger;
+      //Creo la partida y la subo
+      //Jugador termino su turno
+      this.pjFinishedTurn = true;
+      this.fillPjTurn(this.playerTurn, "playerTurn");
+      //Cambios en el pj si se duerme, despierta o come/bebe en este turno que pasó
+      if (
+        this.accion === "J. Dormir" ||
+        this.accion === "J. Despertar" ||
+        this.accion === "K. Comer/Beber"
+      ) {
+        this.endTurnPjChanges;
+      }
+      //Preparo PROXIMO TURNO
+      //Me fijo que jugadores aun no han terminado
+      let pnjsUnfinished = Object.keys(this.partida.temp).filter(
+        name => this.partida.temp[name].pjFinishedTurn === false
+      );
+      //Si hay jugadores sin terminar agarra el primer index de ellos y sigue el turno
+      if (pnjsUnfinished[0]) {
+        firebase
+          .database()
+          .ref(`/Aventuras/${this.$store.getters.getAventura}/playerTurn`)
+          .set(pnjsUnfinished[0]);
+      }
+      //Si todos terminaron o decidimos cortar aca se acaba el asalto
+      if (!pnjsUnfinished[0] || isTheEnd) {
+        //console.log("cambia el turno");
+        if (pnjsUnfinished[0]) {
+          pnjsUnfinished.forEach(pjName => {
+            this.fillPjTurn(pjName, "autoFill");
+          });
+        }
+        this.partida.resolveAssault = true;
+        firebase
+          .database()
+          .ref(`/Aventuras/${this.$store.getters.getAventura}/partida`)
+          .set(this.partida);
+      }
+    },
+    endTurnPjChanges() {
       //Si se duerme o despierta
       if (this.accion === "J. Dormir") {
         //console.log("endTurn", "se duerme");
@@ -2086,39 +2161,6 @@ export default {
           .ref(`pjs/${this.playerTurn}/estado/consumos`)
           .set(newObj);
       }
-      //Cambio de turno
-      let pnjsUnfinished = Object.keys(this.partida.temp).filter(
-        name => this.partida.temp[name].pjFinishedTurn === false
-      );
-      //Si hay jugadores sin terminar agarra el primero
-      //console.log(pnjsUnfinished);
-      if (pnjsUnfinished[0]) {
-        firebase
-          .database()
-          .ref(`/Aventuras/${this.$store.getters.getAventura}/playerTurn`)
-          .set(pnjsUnfinished[0]);
-      }
-      // let nextIndex = this.pnjsNames.indexOf(this.playerTurn) + 1;
-      // if (nextIndex != this.pnjsNames.length) {
-      //   let nextPjName = this.pnjsNames[nextIndex];
-      //   firebase
-      //     .database()
-      //     .ref(`/Aventuras/${this.$store.getters.getAventura}/playerTurn`)
-      //     .set(this.pnjsNames[nextIndex]);
-      // }
-      //Si todos terminaron
-      if (
-        !Object.keys(this.partida.temp).some(
-          name => this.partida.temp[name].pjFinishedTurn === false
-        )
-      ) {
-        //console.log("cambia el turno");
-        this.partida.resolveAssault = true;
-        firebase
-          .database()
-          .ref(`/Aventuras/${this.$store.getters.getAventura}/partida`)
-          .set(this.partida);
-      }
     },
     changePj(currentPj) {
       //Salvo el estado del jugador anterior
@@ -2156,9 +2198,8 @@ export default {
         .set(currentPj);
     },
     pjTurnChanges(pj) {
-      //debugger;
+      // debugger;
       //ATURDIDO
-      //console.log("pj", pj);
       let newEstado = this.pnjs[pj].estado;
       if (newEstado.Aturdido.status && newEstado.Aturdido.duracion != 0) {
         newEstado.Aturdido.duracion = newEstado.Aturdido.duracion - 1;
@@ -2216,8 +2257,8 @@ export default {
           newEstado.Actividad.value = 0;
         }
       }
-      //Recalculo de hambre, sed y cansancio si es un PJ, esta despierto
-      if (this.isPj(pj)) {
+      //Recalculo de hambre, sed y cansancio si es un PJ, esta despierto y pasaron horas
+      if (this.isPj(pj) && this.partida.date != this.testDate) {
         //CANSANCIO
         if (newEstado.cansancio && this.pnjs[pj].despierto) {
           //Me fijo hace cuanto se desperto

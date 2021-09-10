@@ -418,7 +418,7 @@ import 'firebase/database';
     // },
     methods: {
       passIndexToFather(index){
-        console.log("elindex", index)
+        // console.log("elindex", index)
         this.indexToSon = index;
       },
       handleInput(e){
@@ -535,7 +535,7 @@ import 'firebase/database';
           .set(configName);
         //Si es con jugadores
         if(withPjs){
-          debugger
+
           //Borro a familiares del mapa viejo si los hay
           let pnjsMapa = this.pnjsMapa;
           let pnjs = this.pnjs;
@@ -552,7 +552,24 @@ import 'firebase/database';
               `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/pnjs`
             )
             .set(filtered);
-          //
+          //Subo las imagenes y los sonidos del nuevo mapa
+          let configName = "Config " + this.newMap;
+          let configInfo =
+            this.aventura.mapas[
+              this.newMap
+            ].puntos[configName];
+          if (configInfo.currentSound) {
+            firebase
+              .database()
+              .ref(`/Ambient/currentSound`)
+              .set(configInfo.currentSound);
+          }
+          if (configInfo.currentImage) {
+            firebase
+              .database()
+              .ref(`/Ambient/currentImage`)
+              .set(configInfo.currentImage);
+          }
           if(this.currentDjMap){this.newMap = this.currentDjMap}
           this.currentMap = this.newMap;
           firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentMap`).set(this.newMap);

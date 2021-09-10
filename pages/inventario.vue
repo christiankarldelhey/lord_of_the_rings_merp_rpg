@@ -50,7 +50,7 @@
                 ></i>
               </p>
               <slot-inv
-                v-for="(n, i) in 6"
+                v-for="(n, i) in 12"
                 :user="user"
                 name="caballo"
                 :key="i + 2000 * (famIndex + 1)"
@@ -68,7 +68,7 @@
                 Piso
               </p>
               <slot-inv
-                v-for="(n, i) in 10"
+                v-for="(n, i) in 12"
                 :user="user"
                 name="piso"
                 :key="i + 1000"

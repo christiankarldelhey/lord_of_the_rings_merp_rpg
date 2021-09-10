@@ -807,25 +807,7 @@ export default {
       this.pointerPos = game.Aventuras.pointerPos;
       this.luz = game.Clima.luz;
       this.showFooter = game.Dj.showFooter;
-      let configName = "Config " + this.currentMap;
-      this.configInfo =
-        game.Aventuras[this.$store.getters.getAventura].mapas[
-          this.currentMap
-        ].puntos[configName];
     });
-    if (this.configInfo.currentSound) {
-      firebase
-        .database()
-        .ref(`/Ambient/currentSound`)
-        .set(this.configInfo.currentSound);
-    }
-    if (this.configInfo.currentImage) {
-      firebase
-        .database()
-        .ref(`/Ambient/currentImage`)
-        .set(this.configInfo.currentImage);
-    }
-    // debugger;
     if (
       this.user != "Dj" &&
       this.aventura &&
