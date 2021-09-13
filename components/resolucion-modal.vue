@@ -343,14 +343,13 @@
         <div class="row">
           <div class="col-10 mt-4 pr-0 text-right">
             <button @click="handleModal('hide')" class="btn btn-merp-alert">
-              Cerrar modal
+              Cerrar sin guardar
             </button>
-            <button
-              v-if="lastPj && !accionesPasadas"
-              @click="finDePartida"
-              class="ml-1 mr-0 btn btn-merp"
-            >
+            <button @click="finDePartida('end')" class="ml-1 mr-0 btn btn-merp">
               Fin Asalto
+            </button>
+            <button @click="finDePartida('new')" class="ml-1 mr-0 btn btn-merp">
+              Nuevo Asalto
             </button>
           </div>
         </div>
@@ -443,6 +442,7 @@ export default {
       return orderedLogs;
     },
     aceptChanges(pjName, pj) {
+      debugger;
       console.log("se repite?");
       pj.estado.Actividad.total =
         pj.estado.Actividad.cansancio +
@@ -461,9 +461,10 @@ export default {
           .set(pj);
       }
     },
-    finDePartida() {
+    finDePartida(param) {
+      this.aceptChanges(this.pjName, this.pj);
       this.handleModal("hide");
-      this.finPartida();
+      param === "new" ? this.finPartida("new") : this.finPartida("end");
     },
     handleEstado(e, pjName) {
       //Si es PJ y tocamos los PV
@@ -523,7 +524,6 @@ export default {
     this.modalStatus("open");
   },
   beforeDestroy() {
-    this.aceptChanges(this.pjName, this.pj);
     this.modalStatus("closed");
   }
 };

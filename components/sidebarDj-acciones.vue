@@ -1,6 +1,7 @@
 <template>
   <div>
     <div class="sidebar-dj-body">
+      <!-- PLAYERSCARROUSEL -->
       <div
         v-if="partida.status && !showLogs && !partida.resolveAssault"
         class="card mb-0 aventuras-card mb-2"
@@ -60,6 +61,8 @@
             >
             </b-form-checkbox>
           </div>
+
+          <!-- OLDLOGS -->
           <template v-if="showLogs">
             <h6 class="pt-0 mt-2 mb-4" style="font-style: italic;">
               Acciones pasadas
@@ -112,15 +115,10 @@
                   ></span>
                 </div>
               </div>
-              <!-- <p><b>Fecha:</b> {{ partida.target }} {{new Date(timestamp.seconds * 1000)}}</p> -->
-              <!-- <p class="mb-0"><b>Accion:</b> {{ partida.accion }}</p>
-            <p><b>Blanco:</b> {{ partida.target }}</p>
-            <p v-if="partida.resultado" class="mb-0">{{ partida.resultado }}</p>
-            <p v-if="partida.observaciones" class="mb-0">
-              {{ partida.observaciones }}
-            </p> -->
             </div>
           </template>
+
+          <!-- ASSAULTMENU -->
           <template v-if="!partida.status && !showLogs">
             <h5 style="font-weight:400;" class="mt-2">Asalto finalizado</h5>
             <p class="mt-4" style="font-size:15px;">
@@ -188,6 +186,8 @@
               </div>
             </div>
           </template>
+
+          <!-- ASSAULTRESULTS -->
           <template
             v-if="partida.resolveAssault && partida.status && !showLogs"
           >
@@ -224,9 +224,9 @@
               <p class="mb-0">{{ log.habilidad }}</p>
               <p class="mb-0 mt-2 aventura-text" v-html="log.resultado"></p>
               <p class="mb-0 mt-1 aventura-text">{{ log.observaciones }}</p>
-              <!-- <p>{{log}}</p> -->
             </div>
           </template>
+
           <template
             v-if="partida.status && !partida.resolveAssault && !showLogs"
           >
@@ -912,20 +912,27 @@
 
 <script>
 import * as firebase from "firebase/app";
-import ResolucionModal from "~/components/resolucion-modal.vue";
-import EstadoBar from "~/components/estadoBar.vue";
+import "firebase/storage";
+import "firebase/database";
+// import ResolucionModal from "~/components/resolucion-modal.vue";
+// import EstadoBar from "~/components/estadoBar.vue";
+// import Calculator from "~/components/calculator.vue";
+
+import Multiselect from "vue-multiselect";
+
 import Acciones from "~/store/acciones.json";
 import Habilidades from "~/store/guia-habilidades.json";
 import Secundarias from "~/store/habilidadesSecundarias.json";
 import CatArmas from "~/store/catArmas.json";
 import Game from "~/store/gameData.json";
 import TipoHechizos from "~/store/classHechizos.json";
-import Multiselect from "vue-multiselect";
-import Calculator from "~/components/calculator.vue";
-import "firebase/storage";
-import "firebase/database";
 
 export default {
+  components: {
+    EstadoBar: () => import("~/components/estadoBar.vue"),
+    ResolucionModal: () => import("~/components/resolucion-modal.vue"),
+    Calculator: () => import("~/components/calculator.vue")
+  },
   data() {
     return {
       galleryIndex: 0,
@@ -991,12 +998,9 @@ export default {
       game: false
     };
   },
-  components: {
-    EstadoBar
-  },
   props: ["pjName", "playerTurn", "passIndexToFather", "indexToSon"],
   created() {
-    // console.log("created");
+    console.log("created");
     //Aca hay que hacer el selector
     let jugadores = ["Soma", "Biriuk", "Lolindir", "Baader", "Icaro"];
     //Llamo al juego entero
@@ -1118,6 +1122,10 @@ export default {
         this.habilidad = "Montar";
       }, 2000);
     }
+    console.log("created fin");
+  },
+  beforeDestroy() {
+    console.log("destroy");
   },
   computed: {
     galleryEnd() {
@@ -1251,7 +1259,9 @@ export default {
     iniciarPartida() {
       //Subo la partida a los logs locales y al historial de logs (la archivo)
       let logs = this.totalLogs;
-      logs.unshift(this.partida);
+      let partida = this.partida;
+      delete partida.temp;
+      logs.unshift(partida);
       firebase
         .database()
         .ref(`/Aventuras/${this.$store.getters.getAventura}/totalLogs`)
@@ -1300,9 +1310,9 @@ export default {
         .set(logs);
     },
     finPartida(param) {
-      debugger;
+      // debugger;
       this.partida.status = false;
-      console.log(this.partida, "es la partida que subo");
+      // console.log(this.partida, "es la partida que subo");
       firebase
         .database()
         .ref(`/Aventuras/${this.$store.getters.getAventura}/partida`)
@@ -1957,7 +1967,8 @@ export default {
       }
     },
     fillPjTurn(pj, mode) {
-      //debugger;
+      // debugger;
+      console.log("HOLA");
       this.partida.temp[pj].pjFinishedTurn = true;
       //Escribo los datos del temp con lo que hizo en el turno
       firebase
@@ -1969,9 +1980,7 @@ export default {
       !this.partida.log ? (partidaLog = []) : (partidaLog = this.partida.log);
       let turno = {};
       turno.player = pj;
-      turno.min =
-        this.pnjs[pj].min ||
-        "https://www.nicepng.com/png/detail/128-1280406_view-user-icon-png-user-circle-icon-png.png";
+      turno.min = this.pnjs[pj].min;
       turno.map = this.currentMap;
       turno.partida = this.partida.number;
       turno.idPartida = this.partida.id;
@@ -1989,9 +1998,9 @@ export default {
         .database()
         .ref(`/Aventuras/${this.$store.getters.getAventura}/partida/log`)
         .set(partidaLog);
+      console.log("CHAU");
     },
     endTurn(isTheEnd) {
-      //debugger;
       //Creo la partida y la subo
       //Jugador termino su turno
       this.pjFinishedTurn = true;
@@ -2004,6 +2013,7 @@ export default {
       ) {
         this.endTurnPjChanges;
       }
+      console.log("endTurnPjChanges completed");
       //Preparo PROXIMO TURNO
       //Me fijo que jugadores aun no han terminado
       let pnjsUnfinished = Object.keys(this.partida.temp).filter(
@@ -2020,9 +2030,11 @@ export default {
       if (!pnjsUnfinished[0] || isTheEnd) {
         //console.log("cambia el turno");
         if (pnjsUnfinished[0]) {
+          console.log("fillPjTurn 2 init");
           pnjsUnfinished.forEach(pjName => {
             this.fillPjTurn(pjName, "autoFill");
           });
+          console.log("fillPjTurn 2 end");
         }
         this.partida.resolveAssault = true;
         firebase
@@ -2030,6 +2042,7 @@ export default {
           .ref(`/Aventuras/${this.$store.getters.getAventura}/partida`)
           .set(this.partida);
       }
+      console.log("endturn end");
     },
     endTurnPjChanges() {
       //Si se duerme o despierta

@@ -339,7 +339,7 @@ export default {
     },
     editItem(mode) {
       console.log("edits", mode);
-      debugger;
+      //debugger;
       let user = this.user;
       if (user === "Dj") {
         firebase

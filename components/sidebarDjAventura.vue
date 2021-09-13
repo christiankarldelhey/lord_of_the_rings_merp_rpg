@@ -756,6 +756,9 @@ import 'firebase/database';
         this.pjInfo = game.pjs;
         });
     },
+    beforeDestroy(){
+      console.log('destroyed');
+    },
     
     components: {
         UploadLocation,

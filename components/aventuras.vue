@@ -807,6 +807,11 @@ export default {
       this.pointerPos = game.Aventuras.pointerPos;
       this.luz = game.Clima.luz;
       this.showFooter = game.Dj.showFooter;
+      // let configName = "Config " + this.currentMap;
+      // this.configInfo =
+      //   game.Aventuras[this.$store.getters.getAventura].mapas[
+      //     this.currentMap
+      //   ].puntos[configName];
     });
     if (
       this.user != "Dj" &&
