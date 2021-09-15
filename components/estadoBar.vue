@@ -474,12 +474,14 @@ export default {
           .ref(`pjs/${pjName}`)
           .set(this.tempInfo);
         this.getTotalEstado(pjName);
+        this.pj = this.tempInfo;
       } else {
         firebase
           .database()
           .ref(`/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pjName}`)
           .set(this.tempInfo);
         this.getTotalEstado(pjName);
+        this.pj = this.tempInfo;
       }
       this.tempInfo = "";
       this.$root.$emit("bv::hide::popover", popoverId);
@@ -497,6 +499,7 @@ export default {
           .database()
           .ref(`pjs/${pj}/estado/Actividad/total`)
           .set(newTotal);
+        this.pj.estado.Actividad.total = newTotal;
       } else {
         firebase
           .database()
@@ -504,6 +507,7 @@ export default {
             `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${pj}/estado/Actividad/total`
           )
           .set(newTotal);
+        this.pj.estado.Actividad.total = newTotal;
       }
     },
     handleEstado(e, pjName) {

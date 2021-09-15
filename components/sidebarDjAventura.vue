@@ -325,7 +325,6 @@
  <div 
   v-if="currentElement === 'aventura'">
     <sidebar-dj-acciones
-    :key="playerTurn"
     :playerTurn="playerTurn"
     :pjName="currentPj"
     :passIndexToFather = "passIndexToFather"
