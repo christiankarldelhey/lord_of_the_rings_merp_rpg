@@ -634,7 +634,6 @@ export default {
       shouldUpdate: "closed",
       tempInfo: "",
       currentMap: "",
-      jugadores: ["Soma", "Biriuk", "Lolindir", "Baader", "Icaro"],
       pnjsNames: "",
 
       filteredHabs: [],
@@ -679,7 +678,7 @@ export default {
       game: false
     };
   },
-  props: ["playerTurn", "pj", "pnjs", "partida", "getInfoFromPj"],
+  props: ["playerTurn", "pj", "pnjs", "partida", "getInfoFromPj", "jugadores"],
   created() {
     //Me traigo lo que sea que tenga guardado el PJ
     if (this.partida.temp && this.partida.temp[this.playerTurn].accion) {

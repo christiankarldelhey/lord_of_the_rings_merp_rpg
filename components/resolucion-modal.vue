@@ -380,7 +380,6 @@ export default {
       asaIndex: -1,
       accionesPasadas: false,
       logos: Logos,
-      jugadores: ["Soma", "Biriuk", "Lolindir", "Baader", "Icaro"],
       pjName: "",
       pj: "",
       pjTurnInfo: "",
@@ -400,7 +399,8 @@ export default {
     "finPartida",
     "totalLogs",
     "getDate",
-    "currentPartida"
+    "currentPartida",
+    "jugadores"
   ],
   methods: {
     goToAsa(param) {

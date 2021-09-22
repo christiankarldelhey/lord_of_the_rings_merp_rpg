@@ -215,7 +215,11 @@
               v-for="(log, i) in getLog()"
               :key="i"
             >
-              <estado-bar :pj="pnjs[log.player]" :pjName="log.player">
+              <estado-bar
+                :jugadores="jugadores"
+                :pj="pnjs[log.player]"
+                :pjName="log.player"
+              >
               </estado-bar>
 
               <p class="mb-0" style="font-weight: 600;">
@@ -232,6 +236,7 @@
             v-if="partida.status && !partida.resolveAssault && !showLogs"
           >
             <turno-pj
+              :jugadores="jugadores"
               :key="playerTurn"
               :getInfoFromPj="getInfoFromPj"
               :partida="partida"
@@ -253,6 +258,7 @@
         size="lg"
       >
         <resolucion-modal
+          :jugadores="jugadores"
           :propsPjName="pjName"
           :finPartida="finPartida"
           :isPj="isPj"
@@ -301,7 +307,7 @@ export default {
       shouldUpdate: "closed",
       tempInfo: "",
       currentMap: "",
-      jugadores: ["Soma", "Biriuk", "Lolindir", "Baader", "Icaro"],
+      jugadores: [],
       pnjsNames: "",
       pnjs: [],
       pj: "",
@@ -319,15 +325,15 @@ export default {
   props: ["pjName", "playerTurn", "passIndexToFather", "indexToSon"],
   created() {
     console.log("created");
-    //Aca hay que hacer el selector
-    let jugadores = ["Soma", "Biriuk", "Lolindir", "Baader", "Icaro"];
     //Llamo al juego entero
     let ref = firebase.database().ref(`/`);
     ref.on("value", snapshot => {
       const game = snapshot.val();
       this.game = game;
+      this.jugadores = game.Players;
     });
     //Traigo los jugadores
+    let jugadores = this.jugadores;
     let players = {};
     let pjs = this.game.pjs;
     jugadores.forEach(function(player, index) {

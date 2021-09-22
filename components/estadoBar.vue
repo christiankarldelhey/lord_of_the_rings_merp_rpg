@@ -443,18 +443,19 @@ import * as firebase from "firebase/app";
 export default {
   data() {
     return {
-      tempInfo: "",
-      jugadores: ["Soma", "Biriuk", "Lolindir", "Baader", "Icaro"]
+      tempInfo: ""
     };
   },
-  props: ["pj", "pjName"],
+  props: ["pj", "pjName", "jugadores"],
   methods: {
     isPj(pj) {
       // console.log(
       //   "hola",
       //   this.jugadores.some(j => j === pj)
       // );
-      return this.jugadores.some(j => j === pj);
+      if (this.jugadores) {
+        return this.jugadores.some(j => j === pj);
+      }
     },
     openPopover(popoverId) {
       console.log("openPopover");
