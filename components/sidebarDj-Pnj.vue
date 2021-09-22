@@ -84,7 +84,12 @@
         </b-list-group>
 
         <!-- MODAL CRIATURA -->
-        <b-modal id="sidebar-criatura" title="Crear criatura" hide-footer>
+        <b-modal
+          size="lg"
+          id="sidebar-criatura"
+          title="Crear criatura"
+          hide-footer
+        >
           <upload-criatura
             :selectElement="this.selectElement"
             :currentMap="this.currentMap"

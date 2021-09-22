@@ -1,6 +1,58 @@
 <template>
   <div class="modal-body">
-    <form class="">
+    <label v-if="!showReserva && mode === 'new'"
+      >Usar una criatura de la reserva?</label
+    >
+    <label v-if="showReserva && mode === 'new'"
+      >Crear una criatura de cero?</label
+    >
+    <b-form-checkbox v-model="showReserva" name="check-button" switch>
+    </b-form-checkbox>
+    <div v-if="showReserva">
+      <div class="row my-3">
+        <div
+          v-for="(pnj, i) in Object.keys(reserva)"
+          class="col-3 text-center"
+          @click="selected = pnj"
+          :key="i"
+          :class="selected === pnj ? 'active' : 'inactive'"
+          style="cursor: pointer"
+        >
+          <img width="120" :src="reserva[pnj].min" alt="" />
+          <div class="mt-2">
+            <p class="mb-0">criatura: {{ reserva[pnj].type }}</p>
+            <p class="mb-0">nombre: {{ pnj }}</p>
+            <p class="mb-0">
+              nivel: {{ reserva[pnj].nivel }} / pv: {{ reserva[pnj].totalPv }}
+            </p>
+          </div>
+        </div>
+      </div>
+      <footer id="my-modal___BV_modal_footer_" class="modal-footer">
+        <button
+          type="button"
+          class="btn btn-merp"
+          @click="handleCreatureModal('sidebar-criatura', 'hide')"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn btn-merp-alert"
+          @click="deleteCreature(item.nombre)"
+        >
+          Borrar criatura de reserva
+        </button>
+        <button
+          type="button"
+          class="btn btn-merp"
+          @click="editCreature(selected)"
+        >
+          Usar {{ selected }}
+        </button>
+      </footer>
+    </div>
+    <form v-else class="">
       <div class="form-group">
         <label for="examplePassword" class="">Subi la imagen</label>
         <input
@@ -64,6 +116,19 @@
           class="form-control"
           @change="handleInput($event)"
           :value="this.item.nombre"
+        />
+      </div>
+      <div class="form-group">
+        <label for="nombre" class="">Descripcion basica</label>
+        <textarea
+          rows="8"
+          name="description"
+          id="description"
+          placeholder="descripcion"
+          type="text"
+          class="form-control"
+          @change="handleInput($event)"
+          :value="this.item.description"
         />
       </div>
 
@@ -220,6 +285,7 @@
           @change="handleInput($event)"
           :value="this.item.mapa"
         >
+          <option>GUARDAR EN RESERVA DE PNJS</option>
           <option v-for="(map, i) in Object.keys(mapas)" :key="i">{{
             map
           }}</option>
@@ -246,7 +312,7 @@
       <footer id="my-modal___BV_modal_footer_" class="modal-footer">
         <button
           type="button"
-          class="btn btn-secondary"
+          class="btn btn-merp"
           @click="handleCreatureModal('sidebar-criatura', 'hide')"
         >
           Cancel
@@ -254,12 +320,12 @@
         <button
           v-if="this.modeCriatura != 'newCreature'"
           type="button"
-          class="btn btn-danger"
+          class="btn btn-merp-alert"
           @click="deleteCreature(item.nombre)"
         >
           Borrar criatura
         </button>
-        <button type="button" class="btn btn-primary" @click="uploadCreature">
+        <button type="button" class="btn btn-merp" @click="uploadCreature">
           Subir criatura
         </button>
       </footer>
@@ -276,6 +342,9 @@ import "firebase/database";
 export default {
   data() {
     return {
+      reserva: "",
+      selected: "",
+      showReserva: false,
       mode: "new",
       arrayFamiliares: false,
       criaturas: false,
@@ -301,6 +370,12 @@ export default {
     "selectElement"
   ],
   methods: {
+    editCreature(name) {
+      this.showReserva = false;
+      this.item = this.reserva[name];
+      this.armor = Object.keys(this.item.armadura)[0];
+      this.mode = "new";
+    },
     mapData(param) {
       let array = this.criaturas.map(a => a[param]);
       array = [...new Set(array)];
@@ -367,6 +442,7 @@ export default {
       );
     },
     uploadCreature() {
+      //debugger;
       let newState = this.item;
       //Agregamos estado de la criatura si es nueva
       if (this.mode === "new") {
@@ -398,6 +474,10 @@ export default {
         [this.armor]: 0
       };
       this.item = Object.assign({}, this.item, newState);
+      // Si vamos a guardar a la criatura en reserva no puede tener dueño
+      if (this.item.mapa === "GUARDAR EN RESERVA DE PNJS") {
+        this.item.owner === "No tiene dueño";
+      }
       //Si no tiene dueño
       if (this.item.owner === "No tiene dueño") {
         this.item.owner = false;
@@ -435,63 +515,77 @@ export default {
           .ref(`/pjs/${this.item.owner}/familiares/`)
           .set(familiares);
       }
-
-      //Subimos el nombre de la criatura a la info del mapa nuevo
-      // debugger;
-      console.log(this.mapas, this.item.mapa);
-      this.$set(this.item, "criatura", true);
-      console.log(
-        "holas",
-        this.item,
-        this.mapas,
-        this.item.mapa,
-        this.mapas[this.item.mapa].pnjs
-      );
-      let arrayPnjs = this.mapas[this.item.mapa].pnjs;
-      if (arrayPnjs === undefined) {
-        arrayPnjs = [];
-      }
-      arrayPnjs.push(this.item.nombre);
-      arrayPnjs = [...new Set(arrayPnjs)];
-      firebase
-        .database()
-        .ref(
-          `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.item.mapa}/pnjs`
-        )
-        .set(arrayPnjs);
-      //y la borramos del mapa anterior
-      if (this.previousMap != null) {
-        console.log("cambiosss");
-        let pnjList = this.aventura.mapas[this.previousMap].pnjs;
-        console.log("prev", this.previousMap);
-        console.log(pnjList);
-        let index = pnjList.indexOf(this.item.nombre);
-        if (index != -1) {
-          pnjList.splice(index, 1);
+      //Si no lo guardamos en reserva
+      if (this.item.mapa != "GUARDAR EN RESERVA DE PNJS") {
+        //Subimos el nombre de la criatura a la info del mapa nuevo
+        console.log(this.mapas, this.item.mapa);
+        this.$set(this.item, "criatura", true);
+        console.log(
+          "holas",
+          this.item,
+          this.mapas,
+          this.item.mapa,
+          this.mapas[this.item.mapa].pnjs
+        );
+        let arrayPnjs = this.mapas[this.item.mapa].pnjs;
+        if (arrayPnjs === undefined) {
+          arrayPnjs = [];
         }
-        console.log(pnjList);
+        arrayPnjs.push(this.item.nombre);
+        arrayPnjs = [...new Set(arrayPnjs)];
+        console.log("arrayPnjs", arrayPnjs);
+        //ERROR
         firebase
           .database()
           .ref(
-            `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.previousMap}/pnjs`
+            `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.item.mapa}/pnjs`
           )
-          .set(pnjList);
+          .set(arrayPnjs);
+        //y la borramos del mapa anterior
+        if (
+          this.previousMap != null &&
+          this.aventura.mapas[this.previousMap] &&
+          this.previousMap != "GUARDAR EN RESERVA DE PNJS"
+        ) {
+          console.log("la borramos del mapa anterior");
+          let pnjList = this.aventura.mapas[this.previousMap].pnjs;
+          console.log("prev", this.previousMap);
+          console.log(pnjList);
+          let index = pnjList.indexOf(this.item.nombre);
+          if (index != -1) {
+            pnjList.splice(index, 1);
+          }
+          console.log(pnjList);
+          firebase
+            .database()
+            .ref(
+              `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.previousMap}/pnjs`
+            )
+            .set(pnjList);
+        }
+        //Subo criatura
+        firebase
+          .database()
+          .ref(
+            `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.item.nombre}`
+          )
+          .set(this.item);
+        //La pongo en el mapa
+        if (!this.aventura.currentPercentagePos[this.item.nombre]) {
+          firebase
+            .database()
+            .ref(
+              `/Aventuras/${this.$store.getters.getAventura}/currentPercentagePos/${this.item.nombre}`
+            )
+            .set([50, 50]);
+        }
       }
-      //Subo criatura
-      firebase
-        .database()
-        .ref(
-          `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.item.nombre}`
-        )
-        .set(this.item);
-      //La pongo en el mapa
-      if (!this.aventura.currentPercentagePos[this.item.nombre]) {
+      if (this.item.mapa === "GUARDAR EN RESERVA DE PNJS") {
+        //Subo criatura a la reserva
         firebase
           .database()
-          .ref(
-            `/Aventuras/${this.$store.getters.getAventura}/currentPercentagePos/${this.item.nombre}`
-          )
-          .set([50, 50]);
+          .ref(`/Assets/criaturas/${this.item.nombre}`)
+          .set(this.item);
       }
       console.log(this.item);
       this.handleCreatureModal("sidebar-criatura", "hide");
@@ -560,17 +654,25 @@ export default {
       this.mode = "edit";
     }
     // this.item.mapa = this.currentMap;
-    let ref = firebase
-      .database()
-      .ref(`/Aventuras/${this.$store.getters.getAventura}`);
+    let ref = firebase.database().ref(`/`);
     ref.on("value", snapshot => {
-      const aventura = snapshot.val();
+      const game = snapshot.val();
+      this.reserva = game.Assets.criaturas;
+      let aventura = game.Aventuras[this.$store.getters.getAventura];
       this.aventura = aventura;
       this.pnjs = aventura.Pnjs;
       this.totalPnjs = Object.keys(aventura.Pnjs);
     });
+    this.selected = Object.keys(this.reserva)[0];
   }
 };
 </script>
 
-<style lang="css" scoped></style>
+<style lang="css" scoped>
+.inactive img {
+  filter: grayscale(1);
+}
+.active img {
+  filter: grayscale(0);
+}
+</style>

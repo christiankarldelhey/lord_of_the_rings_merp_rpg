@@ -1,6 +1,57 @@
 <template>
   <div class="modal-body">
-    <form class="">
+    <template v-if="modeMap != 'edit'">
+      <label v-if="!showReserva">Usar un mapa de la reserva?</label>
+      <label v-if="showReserva">Crear un mapa de cero?</label>
+      <b-form-checkbox v-model="showReserva" name="check-button" switch>
+      </b-form-checkbox>
+      <div v-if="showReserva">
+        <div class="row my-3">
+          <div
+            v-for="(mapa, i) in Object.keys(reserva)"
+            class="col-3 text-center"
+            @click="selected = mapa"
+            :key="i"
+            :class="selected === mapa ? 'active' : 'inactive'"
+            style="cursor: pointer"
+          >
+            <!-- <img width="120" :src="reserva[mapa].url" alt="" /> -->
+            <div
+              class="px-2"
+              :style="{ backgroundImage: `url(${reserva[mapa].url})` }"
+              style="width:100px; height:100px; background-size:cover;"
+            ></div>
+            <div class="mt-2">
+              <p class="mb-0">{{ mapa }}</p>
+            </div>
+          </div>
+        </div>
+        <footer id="my-modal___BV_modal_footer_" class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-merp"
+            @click="handlePnjModal('sidebar-criatura', 'hide')"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="btn btn-merp-alert"
+            @click="deletePnj(item.nombre)"
+          >
+            Borrar mapa de reserva
+          </button>
+          <button
+            type="button"
+            class="btn btn-merp"
+            @click="uploadFromReserva(selected)"
+          >
+            Usar este mapa
+          </button>
+        </footer>
+      </div>
+    </template>
+    <form v-if="!showReserva" class="">
       <div class="form-group">
         <label for="examplePassword" class="">Subi la imagen</label>
         <input
@@ -50,6 +101,15 @@
         <select name="type" id="type" class="form-control" v-model="revealAll">
           <option>Niebla de Guerra</option>
           <option>Mapa revelado</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="type" class=""
+          >Guardar el mapa en reserva o en esta aventura?</label
+        >
+        <select name="type" id="type" class="form-control" v-model="storage">
+          <option>GUARDAR EN RESERVA</option>
+          <option>Guardar en esta aventura</option>
         </select>
       </div>
       <div>
@@ -120,6 +180,10 @@ import Multiselect from "vue-multiselect";
 export default {
   data() {
     return {
+      reserva: "",
+      selected: "",
+      showReserva: false,
+      storage: "GUARDAR EN RESERVA",
       uploadValue: 0,
       revealAll: "Mapa revelado",
       item: {},
@@ -141,35 +205,33 @@ export default {
   },
   props: ["mapas", "mapInfo", "handleModal", "modeMap", "changeMap"],
   methods: {
+    uploadFromReserva(map) {
+      this.showReserva = false;
+      this.modeMap = "new";
+      this.item = this.reserva[map];
+    },
     getMapSize() {
-      // debugger;
-      let img = new Image();
-      img.src = this.item.url;
-      console.log(img.src);
-      img.onload = () => {
-        console.log(`the image dimensions are ${img.width}x${img.height}`);
-        let imgWidth = img.width;
-        let imgHeight = img.height;
-        if (img.width > 1400 || img.height > 1400) {
-          if (img.width > img.height) {
-            imgWidth = 1400;
-            imgHeight = (1400 * img.height) / img.width;
-            console.log("mas ancho que alto", imgWidth, imgHeight);
-          }
-          if (img.height > img.width) {
-            imgHeight = 1400;
-            imgWidth = (1400 * img.width) / img.height;
-            console.log("mas alto que ancho", imgWidth, imgHeight);
-          }
-          if (img.height === img.width) {
-            imgHeight = 1400;
-            imgWidth = 1400;
-            console.log("iguales", imgWidth, imgHeight);
-          }
+      let imgWidth = this.item.size[0];
+      let imgHeight = this.item.size[1];
+      if (imgWidth > 1400 || imgHeight > 1400) {
+        if (imgWidth > imgHeight) {
+          imgWidth = 1400;
+          imgHeight = (1400 * imgHeight) / imgWidth;
+          console.log("mas ancho que alto", imgWidth, imgHeight);
         }
-        this.item.size = [imgWidth, imgHeight];
-        console.log("acabo de crear el tam", this.item);
-      };
+        if (imgHeight > imgWidth) {
+          imgHeight = 1400;
+          imgWidth = (1400 * imgWidth) / imgHeight;
+          console.log("mas alto que ancho", imgWidth, imgHeight);
+        }
+        if (imgHeight === imgWidth) {
+          imgHeight = 1400;
+          imgWidth = 1400;
+          console.log("iguales", imgWidth, imgHeight);
+        }
+      }
+      this.item.size = [imgWidth, imgHeight];
+      console.log("acabo de crear el tam", this.item);
     },
     deleteMap(map) {
       if (
@@ -196,6 +258,11 @@ export default {
           .ref(`/Aventuras/${this.$store.getters.getAventura}/currentDjMap`)
           .set(false);
         this.changeMap(true, true);
+        //Paso a reserva
+        firebase
+          .database()
+          .ref(`/Assets/mapas/${this.item.name}`)
+          .set(this.item);
         this.handleModal("sidebar-location", "hide");
       }
     },
@@ -229,9 +296,29 @@ export default {
           });
         }
       );
+      if (file.size) {
+        let imageLoaded = false;
+        let reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = evt => {
+          let img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            imageLoaded = true;
+            this.item.size = [width, height];
+          };
+          img.src = evt.target.result;
+        };
+
+        reader.onerror = evt => {
+          console.error(evt);
+        };
+      }
+      // this.image.size = file.size;
     },
     uploadMap() {
-      // debugger;
+      //debugger;
       console.log(this.item);
       if (this.validateName(this.item.name)) {
         alert("Ese nombre ya esta en uso, favor cambialo por otro");
@@ -248,7 +335,7 @@ export default {
       this.item.puntos = {};
       this.item.puntos[configName] = this.configTemplate;
       this.getMapSize();
-      if (this.item.size) {
+      if (this.item.size && this.storage !== "GUARDAR EN RESERVA") {
         firebase
           .database()
           .ref(
@@ -261,8 +348,15 @@ export default {
             `/Aventuras/${this.$store.getters.getAventura}/currentPercentagePos/${configName}`
           )
           .set([50, 50]);
-        this.handleModal("sidebar-location", "hide");
       }
+      if (this.item.size && this.storage === "GUARDAR EN RESERVA") {
+        console.log("holis");
+        firebase
+          .database()
+          .ref(`/Assets/mapas/${this.item.name}`)
+          .set(this.item);
+      }
+      this.handleModal("sidebar-location", "hide");
     },
     editMap() {
       console.log(this.item);
@@ -324,6 +418,11 @@ export default {
       this.pnjs = aventura.Pnjs;
       this.mapas = aventura.mapas;
     });
+    let ref2 = firebase.database().ref(`/Assets`);
+    ref2.on("value", snapshot => {
+      const assets = snapshot.val();
+      this.reserva = assets.mapas || [];
+    });
     if (this.modeMap === "edit") {
       console.log(this.modeMap);
       this.item = this.mapInfo;
@@ -334,4 +433,11 @@ export default {
 };
 </script>
 
-<style lang="css" scoped></style>
+<style lang="css" scoped>
+.inactive {
+  filter: grayscale(1);
+}
+.active {
+  filter: grayscale(0);
+}
+</style>

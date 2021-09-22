@@ -1,6 +1,60 @@
 <template>
   <div class="modal-body">
-    <form v-if="step === 1" class="">
+    <label v-if="!showReserva && selectedPnj == 'newPnj'"
+      >Usar un pnj de la reserva?</label
+    >
+    <label v-if="showReserva && selectedPnj == 'newPnj'"
+      >Crear un pnj de cero?</label
+    >
+    <b-form-checkbox
+      v-if="step === 1"
+      v-model="showReserva"
+      name="check-button"
+      switch
+    >
+    </b-form-checkbox>
+    <div v-if="showReserva">
+      <div class="row my-3">
+        <div
+          v-for="(pnj, i) in Object.keys(reserva)"
+          class="col-3 text-center"
+          @click="selected = pnj"
+          :key="i"
+          :class="selected === pnj ? 'active' : 'inactive'"
+          style="cursor: pointer"
+        >
+          <img width="120" :src="reserva[pnj].min" alt="" />
+          <div class="mt-2">
+            <p class="mb-0">nombre: {{ pnj }}</p>
+            <p class="mb-0">{{ reserva[pnj].oficio }}</p>
+            <p class="mb-0">
+              nivel: {{ reserva[pnj].nivel }} / pv:
+              {{ reserva[pnj].habilidades.totalPv }}
+            </p>
+          </div>
+        </div>
+      </div>
+      <footer id="my-modal___BV_modal_footer_" class="modal-footer">
+        <button
+          type="button"
+          class="btn btn-merp"
+          @click="handlePnjModal('sidebar-criatura', 'hide')"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn btn-merp-alert"
+          @click="deletePnj(item.nombre)"
+        >
+          Borrar pnj de reserva
+        </button>
+        <button type="button" class="btn btn-merp" @click="editPnj(selected)">
+          Usar {{ selected }}
+        </button>
+      </footer>
+    </div>
+    <form v-if="step === 1 && !showReserva" class="">
       <div class="form-group">
         <label for="raza" class="">Raza</label>
         <select
@@ -317,6 +371,7 @@
                 @change="handleInput($event)"
                 :value="this.item.mapa"
               >
+                <option>GUARDAR EN RESERVA DE PNJS</option>
                 <option v-for="(map, i) in Object.keys(mapas)" :key="i">{{
                   map
                 }}</option>
@@ -678,6 +733,9 @@ import Magia from "~/store/magia.json";
 export default {
   data() {
     return {
+      reserva: "",
+      selected: "",
+      showReserva: false,
       aventura: null,
       step: 1,
       uploadValue: 0,
@@ -695,6 +753,12 @@ export default {
     };
   },
   methods: {
+    editPnj(name) {
+      this.showReserva = false;
+      this.step = 1;
+      this.item = this.reserva[name];
+      this.selectedPnj = "newPnj";
+    },
     findPnj() {
       this.step = 2;
       //Traigo las habilidades
@@ -872,64 +936,77 @@ export default {
       );
     },
     uploadPnj() {
-      //Primero subo pnj
-      firebase
-        .database()
-        .ref(
-          `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.item.nombre}`
-        )
-        .set(this.item);
-      //Subimos el nombre del pnj a la info del mapa nuevo
-      console.log("this.item.mapa1", this.item.mapa);
-      let arrayPnjs = this.mapas[this.item.mapa].pnjs;
-      if (arrayPnjs === undefined) {
-        arrayPnjs = [];
-      }
-      arrayPnjs.push(this.item.nombre);
-      arrayPnjs = [...new Set(arrayPnjs)];
-      // console.log(arrayPnjs)
-      firebase
-        .database()
-        .ref(
-          `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.item.mapa}/pnjs`
-        )
-        .set(arrayPnjs);
-      //y lo borramos del mapa anterior
-      if (this.previousMap != null) {
-        console.log("cambiosss");
-        let pnjList = this.aventura.mapas[this.previousMap].pnjs;
-        console.log("prev", this.previousMap);
-        console.log(pnjList);
-        let index = pnjList.indexOf(this.item.nombre);
-        if (index != -1) {
-          pnjList.splice(index, 1);
+      //Si no hay que guardarlo en reserva
+      if (this.item.mapa !== "GUARDAR EN RESERVA DE PNJS") {
+        //Primero subo pnj
+        firebase
+          .database()
+          .ref(
+            `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.item.nombre}`
+          )
+          .set(this.item);
+        //Subimos el nombre del pnj a la info del mapa nuevo
+        console.log("this.item.mapa1", this.item.mapa);
+        let arrayPnjs = this.mapas[this.item.mapa].pnjs;
+        if (arrayPnjs === undefined) {
+          arrayPnjs = [];
         }
-        console.log(pnjList);
+        arrayPnjs.push(this.item.nombre);
+        arrayPnjs = [...new Set(arrayPnjs)];
+        // console.log(arrayPnjs)
         firebase
           .database()
           .ref(
-            `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.previousMap}/pnjs`
+            `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.item.mapa}/pnjs`
           )
-          .set(pnjList);
-      }
-      //Si el inventario no existe
-      if (this.item.inventario === undefined) {
-        let inventarioVacio = [""];
+          .set(arrayPnjs);
+        //y lo borramos del mapa anterior si no estaba antes en reserva y sino dejo de existir el mapa anterior
+        if (
+          this.previousMap != null &&
+          this.aventura.mapas[this.previousMap] &&
+          this.previousMap != "GUARDAR EN RESERVA DE PNJS"
+        ) {
+          console.log("cambiosss");
+          let pnjList = this.aventura.mapas[this.previousMap].pnjs;
+          console.log("prev", this.previousMap);
+          console.log(pnjList);
+          let index = pnjList.indexOf(this.item.nombre);
+          if (index != -1) {
+            pnjList.splice(index, 1);
+          }
+          console.log(pnjList);
+          firebase
+            .database()
+            .ref(
+              `/Aventuras/${this.$store.getters.getAventura}/mapas/${this.previousMap}/pnjs`
+            )
+            .set(pnjList);
+        }
+        //Si el inventario no existe
+        if (this.item.inventario === undefined) {
+          let inventarioVacio = [""];
+          firebase
+            .database()
+            .ref(
+              `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.item.nombre}/inventario`
+            )
+            .set(inventarioVacio);
+        }
+        //Cambio posicion
+        if (!this.aventura.currentPercentagePos[this.item.nombre]) {
+          firebase
+            .database()
+            .ref(
+              `/Aventuras/${this.$store.getters.getAventura}/currentPercentagePos/${this.item.nombre}`
+            )
+            .set([50, 50]);
+        }
+      } else {
+        //Subo pnj a la reserva
         firebase
           .database()
-          .ref(
-            `/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.item.nombre}/inventario`
-          )
-          .set(inventarioVacio);
-      }
-      //Cambio posicion
-      if (!this.aventura.currentPercentagePos[this.item.nombre]) {
-        firebase
-          .database()
-          .ref(
-            `/Aventuras/${this.$store.getters.getAventura}/currentPercentagePos/${this.item.nombre}`
-          )
-          .set([50, 50]);
+          .ref(`/Assets/pnjs/${this.item.nombre}`)
+          .set(this.item);
       }
       this.handleModal("sidebar-pnj", "hide");
       this.selectElement("", "currentPnj");
@@ -949,6 +1026,11 @@ export default {
   created() {
     console.log(this.selectedPnj);
     console.log("razas", PnjRaza);
+    let ref2 = firebase.database().ref(`/Assets`);
+    ref2.on("value", snapshot => {
+      const assets = snapshot.val();
+      this.reserva = assets.pnjs || [];
+    });
     if (this.selectedPnj != "newPnj") {
       this.step = 2;
       // let ref = firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.selectedPnj}`);
@@ -995,4 +1077,11 @@ export default {
 };
 </script>
 
-<style lang="css" scoped></style>
+<style lang="css" scoped>
+.inactive img {
+  filter: grayscale(1);
+}
+.active img {
+  filter: grayscale(0);
+}
+</style>

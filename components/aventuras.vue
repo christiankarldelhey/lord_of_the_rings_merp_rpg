@@ -669,8 +669,9 @@ export default {
       }
       this.focusOnPlayer = aventura.focusOnPlayer;
       this.currentPlayer = aventura.currentPlayer;
-      this.invertedVision = aventura.mapas[this.currentMap].invertedVision;
-      this.userVision = aventura.mapas[this.currentMap].pjVisibility;
+      this.invertedVision =
+        aventura.mapas[this.currentMap].invertedVision || false;
+      this.userVision = aventura.mapas[this.currentMap].pjVisibility || 30;
       this.currentShape = aventura.currentShape;
       //Cargo las formas de la bbdd solo si tiene y si el currentShape esta sacado
       if (aventura.mapas[this.currentMap].formas && !this.currentShape) {
@@ -683,6 +684,7 @@ export default {
       if (aventura.mapas[this.currentMap].pjsSize) {
         this.pjsSize = aventura.mapas[this.currentMap].pjsSize;
       }
+
       //CARGO LOS PNJS
       let pnjs = this.aventura.Pnjs;
       let pnjNames = [];
@@ -699,6 +701,7 @@ export default {
           return pnjs[key].min;
         });
       }
+      //CARGO LOS PUNTOS
       if (points != undefined) {
         // console.log(points);
         pointNames = Object.keys(points);
