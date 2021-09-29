@@ -25,11 +25,12 @@
         >
           <img width="120" :src="reserva[pnj].min" alt="" />
           <div class="mt-2">
-            <p class="mb-0">nombre: {{ pnj }}</p>
-            <p class="mb-0">{{ reserva[pnj].oficio }}</p>
+            <p class="mb-0">{{ pnj }} ({{ reserva[pnj].oficio }})</p>
+            <p class="mb-0">{{ reserva[pnj].raza }}</p>
             <p class="mb-0">
-              nivel: {{ reserva[pnj].nivel }} / pv:
-              {{ reserva[pnj].habilidades.totalPv }}
+              {{ reserva[pnj].profesion }} (n:{{ reserva[pnj].nivel }}/pv:{{
+                reserva[pnj].habilidades.totalPv
+              }})
             </p>
           </div>
         </div>
@@ -1032,7 +1033,7 @@ export default {
       this.reserva = assets.pnjs || [];
     });
     if (this.selectedPnj != "newPnj") {
-      this.step = 2;
+      this.step = 1;
       // let ref = firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.selectedPnj}`);
       let ref = firebase
         .database()

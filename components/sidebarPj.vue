@@ -67,6 +67,7 @@
       >
         <span
           id="Informacion"
+          style="font-size: 12px;"
           :class="!pjActionsEnabled ? 'active' : 'inactive'"
           >INFORMACION</span
         >
@@ -83,30 +84,6 @@
       </div>
     </div>
     <div v-if="!pjActionsEnabled" class="pj-stats mt-0">
-      <div
-        v-if="this.estado.montado && lookPnj && !this.partidaIniciada"
-        class="mt-2 row"
-      >
-        <div class="col-12 py-2 pr-0">
-          <span style="display: inline; padding-top:10px; font-size:14px;">
-            <img
-              class="stats-enmano"
-              style="margin-right:5px;"
-              :src="this.lookPnj.min"
-              width="24"
-              alt=""
-            />
-            Montado
-            <button
-              style="font-size:14px;"
-              class="pull-right btn-merp"
-              @click="montura('desmontar')"
-            >
-              Desmontar
-            </button>
-          </span>
-        </div>
-      </div>
       <div v-if="this.estado.Aturdido.status" class="row">
         <div class="col-12 celda-rows-tabla py-2">
           <p style="font-size:12px,">
@@ -154,9 +131,9 @@
             </span>
             <span v-if="this.estado.Actividad.hambre < 0">Tenés Hambre</span>
             <span v-if="this.estado.Actividad.hambre > 0">Bien alimentado</span>
-            <span class="pull-right" style="padding-right: 12px;">{{
+            <!-- <span class="pull-right" style="padding-right: 12px;">{{
               this.estado.Actividad.hambre
-            }}</span>
+            }}</span> -->
           </p>
         </div>
       </div>
@@ -175,13 +152,16 @@
             </span>
             <span v-if="this.estado.Actividad.sed < 0">Tenés Sed</span>
             <span v-if="this.estado.Actividad.sed > 0">Bien hidratado</span>
-            <span class="pull-right" style="padding-right: 12px;">{{
+            <!-- <span class="pull-right" style="padding-right: 12px;">{{
               this.estado.Actividad.sed
-            }}</span>
+            }}</span> -->
           </p>
         </div>
       </div>
-      <div v-if="this.estado.Actividad.cansancio != 0" class="row">
+      <div
+        v-if="this.estado.Actividad.cansancio != 0 && this.pj.despierto"
+        class="row"
+      >
         <div class="col-12 celda-rows-tabla py-2">
           <p style="font-size:12px,">
             <span>
@@ -202,12 +182,26 @@
             <span v-if="this.estado.Actividad.cansancio > 0 && this.date"
               >Bien dormido</span
             >
-            <span
+            <!-- <span
               class="pull-right"
               style="padding-right: 12px; padding-top:3px"
               >{{ (this.date - this.estado.cansancio.final) / 3600000 }} hs
               s/dormir</span
-            >
+            > -->
+          </p>
+        </div>
+      </div>
+
+      <div v-if="!this.pj.despierto" class="row">
+        <div class="col-12 celda-rows-tabla py-2">
+          <p style="font-size:12px,">
+            <span>
+              <i
+                class="glow-green fa fa-moon-o pr-2"
+                style="font-size:20px;"
+              ></i>
+            </span>
+            <span>Estás dormido</span>
           </p>
         </div>
       </div>
@@ -325,9 +319,277 @@
         </div>
       </div>
     </div>
-    <div v-else>
-      <p>Acciones de pjs</p>
+
+    <div v-if="pjActionsEnabled">
+      <template v-if="partidaIniciada">
+        <h5 class="pt-3" style="opacity: 0.7;">
+          No podés dormir, comer, beber o interactuar con tu montura en el medio
+          de un Asalto
+        </h5>
+      </template>
+      <template v-if="!partidaIniciada">
+        <div v-if="pj.despierto" class="row mb-3 mt-2">
+          <div class="col-12">
+            <p class="aventura-text mb-1">
+              <span v-if="this.estado.Actividad.hambre < 0"
+                >Tenés hambre.
+              </span>
+              <span v-if="this.estado.Actividad.hambre > 0"
+                >Bien alimentado.
+              </span>
+              <span v-if="this.estado.Actividad.sed < 0">Tenés Sed. </span>
+              <span v-if="this.estado.Actividad.sed > 0">Bien hidratado. </span>
+              <span
+                v-if="
+                  (this.date - this.estado.consumos.ultimaComida) / 3600000 != 0
+                "
+                >Comiste hace
+                {{ (this.date - this.estado.consumos.ultimaComida) / 3600000 }}
+                hs.
+              </span>
+              <span
+                v-if="
+                  (this.date - this.estado.consumos.ultimaBebida) / 3600000 != 0
+                "
+              >
+                Bebiste hace
+                {{ (this.date - this.estado.consumos.ultimaBebida) / 3600000 }}
+                hs</span
+              >
+            </p>
+          </div>
+          <button
+            @click="openModal('Comer / Beber')"
+            class="col-10 btn-merp pl-4 text-left"
+          >
+            <i class="ra ra-apple" style="pr-2 font-size:20px;"></i>
+            <span class="ml-1">Comer / Beber </span>
+          </button>
+        </div>
+
+        <div class="row mb-3" v-if="pj.despierto">
+          <div class="col-12">
+            <p class="aventura-text mb-1">
+              <span v-if="this.estado.Actividad.cansancio < 0"
+                >Estás cansado.
+              </span>
+              <span v-if="this.estado.Actividad.cansancio > 0"
+                >Estás bien descansado.
+              </span>
+              <span
+                v-if="(this.date - this.estado.cansancio.final) / 3600000 != 0"
+              >
+                Dormiste hace
+                {{ (this.date - this.estado.cansancio.final) / 3600000 }} hs
+              </span>
+            </p>
+          </div>
+          <button
+            @click="openModal('Dormir / Meditar')"
+            class="col-10 btn-merp pl-4 text-left"
+          >
+            <i class="fa fa-moon-o" style="pr-2 font-size:20px;"></i>
+            <span class="ml-1">Dormir / Meditar</span>
+          </button>
+        </div>
+
+        <div class="row mb-3" v-if="pj.despierto && pj.familiares.length > 0">
+          <div class="col-12">
+            <!-- <img
+              class="stats-enmano"
+              style="margin-right:5px;"
+              :src="this.caballo.min"
+              width="24"
+              alt=""
+            /> -->
+            <p class="aventura-text mb-1">
+              <span v-if="this.caballo.mapa !== this.currentMap"
+                >Tu caballo {{ this.caballo.nombre }} no se encuentra en este
+                mapa, podes reencontrarte con el cuando vayas a
+                {{ this.caballo.mapa }}
+              </span>
+            </p>
+          </div>
+          <!-- ACCIONES MONTADO -->
+          <template v-if="this.caballo.mapa === this.currentMap">
+            <button
+              v-if="!this.pj.estado.montado && this.caballo.estado.inactivo"
+              @click="separar('unir')"
+              class="col-10 btn-merp pl-3 text-left"
+            >
+              <img
+                class="stats-enmano"
+                style="margin-right:5px;"
+                :src="this.caballo.min"
+                width="24"
+                alt=""
+              />
+              <span class="ml-1">Llamar a {{ this.caballo.nombre }}</span>
+            </button>
+            <button
+              v-if="this.pj.estado.montado"
+              @click="montura('desmontar')"
+              class="col-10 btn-merp pl-3 text-left"
+            >
+              <img
+                class="stats-enmano"
+                style="margin-right:5px;"
+                :src="this.caballo.min"
+                width="24"
+                alt=""
+              />
+              <span class="ml-1">Desmontar {{ this.caballo.nombre }}</span>
+            </button>
+
+            <button
+              v-if="!this.pj.estado.montado && !this.caballo.estado.inactivo"
+              @click="montura('montar')"
+              class="col-10 btn-merp pl-3 text-left"
+            >
+              <img
+                class="stats-enmano"
+                style="margin-right:5px;"
+                :src="this.caballo.min"
+                width="24"
+                alt=""
+              />
+              <span class="ml-1">Montar {{ this.caballo.nombre }}</span>
+            </button>
+            <button
+              v-if="!this.pj.estado.montado && !this.caballo.estado.inactivo"
+              @click="separar('separar')"
+              class="col-10 btn-merp pl-3 mt-3 text-left"
+            >
+              <img
+                class="stats-enmano"
+                style="margin-right:5px;"
+                :src="this.caballo.min"
+                width="24"
+                alt=""
+              />
+              <span class="ml-1">Separarse de {{ this.caballo.nombre }}</span>
+            </button>
+          </template>
+        </div>
+
+        <div class="row mb-3" v-else>
+          <div class="col-12">
+            <p class="aventura-text mb-1">
+              Llevás durmiendo
+              {{ (this.date - this.estado.cansancio.inicio) / 3600000 }} hs
+            </p>
+          </div>
+          <button
+            @click="openModal('Despertar')"
+            class="col-10 btn-merp pl-4 text-left"
+          >
+            <i class="fa fa-moon-o" style="pr-2 font-size:20px;"></i>
+            <span class="ml-1">Despertar</span>
+          </button>
+        </div>
+      </template>
     </div>
+    <b-modal hide-footer id="modal-1" size="lg" :title="accion">
+      <div class="modal-body">
+        <div class="container">
+          <div v-if="accion === 'Comer / Beber'">
+            <p class="my-4 pa-2" style="font-size: 20px">
+              Vas a comer y/o beber: <br />
+              Acordate que sacarte una racion de bebida y/o comida de tu
+              inventario si estas comiendo en zonas de aventuras. Si no comes o
+              bebes rellena con "No consume" y sino consulta con el Dj por la
+              calidad de lo consumido.
+            </p>
+            <div class="form-group">
+              <label for="type" class="">Comida</label>
+              <select
+                name="type"
+                id="type"
+                class="form-control"
+                v-model="comida"
+              >
+                <option>
+                  No consume
+                </option>
+                <option>
+                  Pobre
+                </option>
+                <option>
+                  Normal
+                </option>
+                <option>
+                  Excelente
+                </option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="type" class="">Bebida</label>
+              <select
+                name="type"
+                id="type"
+                class="form-control"
+                v-model="bebida"
+              >
+                <option>
+                  No consume
+                </option>
+                <option>
+                  Pobre
+                </option>
+                <option>
+                  Normal
+                </option>
+                <option>
+                  Excelente
+                </option>
+              </select>
+            </div>
+          </div>
+          <div v-if="accion === 'Dormir / Meditar'">
+            <p class="my-4 pa-2" style="font-size: 20px">
+              Vas a dormir o meditar. <br />
+              No podrás realizar ninguna acción hasta que despiertes. <br />
+            </p>
+          </div>
+          <div v-if="accion === 'Despertar'">
+            <p class="my-4 pa-2" style="font-size: 20px">
+              Te despertaste de un sueño de horas <br />
+              ¿Cómo dormiste?
+            </p>
+            <div class="form-group">
+              <label for="type" class="">Calidad del sueño</label>
+              <select
+                name="type"
+                id="type"
+                class="form-control"
+                v-model="dormir"
+              >
+                <option>
+                  No dormi
+                </option>
+                <option>
+                  Pobre
+                </option>
+                <option>
+                  Normal
+                </option>
+                <option>
+                  Excelente
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer id="my-modal___BV_modal_footer_" class="modal-footer">
+        <button type="button" class="btn btn-merp-alert">
+          Cancelar
+        </button>
+        <button @click="guardarCambiosPj" type="button" class="btn btn-merp">
+          Guardar cambios
+        </button>
+      </footer>
+    </b-modal>
   </div>
 </template>
 <script>
@@ -338,11 +600,17 @@ import "firebase/database";
 export default {
   data() {
     return {
+      accion: "",
       date: "",
+      bebida: "Normal",
+      comida: "Normal",
+      dormir: "Normal",
       pjActionsEnabled: false,
       pj: "",
       estado: "",
       user: "",
+      caballo: false,
+      currentMap: "",
       habilidades: "",
       currentPlayer: "",
       currentPv: null,
@@ -353,50 +621,220 @@ export default {
   },
   props: ["lookPnj", "partidaIniciada"],
   methods: {
+    getTotalEstado() {
+      let total =
+        parseInt(this.pj.estado.Actividad.cansancio) +
+        parseInt(this.pj.estado.Actividad.value) +
+        parseInt(this.pj.estado.Actividad.sed) +
+        parseInt(this.pj.estado.Actividad.hambre);
+      firebase
+        .database()
+        .ref(`pjs/${this.pj.nombre}/estado/Actividad/total`)
+        .set(total);
+    },
+    getHoursOfDifference(inicio, final) {
+      let duracion = (final - inicio) / 3600000;
+      return duracion;
+    },
+    guardarCambiosPj() {
+      //Si se duerme o despierta
+      if (this.accion === "Dormir / Meditar") {
+        //console.log("endTurn", "se duerme");
+        //Lo duermo
+        this.pj.despierto = false;
+        firebase
+          .database()
+          .ref(`pjs/${this.pj.nombre}/despierto`)
+          .set(this.pj.despierto);
+        //Creo objeto de cansancio con el inicio
+        let newObj = {};
+        newObj.inicio = this.date;
+        this.pj.estado.cansancio = newObj;
+        firebase
+          .database()
+          .ref(`pjs/${this.pj.nombre}/estado/cansancio`)
+          .set(newObj);
+      }
+      //Si despertó
+      if (this.accion === "Despertar") {
+        this.pj.despierto = true;
+        firebase
+          .database()
+          .ref(`pjs/${this.pj.nombre}/despierto`)
+          .set(this.pj.despierto);
+        //Completo objeto de cansancio y averiguo cuanto durmio
+        let newObj = this.pj.estado.cansancio;
+        newObj.final = this.date;
+        newObj.duracion = this.getHoursOfDifference(
+          newObj.inicio,
+          newObj.final
+        );
+        newObj.calidad = this.dormir;
+        //Me fijo si durmio bien o mal y calculo el cansancio para luego subirlo a la bbdd
+        //console.log("0", this.pj.estado.Actividad.cansancio);
+        switch (this.dormir) {
+          case "No dormi":
+            break;
+          case "Pobre":
+            this.pj.estado.Actividad.cansancio = (
+              this.pj.estado.Actividad.cansancio / 2
+            ).toFixed();
+            break;
+          case "Normal":
+            this.pj.estado.Actividad.cansancio = 0;
+            break;
+          case "Excelente":
+            this.pj.estado.Actividad.cansancio = 3;
+            break;
+          default:
+            this.pj.estado.Actividad.cansancio = 0;
+            break;
+        }
+        if (this.dormir !== "No dormi") {
+          newObj.oldValue = this.pj.estado.Actividad.cansancio;
+          this.pj.estado.cansancio = newObj;
+          //Subo el nuevo valor del cansancio en el general
+          firebase
+            .database()
+            .ref(`pjs/${this.pj.nombre}/estado/Actividad/cansancio`)
+            .set(this.pj.estado.Actividad.cansancio);
+          //Subo el objeto de cansancio
+          firebase
+            .database()
+            .ref(`pjs/${this.pj.nombre}/estado/cansancio`)
+            .set(newObj);
+        }
+      }
+      //Si come o bebe
+      if (this.accion === "Comer / Beber") {
+        // console.log("endTurn", "come o bebe");
+        let newObj = {};
+        //Si come creo la fecha de comida y subo el calculo nuevo de hambre
+        if (this.comida != "No consume") {
+          newObj.ultimaComida = this.date;
+          newObj.calidadComida = this.comida;
+          switch (this.comida) {
+            case "Pobre":
+              this.pj.estado.Actividad.hambre = (
+                this.pj.estado.Actividad.hambre / 2
+              ).toFixed();
+              break;
+            case "Normal":
+              this.pj.estado.Actividad.hambre = 0;
+              break;
+            case "Excelente":
+              this.pj.estado.Actividad.hambre = 3;
+              break;
+            default:
+              this.pj.estado.Actividad.hambre = 0;
+              break;
+          }
+          newObj.comidaOldValue = this.pj.estado.Actividad.hambre;
+          firebase
+            .database()
+            .ref(`pjs/${this.pj.nombre}/estado/Actividad/hambre`)
+            .set(this.pj.estado.Actividad.hambre);
+        }
+        //Si toma creo la fecha de bebida y subo el calculo nuevo de hambre
+        if (this.bebida != "No consume") {
+          newObj.oldValue = this.pj.estado.Actividad.sed;
+          newObj.ultimaBebida = this.date;
+          newObj.calidadBebida = this.bebida;
+          switch (this.bebida) {
+            case "Pobre":
+              this.pj.estado.Actividad.sed = (
+                this.pj.estado.Actividad.sed / 2
+              ).toFixed();
+              break;
+            case "Normal":
+              this.pj.estado.Actividad.sed = 0;
+              break;
+            case "Excelente":
+              this.pj.estado.Actividad.sed = 3;
+              break;
+            default:
+              this.pj.estado.Actividad.sed = 0;
+              break;
+          }
+          newObj.bebidaOldValue = this.pj.estado.Actividad.sed;
+          firebase
+            .database()
+            .ref(`pjs/${this.pj.nombre}/estado/Actividad/sed`)
+            .set(this.pj.estado.Actividad.sed);
+        }
+        //Creo el objeto de seguimiento
+        firebase
+          .database()
+          .ref(`pjs/${this.pj.nombre}/estado/consumos`)
+          .set(newObj);
+      }
+      this.getTotalEstado();
+      this.$bvModal.hide("modal-1");
+    },
+    openModal(param) {
+      this.accion = param;
+      this.$bvModal.show("modal-1");
+    },
     up() {
       firebase
         .database()
         .ref(`pjs/${this.$store.getters.getPj}/vitalidad`)
         .set(0);
     },
+    bringMyHorse() {
+      let ref = firebase
+        .database()
+        .ref(
+          `Aventuras/${this.$store.getters.getAventura}/currentPercentagePos`
+        );
+      let pjPos = [100, 100];
+      ref.on("value", snapshot => {
+        const positions = snapshot.val();
+        pjPos = positions[this.user];
+      });
+      let horsePos = [pjPos[0] + 3, pjPos[1]];
+      firebase
+        .database()
+        .ref(
+          `Aventuras/${this.$store.getters.getAventura}/currentPercentagePos/${this.caballo.nombre}`
+        )
+        .set(horsePos);
+    },
     montura(param) {
       let resultado;
       param === "desmontar"
         ? (resultado = false)
-        : (resultado = this.lookPnj.nombre);
+        : (resultado = this.caballo.nombre);
       //Me traigo la pos del montado y se la paso al caballo pero lo corro un poco
       if (param === "desmontar") {
-        let ref = firebase
-          .database()
-          .ref(
-            `Aventuras/${this.$store.getters.getAventura}/currentPercentagePos`
-          );
-        let pjPos = [100, 100];
-        ref.on("value", snapshot => {
-          const positions = snapshot.val();
-          pjPos = positions[this.user];
-        });
-        let horsePos = [pjPos[0] + 3, pjPos[1]];
-        firebase
-          .database()
-          .ref(
-            `Aventuras/${this.$store.getters.getAventura}/currentPercentagePos/${this.lookPnj.nombre}`
-          )
-          .set(horsePos);
+        this.bringMyHorse();
       }
       //Le digo que este montado
       firebase
         .database()
-        .ref(`pjs/${this.$store.getters.getPj}/estado/montado`)
+        .ref(`pjs/${this.user}/estado/montado`)
         .set(resultado);
       let isInactive;
       param === "desmontar" ? (isInactive = false) : (isInactive = true);
       firebase
         .database()
         .ref(
-          `Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.lookPnj.nombre}/estado/inactivo`
+          `Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.caballo.nombre}/estado/inactivo`
         )
         .set(isInactive);
+    },
+    separar(param) {
+      let result;
+      param === "separar" ? (result = true) : (result = false);
+      firebase
+        .database()
+        .ref(
+          `Aventuras/${this.$store.getters.getAventura}/Pnjs/${this.caballo.nombre}/estado/inactivo`
+        )
+        .set(result);
+      if (param != "separar") {
+        this.bringMyHorse();
+      }
     },
     getData(habilidad) {
       if (this.habilidades) {
@@ -442,10 +880,20 @@ export default {
       const currentPlayer = snapshot.val();
       this.currentPlayer = currentPlayer;
     });
-    let ref3 = firebase.database().ref(`/Clima/`);
+    let ref3 = firebase.database().ref(`/`);
     ref3.on("value", snapshot => {
-      const date = snapshot.val();
-      this.date = date.startDate;
+      const game = snapshot.val();
+      this.date = game.Clima.startDate;
+      //Busco los caballos en los familiares
+      let caballoName =
+        this.pj.familiares.filter(item => item.type.includes("Caballo"))[0]
+          .nombre || false;
+      if (caballoName) {
+        this.caballo =
+          game.Aventuras[this.$store.getters.getAventura].Pnjs[caballoName];
+      }
+      this.currentMap =
+        game.Aventuras[this.$store.getters.getAventura].currentMap;
     });
   }
 };

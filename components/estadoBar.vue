@@ -490,10 +490,10 @@ export default {
     getTotalEstado(pj) {
       console.log("getTotalEstado");
       let newTotal =
-        this.tempInfo.estado.Actividad.cansancio +
-        this.tempInfo.estado.Actividad.value +
-        this.tempInfo.estado.Actividad.sed +
-        this.tempInfo.estado.Actividad.hambre;
+        parseInt(this.tempInfo.estado.Actividad.cansancio) +
+        parseInt(this.tempInfo.estado.Actividad.value) +
+        parseInt(this.tempInfo.estado.Actividad.sed) +
+        parseInt(this.tempInfo.estado.Actividad.hambre);
       console.log(pj, newTotal);
       if (this.isPj(pj)) {
         firebase

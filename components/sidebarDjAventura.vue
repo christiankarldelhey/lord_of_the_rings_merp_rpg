@@ -196,11 +196,11 @@
         </b-form-checkbox>
       </div>
       <div class="form-group col-6 mt-2">
-        <label> <span v-if="invertedVision">Revelar todo</span> <span v-else>Niebla de guerra</span> </label>
+        <label> <span v-if="revealAll">Revelar todo</span> <span v-else>Niebla de guerra</span> </label>
         <b-form-checkbox
-          @change="toggleView"
+          @change="toggleReveal"
           name="check-button"
-          :value="invertedVision"
+          :value="revealAll"
           switch
         >
         </b-form-checkbox>
@@ -404,6 +404,7 @@ import 'firebase/database';
         pjsSize: 45,
         currentShape: false,
         invertedVision: false,
+        revealAll: null,
         formas: false,
         squaresPerWidth: 0,
         squareWidth: 0,
@@ -451,6 +452,10 @@ import 'firebase/database';
         let newBool = !this.currentShape.closed;
         this.currentShape.closed = newBool;
         firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/currentShape/closed`).set(newBool);
+      },
+      toggleReveal(){
+        this.revealAll = !this.revealAll;
+        firebase.database().ref(`/Aventuras/${this.$store.getters.getAventura}/mapas/${this.currentMap}/revealAll`).set(this.revealAll);
       },
       toggleView(){
         this.invertedVision = !this.invertedVision;
@@ -726,6 +731,7 @@ import 'firebase/database';
           this.currentMap = aventura.currentMap;
         }
         this.invertedVision = aventura.mapas[this.currentMap].invertedVision;
+        this.revealAll = aventura.mapas[this.currentMap].revealAll;
         this.squaresPerWidth = aventura.mapas[this.currentMap].squaresPerWidth || 0;
         this.squareWidth = aventura.mapas[this.currentMap].squareWidth || 0;
         this.pjVisibility = aventura.mapas[this.currentMap].pjVisibility || 0;

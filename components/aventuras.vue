@@ -253,6 +253,7 @@ export default {
       luz: ""
     };
   },
+  props: ["pjsData", "reload"],
   components: {
     merpSpinner
   },
@@ -711,35 +712,35 @@ export default {
         });
       }
       if (!this.editMode) {
-        let pjsData = [
-          {
-            name: "Biriuk",
-            min:
-              "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fcircle-cropped%20(12).png?alt=media&token=0c94f67c-0966-4eb1-a979-896b0f6b372d"
-          },
-          {
-            name: "Soma",
-            min:
-              "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fcircle-cropped%20(9).png?alt=media&token=f0076384-e9a4-4525-b4b1-533452672e3e"
-          },
-          {
-            name: "Baader",
-            min:
-              "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fcircle-cropped%20(14).png?alt=media&token=cccd969b-ff28-493b-ba86-267b5ef4a479"
-          },
-          {
-            name: "Lolindir",
-            min:
-              "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fcircle-cropped%20(10).png?alt=media&token=0985908b-7317-48a0-bc13-f6860610c16e"
-          },
-          {
-            name: "Icaro",
-            min:
-              "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fcircle-cropped%20(11).png?alt=media&token=c3f13cf7-7d34-4ac3-aa22-a0442bdd402c"
-          }
-        ];
-        let sortedItems = _.sortBy(pjsData, ({ name }) =>
-          name === this.user ? pjsData.length - 1 : 1
+        // let pjsData = [
+        //   {
+        //     name: "Biriuk",
+        //     min:
+        //       "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fcircle-cropped%20(12).png?alt=media&token=0c94f67c-0966-4eb1-a979-896b0f6b372d"
+        //   },
+        //   {
+        //     name: "Soma",
+        //     min:
+        //       "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fcircle-cropped%20(9).png?alt=media&token=f0076384-e9a4-4525-b4b1-533452672e3e"
+        //   },
+        //   {
+        //     name: "Baader",
+        //     min:
+        //       "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fcircle-cropped%20(14).png?alt=media&token=cccd969b-ff28-493b-ba86-267b5ef4a479"
+        //   },
+        //   {
+        //     name: "Lolindir",
+        //     min:
+        //       "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fcircle-cropped%20(10).png?alt=media&token=0985908b-7317-48a0-bc13-f6860610c16e"
+        //   },
+        //   {
+        //     name: "Icaro",
+        //     min:
+        //       "https://firebasestorage.googleapis.com/v0/b/merp-vue.appspot.com/o/PJs%2Fcircle-cropped%20(11).png?alt=media&token=c3f13cf7-7d34-4ac3-aa22-a0442bdd402c"
+        //   }
+        // ];
+        let sortedItems = _.sortBy(this.pjsData, ({ name }) =>
+          name === this.user ? this.pjsData.length - 1 : 1
         );
         pjsNames = sortedItems.map(function(item) {
           return item.name;

@@ -1,6 +1,6 @@
 <template>
-  <div>
-    <aventuras :key="reload"> </aventuras>
+  <div v-if="pjsData">
+    <aventuras :pjsData="pjsData" :key="reload"> </aventuras>
   </div>
 </template>
 
@@ -14,7 +14,10 @@ export default {
   layout: "dashboard",
   data() {
     return {
-      reload: ""
+      reload: "",
+      jugadores: [],
+      pjInfo: "",
+      pjsData: false
     };
   },
   created() {
@@ -29,6 +32,24 @@ export default {
         this.reload = aventura.currentMap;
       }
     });
+    let ref2 = firebase.database().ref(`/`);
+    ref2.on("value", snapshot => {
+      const game = snapshot.val();
+      this.jugadores = game.Players;
+      this.pjInfo = game.pjs;
+    });
+    //Creo el array exacto que necesito pasarle al mapa de aventuras
+    let jugadores = this.jugadores;
+    let pjInfo = this.pjInfo;
+    let pjsData = [];
+    jugadores.forEach(pjName => {
+      let obj = {};
+      obj.name = pjName;
+      obj.min = pjInfo[pjName].min;
+      pjsData.push(obj);
+    });
+    this.pjsData = pjsData;
+    console.log("pjsData", this.pjsData);
   }
 };
 </script>

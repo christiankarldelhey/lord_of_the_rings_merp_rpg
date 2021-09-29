@@ -1,6 +1,5 @@
 <template>
   <div v-if="partida.status && !partida.resolveAssault && !showLogs">
-    <!-- <div> -->
     <estado-bar :pj="pnjs[this.playerTurn]" :pjName="this.playerTurn">
     </estado-bar>
     <div class="form-group mt-2">
@@ -34,34 +33,9 @@
           <option>H. Movimiento</option>
           <template v-if="!this.pj.criatura">
             <option>I. Maniobra Estática ME</option>
-            <template v-if="this.isPj(this.playerTurn)">
-              <option v-if="this.pj.despierto">J. Dormir </option>
-              <option>K. Comer/Beber </option>
-            </template>
           </template>
           <option>L. Sufrir un critico</option>
-          <template v-if="this.pj.enMano">
-            <option
-              v-if="
-                this.pj.enMano.der.categoria === 'Bebida' ||
-                  this.pj.enMano.der.categoria === 'Alimento'
-              "
-            >
-              Consumir {{ this.pj.enMano.der.name }}
-            </option>
-            <option
-              v-if="
-                this.pj.enMano.izq.categoria === 'Bebida' ||
-                  this.pj.enMano.izq.categoria === 'Alimento'
-              "
-            >
-              Consumir {{ this.pj.enMano.izq.name }}
-            </option>
-          </template>
         </template>
-        <option v-if="this.isPj(this.playerTurn) && !this.pj.despierto"
-          >J. Despertar
-        </option>
       </select>
     </div>
     <!-- OBSERVACIONES -->
@@ -69,45 +43,9 @@
       v-if="
         this.accion === 'F. Ninguna' ||
           this.accion === 'D. Cargar proyectil' ||
-          this.accion === 'A. Preparar Hechizo' ||
-          this.accion === 'J. Dormir' ||
-          this.accion === 'J. Despertar' ||
-          this.accion === 'K. Comer/Beber'
+          this.accion === 'A. Preparar Hechizo'
       "
     >
-      <div class="form-group">
-        <label v-if="this.accion === 'K. Comer/Beber'">Comida</label>
-        <select
-          v-model="calidad1"
-          name="accion"
-          v-if="
-            this.accion === 'J. Despertar' || this.accion === 'K. Comer/Beber'
-          "
-          class="form-control"
-        >
-          <option v-if="this.accion === 'K. Comer/Beber'">No consume</option>
-          <option>Pobre</option>
-          <option>Normal</option>
-          <option>Excelente</option>
-        </select>
-      </div>
-      <div v-if="this.accion === 'K. Comer/Beber'" class="form-group">
-        <label>Bebida</label>
-        <select
-          v-model="calidad2"
-          name="accion"
-          v-if="
-            this.accion === 'J. Despertar' || this.accion === 'K. Comer/Beber'
-          "
-          id="accion"
-          class="form-control"
-        >
-          <option v-if="this.accion === 'K. Comer/Beber'">No consume</option>
-          <option>Pobre</option>
-          <option>Normal</option>
-          <option>Excelente</option>
-        </select>
-      </div>
       <div class="form-group">
         <textarea
           name="description"
@@ -975,13 +913,8 @@ export default {
       if (this.isPj(this.playerTurn) && accion) {
         // console.log("aca Pj?");
         let result;
-        //Si se duerme, come, bebe o no hace nada
-        if (
-          accion === "J. Dormir" ||
-          accion === "J. Despertar" ||
-          accion === "K. Comer/Beber" ||
-          accion === "F. Ninguna"
-        ) {
+        //Si no hace nada
+        if (accion === "F. Ninguna") {
           result = Acciones[accion];
         } else {
           //Si es PJ y realiza una accion
@@ -1295,38 +1228,6 @@ export default {
           //Busca si hay critico, pifia o no y nos da el resultado inicial.
           this.getTableResult(tableType);
         }
-        // Si se duerme o despierta
-        if (this.accion === "J. Dormir") {
-          this.resultado =
-            this.playerTurn +
-            " se duerme el " +
-            this.getDate(this.partida.date);
-        }
-        if (this.accion === "J. Despertar") {
-          this.resultado =
-            this.playerTurn +
-            " despierta el " +
-            this.getDate(this.partida.date) +
-            " luego de dormir " +
-            this.getHoursOfDifference(
-              this.pj.estado.cansancio.inicio,
-              this.partida.date
-            ) +
-            " horas en un sueño " +
-            this.calidad1;
-        }
-        //Comer o beber
-        if (this.accion === "K. Comer/Beber") {
-          let comida =
-            this.calidad1 !== "No consume"
-              ? " come de forma " + this.calidad1
-              : "";
-          let bebida =
-            this.calidad2 !== "No consume"
-              ? " bebe de forma " + this.calidad2
-              : "";
-          this.resultado = this.playerTurn + comida + bebida;
-        }
       }
       //SI HAY PIFIA, CRITICO O TR
       if (this.criticosYpifias) {
@@ -1462,137 +1363,6 @@ export default {
           break;
       }
     },
-    endTurnPjChanges() {
-      //Si se duerme o despierta
-      if (this.accion === "J. Dormir") {
-        //console.log("endTurn", "se duerme");
-        //Lo duermo
-        this.pj.despierto = false;
-        firebase
-          .database()
-          .ref(`pjs/${this.playerTurn}/despierto`)
-          .set(this.pj.despierto);
-        //Creo objeto de cansancio con el inicio
-        let newObj = {};
-        newObj.inicio = this.partida.date;
-        firebase
-          .database()
-          .ref(`pjs/${this.playerTurn}/estado/cansancio`)
-          .set(newObj);
-      }
-      //Si despertó
-      if (this.accion === "J. Despertar") {
-        this.pj.despierto = true;
-        firebase
-          .database()
-          .ref(`pjs/${this.playerTurn}/despierto`)
-          .set(this.pj.despierto);
-        //Completo objeto de cansancio y averiguo cuanto durmio
-        let newObj = this.pj.estado.cansancio;
-        newObj.final = this.partida.date;
-        newObj.duracion = this.getHoursOfDifference(
-          newObj.inicio,
-          newObj.final
-        );
-        newObj.calidad = this.calidad1;
-        newObj.desc = this.observaciones;
-        //Me fijo si durmio bien o mal y calculo el cansancio para luego subirlo a la bbdd
-        //console.log("0", this.pj.estado.Actividad.cansancio);
-        switch (this.calidad1) {
-          case "Pobre":
-            this.pj.estado.Actividad.cansancio = (
-              this.pj.estado.Actividad.cansancio / 2
-            ).toFixed();
-            break;
-          case "Normal":
-            this.pj.estado.Actividad.cansancio = 0;
-            break;
-          case "Excelente":
-            this.pj.estado.Actividad.cansancio = 3;
-            break;
-          default:
-            this.pj.estado.Actividad.cansancio = 0;
-            break;
-        }
-        newObj.oldValue = this.pj.estado.Actividad.cansancio;
-        //console.log("2", this.pj.estado.Actividad.cansancio);
-        //Subo el nuevo valor del cansancio en el general
-        firebase
-          .database()
-          .ref(`pjs/${this.playerTurn}/estado/Actividad/cansancio`)
-          .set(this.pj.estado.Actividad.cansancio);
-        //Subo el objeto de cansancio
-        firebase
-          .database()
-          .ref(`pjs/${this.playerTurn}/estado/cansancio`)
-          .set(newObj);
-        //console.log("3", this.pj.estado.Actividad.cansancio);
-        this.getTotalEstado(this.playerTurn);
-      }
-      //Si come o bebe
-      if (this.accion === "K. Comer/Beber") {
-        // console.log("endTurn", "come o bebe");
-        let newObj = {};
-        //Si come creo la fecha de comida y subo el calculo nuevo de hambre
-        if (this.calidad1 != "No consume") {
-          newObj.ultimaComida = this.partida.date;
-          newObj.calidadComida = this.calidad1;
-          switch (this.calidad1) {
-            case "Pobre":
-              this.pj.estado.Actividad.hambre = (
-                this.pj.estado.Actividad.hambre / 2
-              ).toFixed();
-              break;
-            case "Normal":
-              this.pj.estado.Actividad.hambre = 0;
-              break;
-            case "Excelente":
-              this.pj.estado.Actividad.hambre = 3;
-              break;
-            default:
-              this.pj.estado.Actividad.hambre = 0;
-              break;
-          }
-          newObj.comidaOldValue = this.pj.estado.Actividad.hambre;
-          firebase
-            .database()
-            .ref(`pjs/${this.playerTurn}/estado/Actividad/hambre`)
-            .set(this.pj.estado.Actividad.hambre);
-        }
-        //Si toma creo la fecha de bebida y subo el calculo nuevo de hambre
-        if (this.calidad2 != "No consume") {
-          newObj.oldValue = this.pj.estado.Actividad.sed;
-          newObj.ultimaBebida = this.partida.date;
-          newObj.calidadBebida = this.calidad2;
-          switch (this.calidad2) {
-            case "Pobre":
-              this.pj.estado.Actividad.sed = (
-                this.pj.estado.Actividad.sed / 2
-              ).toFixed();
-              break;
-            case "Normal":
-              this.pj.estado.Actividad.sed = 0;
-              break;
-            case "Excelente":
-              this.pj.estado.Actividad.sed = 3;
-              break;
-            default:
-              this.pj.estado.Actividad.sed = 0;
-              break;
-          }
-          newObj.bebidaOldValue = this.pj.estado.Actividad.sed;
-          firebase
-            .database()
-            .ref(`pjs/${this.playerTurn}/estado/Actividad/sed`)
-            .set(this.pj.estado.Actividad.sed);
-        }
-        //Creo el objeto de seguimiento
-        firebase
-          .database()
-          .ref(`pjs/${this.playerTurn}/estado/consumos`)
-          .set(newObj);
-      }
-    },
     fillPjTurn(pj, mode) {
       // debugger;
       console.log("HOLA");
@@ -1628,20 +1398,10 @@ export default {
       console.log("CHAU");
     },
     endTurn(isTheEnd) {
-      debugger;
       //Creo la partida y la subo
       //Jugador termino su turno
       this.pjFinishedTurn = true;
       this.fillPjTurn(this.playerTurn, "playerTurn");
-      //Cambios en el pj si se duerme, despierta o come/bebe en este turno que pasó
-      if (
-        this.accion === "J. Dormir" ||
-        this.accion === "J. Despertar" ||
-        this.accion === "K. Comer/Beber"
-      ) {
-        this.endTurnPjChanges;
-      }
-      console.log("endTurnPjChanges completed");
       //Preparo PROXIMO TURNO
       //Me fijo que jugadores aun no han terminado
       let pnjsUnfinished = Object.keys(this.partida.temp).filter(
@@ -1671,137 +1431,6 @@ export default {
           .set(this.partida);
       }
       console.log("endturn end");
-    },
-    endTurnPjChanges() {
-      //Si se duerme o despierta
-      if (this.accion === "J. Dormir") {
-        //console.log("endTurn", "se duerme");
-        //Lo duermo
-        this.pj.despierto = false;
-        firebase
-          .database()
-          .ref(`pjs/${this.playerTurn}/despierto`)
-          .set(this.pj.despierto);
-        //Creo objeto de cansancio con el inicio
-        let newObj = {};
-        newObj.inicio = this.partida.date;
-        firebase
-          .database()
-          .ref(`pjs/${this.playerTurn}/estado/cansancio`)
-          .set(newObj);
-      }
-      //Si despertó
-      if (this.accion === "J. Despertar") {
-        this.pj.despierto = true;
-        firebase
-          .database()
-          .ref(`pjs/${this.playerTurn}/despierto`)
-          .set(this.pj.despierto);
-        //Completo objeto de cansancio y averiguo cuanto durmio
-        let newObj = this.pj.estado.cansancio;
-        newObj.final = this.partida.date;
-        newObj.duracion = this.getHoursOfDifference(
-          newObj.inicio,
-          newObj.final
-        );
-        newObj.calidad = this.calidad1;
-        newObj.desc = this.observaciones;
-        //Me fijo si durmio bien o mal y calculo el cansancio para luego subirlo a la bbdd
-        //console.log("0", this.pj.estado.Actividad.cansancio);
-        switch (this.calidad1) {
-          case "Pobre":
-            this.pj.estado.Actividad.cansancio = (
-              this.pj.estado.Actividad.cansancio / 2
-            ).toFixed();
-            break;
-          case "Normal":
-            this.pj.estado.Actividad.cansancio = 0;
-            break;
-          case "Excelente":
-            this.pj.estado.Actividad.cansancio = 3;
-            break;
-          default:
-            this.pj.estado.Actividad.cansancio = 0;
-            break;
-        }
-        newObj.oldValue = this.pj.estado.Actividad.cansancio;
-        //console.log("2", this.pj.estado.Actividad.cansancio);
-        //Subo el nuevo valor del cansancio en el general
-        firebase
-          .database()
-          .ref(`pjs/${this.playerTurn}/estado/Actividad/cansancio`)
-          .set(this.pj.estado.Actividad.cansancio);
-        //Subo el objeto de cansancio
-        firebase
-          .database()
-          .ref(`pjs/${this.playerTurn}/estado/cansancio`)
-          .set(newObj);
-        //console.log("3", this.pj.estado.Actividad.cansancio);
-        this.getTotalEstado(this.playerTurn);
-      }
-      //Si come o bebe
-      if (this.accion === "K. Comer/Beber") {
-        // console.log("endTurn", "come o bebe");
-        let newObj = {};
-        //Si come creo la fecha de comida y subo el calculo nuevo de hambre
-        if (this.calidad1 != "No consume") {
-          newObj.ultimaComida = this.partida.date;
-          newObj.calidadComida = this.calidad1;
-          switch (this.calidad1) {
-            case "Pobre":
-              this.pj.estado.Actividad.hambre = (
-                this.pj.estado.Actividad.hambre / 2
-              ).toFixed();
-              break;
-            case "Normal":
-              this.pj.estado.Actividad.hambre = 0;
-              break;
-            case "Excelente":
-              this.pj.estado.Actividad.hambre = 3;
-              break;
-            default:
-              this.pj.estado.Actividad.hambre = 0;
-              break;
-          }
-          newObj.comidaOldValue = this.pj.estado.Actividad.hambre;
-          firebase
-            .database()
-            .ref(`pjs/${this.playerTurn}/estado/Actividad/hambre`)
-            .set(this.pj.estado.Actividad.hambre);
-        }
-        //Si toma creo la fecha de bebida y subo el calculo nuevo de hambre
-        if (this.calidad2 != "No consume") {
-          newObj.oldValue = this.pj.estado.Actividad.sed;
-          newObj.ultimaBebida = this.partida.date;
-          newObj.calidadBebida = this.calidad2;
-          switch (this.calidad2) {
-            case "Pobre":
-              this.pj.estado.Actividad.sed = (
-                this.pj.estado.Actividad.sed / 2
-              ).toFixed();
-              break;
-            case "Normal":
-              this.pj.estado.Actividad.sed = 0;
-              break;
-            case "Excelente":
-              this.pj.estado.Actividad.sed = 3;
-              break;
-            default:
-              this.pj.estado.Actividad.sed = 0;
-              break;
-          }
-          newObj.bebidaOldValue = this.pj.estado.Actividad.sed;
-          firebase
-            .database()
-            .ref(`pjs/${this.playerTurn}/estado/Actividad/sed`)
-            .set(this.pj.estado.Actividad.sed);
-        }
-        //Creo el objeto de seguimiento
-        firebase
-          .database()
-          .ref(`pjs/${this.playerTurn}/estado/consumos`)
-          .set(newObj);
-      }
     },
     pjTurnChanges(pj) {
       // debugger;

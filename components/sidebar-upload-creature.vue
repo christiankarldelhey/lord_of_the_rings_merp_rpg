@@ -671,6 +671,7 @@ export default {
 <style lang="css" scoped>
 .inactive img {
   filter: grayscale(1);
+  opacity: 0.6;
 }
 .active img {
   filter: grayscale(0);

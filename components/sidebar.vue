@@ -12,33 +12,9 @@
         </div>
       </div>
       <img
-        v-if="user === 'Lolindir'"
         class="avatar"
-        src="~/static/img/Lolindir-1.jpg"
-        alt=""
-      />
-      <img
-        v-if="user === 'Biriuk'"
-        class="avatar"
-        src="~/static/img/Biriuk.jpg"
-        alt=""
-      />
-      <img
-        v-if="user === 'Soma'"
-        class="avatar"
-        src="~/static/img/soma.jpg"
-        alt=""
-      />
-      <img
-        v-if="user === 'Icaro'"
-        class="avatar"
-        src="~/static/img/Icaro.jpg"
-        alt=""
-      />
-      <img
-        v-if="user === 'Baader'"
-        class="avatar"
-        src="~/static/img/Baader.jpg"
+        :class="despierto ? 'despierto' : 'dormido'"
+        :src="pjUrl"
         alt=""
       />
     </div>
@@ -144,10 +120,13 @@ export default {
     return {
       partidaIniciada: "",
       pjs: "",
+      pj: "",
       user: "",
       pnjs: "",
       lookPj: "",
-      carrito: ""
+      carrito: "",
+      pjUrl: "",
+      despierto: true
     };
   },
   components: {
@@ -234,6 +213,8 @@ export default {
       this.pnjs = aventura.Aventuras[this.$store.getters.getAventura].Pnjs;
       this.partidaIniciada =
         aventura.Aventuras[this.$store.getters.getAventura].partida.status;
+      this.despierto = aventura.pjs[this.$store.getters.getPj].despierto;
+      this.pjUrl = aventura.pjs[this.$store.getters.getPj].url;
     });
     let ref2 = firebase.database().ref(`/Dj/carrito`);
     ref2.on("value", snapshot => {
@@ -251,5 +232,9 @@ export default {
 <style lang="css" scoped>
 .inventory {
   height: auto !important;
+}
+img.dormido {
+  filter: grayscale(100%) !important;
+  opacity: 0.6;
 }
 </style>
