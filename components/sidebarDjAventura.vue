@@ -526,6 +526,7 @@ import 'firebase/database';
         //Cierro el modal de eleccion
         this.$bvModal.hide('decision');
         //Me fijo si hay una partida iniciada, si es asi no dejo pasar
+        this.newMap === '' ? this.newMap = this.currentDjMap : this.newMap = this.newMap;
         if(this.aventura.partida.status === false){
         let configName = 'Config ' + this.newMap;
         //Seteo todos para que apunten a la config que se que todos los mapas la tienen
@@ -539,7 +540,7 @@ import 'firebase/database';
           .set(configName);
         //Si es con jugadores
         if(withPjs){
-
+          debugger
           //Borro a familiares del mapa viejo si los hay
           let pnjsMapa = this.pnjsMapa;
           let pnjs = this.pnjs;

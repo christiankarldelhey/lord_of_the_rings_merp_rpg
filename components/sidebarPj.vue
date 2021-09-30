@@ -487,6 +487,15 @@
             <span class="ml-1">Despertar</span>
           </button>
         </div>
+        <div v-if="this.caballo" class="row">
+          <div class="col-12 text-center">
+            <img
+              style="opacity:0.5; filter:grayscale(0.8); width:120px"
+              :src="this.caballo.url"
+              alt=""
+            />
+          </div>
+        </div>
       </template>
     </div>
     <b-modal hide-footer id="modal-1" size="lg" :title="accion">
