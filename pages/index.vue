@@ -42,13 +42,16 @@
           </b-nav-item-dropdown>
 
           <b-nav-item href="#">
-            <button class="btn btn-login mt-3">
-              CREAR PJ
-            </button>
+            <router-link to="/crearpj">
+              <button class="btn btn-login mt-3">
+                CREAR PJ
+              </button>
+            </router-link>
           </b-nav-item>
         </b-navbar-nav>
       </b-navbar>
     </div>
+
     <b-modal id="modal-1" hide-footer title="Crea tu aventura">
       <div class="modal-body">
         <form class="">

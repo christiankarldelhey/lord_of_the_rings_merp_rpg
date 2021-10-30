@@ -108,6 +108,20 @@ a:hover {
   margin-right: 7px;
 }
 
+.btn-merp-raza {
+  padding-right: 20px;
+  padding-left: 20px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  font-size: 18px;
+  /* background-color: rgb(79, 79, 79, 0.8) !important; */
+  background-image: url("/img/stone-texture2.jpg") !important;
+  background-size: 800%;
+  /* border: 1px solid rgba(0,0,0, 0.5)!important; */
+  border: 0.2px solid rgba(255, 255, 255, 0.1) !important;
+  color: #d0d0d0 !important;
+}
+
 .btn-merp-alert {
   padding: 5px;
   margin-left: 10px;
@@ -663,7 +677,7 @@ p.monedas {
 
 .modal-content {
   /* background-color: #212121; */
-  background-image: url("img/stone3-bkg.jpg") !important;
+  background-image: url("img/stone3-bkg.jpg");
   background-size: cover;
   color: #d0d0d0;
 }
