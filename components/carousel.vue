@@ -15,40 +15,40 @@
       @sliding-end="onSlideEnd"
     >
       <!-- Slides with image only -->
-      <b-carousel-slide v-for="(raza, i) in razas" :key="i" :img-src="raza.img">
+      <b-carousel-slide v-for="(raza, i) in data" :key="i" :img-src="raza.img">
         <div class="carousel-extra-content">
-          <button class="btn btn-merp-raza">
-            ELEGIR RAZA
+          <button @click="selectData(slide, cat)" class="btn btn-merp-raza">
+            ELEGIR {{ cat.toUpperCase() }}
           </button>
         </div>
       </b-carousel-slide>
     </b-carousel>
     <div style="position:relative;">
       <h2 class="pt-3 pb-4">
-        {{ razas[slide].name }}
+        {{ data[slide].name }}
       </h2>
-      <p v-if="razas[slide].desc" class="text" v-html="razas[slide].desc"></p>
+      <p v-if="data[slide].desc" class="text" v-html="data[slide].desc"></p>
     </div>
   </div>
 </template>
 
 <script>
-import Razas from "~/store/razas.json";
-
 export default {
   data() {
     return {
       slide: 0,
-      sliding: null,
-      razas: Razas
+      sliding: null
     };
   },
+  props: ["data", "selectData", "cat"],
   methods: {
     onSlideStart(slide) {
       this.sliding = true;
     },
     onSlideEnd(slide) {
       this.sliding = false;
+      console.log(this.slide);
+      this.$emit("changeSlide", this.slide);
     }
   }
 };

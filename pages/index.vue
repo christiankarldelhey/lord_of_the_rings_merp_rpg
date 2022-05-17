@@ -11,7 +11,7 @@
       </div>
     </form>
     <div v-if="isUser || this.user === 'Dj'" class="text-center">
-      <button @click="enterGame" class="btn btn-login mt-3">
+      <button @click="enterGame" class="btn btn-merp mt-3">
         <nuxt-link v-if="this.user === 'Dj'" to="/aventuras"
           >Dirigir {{ this.currentGame }}
         </nuxt-link>
@@ -24,7 +24,7 @@
         <b-navbar-nav class="mx-auto">
           <b-nav-item-dropdown
             dropup
-            class="btn btn-login mt-3"
+            class="btn btn-merp-raza mt-3"
             text="AVENTURA"
             top
           >
@@ -43,7 +43,7 @@
 
           <b-nav-item href="#">
             <router-link to="/crearpj">
-              <button class="btn btn-login mt-3">
+              <button class="btn btn-merp-raza mt-3">
                 CREAR PJ
               </button>
             </router-link>

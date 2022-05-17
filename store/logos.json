@@ -212,6 +212,19 @@
 
   "Resistencia a Electricidad": "ra-player-thunder-struck",
 
+  "Informacion": "ra-player",
+  "Movimiento y Maniobra": "ra-feather-wing",
+  "Habilidades en Armas": "ra-sword",
+  "Habilidades Generales": "ra-hand",
+  "Habilidades de Subterfugio": "ra-hood",
+  "Habilidades de Influencia": "ra-horn-call",
+  "Habilidades de Conocimiento": "ra-book",
+  "Otras Habilidades": "ra-overmind",
+  "Habilidades secundarias": "ra-anvil",
+  "Defensa y resistencia": "ra-health",
+  "Habilidades Magicas": "ra-flame-symbol",
+  "Listas de hechizos": "ra-scroll-unfurled",
+
   "FUE": "",
 
   "AGI": "",
@@ -265,4 +278,6 @@
   "Motivación": "",
 
   "Prejuicios": ""
+
+
 }]

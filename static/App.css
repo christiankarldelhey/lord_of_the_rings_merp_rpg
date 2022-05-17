@@ -316,6 +316,10 @@ a:hover {
   max-height: 100%;
 }
 
+.golden {
+  color: #d4af37 !important;
+}
+
 .item-description p {
   font-size: 14px;
   line-height: 1.3;

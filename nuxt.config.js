@@ -65,6 +65,7 @@ export default {
     '~/plugins/vue-plyr',
     '~/plugins/vue-agile.js',
     '~/plugins/BootstrapVue.js',
+    '~/plugins/Donut.js'
   ],
   /*
    ** Auto import components
